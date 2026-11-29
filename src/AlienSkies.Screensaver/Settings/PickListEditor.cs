@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Drawing.Design;
 using System.Windows.Forms.Design;
+using AlienSkies.Core.Catalog;
 
 namespace AlienSkies.Screensaver.Settings;
 
@@ -8,7 +9,8 @@ namespace AlienSkies.Screensaver.Settings;
 /// PropertyGrid drop-down for the long pick-lists (thousands of planets, thousands of stars). The grid's own list
 /// highlights the current value but, in a list this long, often leaves it scrolled out of sight, so the drop-down
 /// looks as if nothing is chosen. This one opens with the current value selected and scrolled into the middle,
-/// and has a filter box: type part of a name to narrow the list, Enter or a click to choose, Esc to cancel.
+/// shows each name with its labels (tidally locked, circumbinary, ...), and has a filter box: type part of a name
+/// or a label to narrow the list, Enter or a click to choose, Esc to cancel.
 /// Choices come from the property's TypeConverter. Attached by name from SaverSettings and ImaginaryPlanet.
 /// </summary>
 public sealed class PickListEditor : UITypeEditor
@@ -24,7 +26,11 @@ public sealed class PickListEditor : UITypeEditor
             !converter.GetStandardValuesSupported(context))
             return value;
 
-        string[] all = converter.GetStandardValues(context)?.Cast<object>().Select(v => v.ToString() ?? "").ToArray() ?? [];
+        var describer = converter as IDescribesStandardValues;
+        Item[] all = converter.GetStandardValues(context)?.Cast<object>()
+            .Select(v => v.ToString() ?? "")
+            .Select(v => new Item(v, describer?.Describe(context, v) ?? v))
+            .ToArray() ?? [];
         bool exclusive = converter.GetStandardValuesExclusive(context);
         string current = value?.ToString() ?? "";
 
@@ -40,9 +46,15 @@ public sealed class PickListEditor : UITypeEditor
         return result;
     }
 
+    /// <summary>A saved value and the text the list shows for it (the planet name with its labels).</summary>
+    private sealed record Item(string Value, string Text)
+    {
+        public override string ToString() => Text;
+    }
+
     private sealed class Picker : UserControl
     {
-        private readonly string[] _all;
+        private readonly Item[] _all;
         private readonly string _current;
         private readonly TextBox _filter = new() { Dock = DockStyle.Top, PlaceholderText = "Type to filter" };
         private readonly ListBox _list = new() { Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.None };
@@ -52,7 +64,7 @@ public sealed class PickListEditor : UITypeEditor
         public event Action? Cancelled;
         public string FilterText => _filter.Text.Trim();
 
-        public Picker(string[] all, string current)
+        public Picker(Item[] all, string current)
         {
             _all = all;
             _current = current;
@@ -66,7 +78,7 @@ public sealed class PickListEditor : UITypeEditor
             _filter.TextChanged += (_, _) =>
             {
                 var text = FilterText;
-                Fill(text.Length == 0 ? _all : _all.Where(n => n.Contains(text, StringComparison.OrdinalIgnoreCase)).ToArray());
+                Fill(text.Length == 0 ? _all : _all.Where(n => n.Text.Contains(text, StringComparison.OrdinalIgnoreCase)).ToArray());
                 if (text.Length == 0) ScrollToCurrent();
                 else if (_list.Items.Count > 0) _list.SelectedIndex = 0;
             };
@@ -100,7 +112,7 @@ public sealed class PickListEditor : UITypeEditor
             }
         }
 
-        private void Fill(string[] items)
+        private void Fill(Item[] items)
         {
             _list.BeginUpdate();
             _list.Items.Clear();
@@ -112,13 +124,13 @@ public sealed class PickListEditor : UITypeEditor
         {
             int index = -1;
             for (int i = 0; i < _list.Items.Count; i++)
-                if (string.Equals((string)_list.Items[i], _current, StringComparison.OrdinalIgnoreCase)) { index = i; break; }
+                if (string.Equals(((Item)_list.Items[i]).Value, _current, StringComparison.OrdinalIgnoreCase)) { index = i; break; }
             if (index < 0) return;
             _list.SelectedIndex = index;
             int visible = Math.Max(1, _list.ClientSize.Height / Math.Max(1, _list.ItemHeight));
             _list.TopIndex = Math.Max(0, index - visible / 2);
         }
 
-        private void Choose() => Chosen?.Invoke(_list.SelectedItem as string);
+        private void Choose() => Chosen?.Invoke((_list.SelectedItem as Item)?.Value);
     }
 }

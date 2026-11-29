@@ -239,12 +239,31 @@ internal sealed partial class SaverSettingsJsonContext : JsonSerializerContext;
 
 /// <summary>
 /// Offers the user's imaginary planets, then catalog planet names, as a drop-down (PropertyGrid on Windows, Spinner on
-/// Android); only listed names are accepted. The imaginary ones come from the settings being edited (the context's instance).
+/// Android); only listed names are accepted. The lists show each name with its labels (<see cref="PlanetLabels"/>),
+/// but only the name is saved. The imaginary ones come from the settings being edited (the context's instance).
 /// </summary>
-public sealed class PlanetNameConverter : StringConverter
+public sealed class PlanetNameConverter : StringConverter, IDescribesStandardValues
 {
     private static readonly Lazy<string[]> Names = new(() =>
         CatalogLoader.LoadExoplanets().Select(p => p.PlanetName).Order(StringComparer.OrdinalIgnoreCase).ToArray());
+
+    /// <summary>"Kepler-16 b" → "Kepler-16 b (circumbinary, gas giant)" for every catalog planet that has labels.</summary>
+    private static readonly Lazy<Dictionary<string, string>> Described = new(() =>
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in CatalogLoader.LoadExoplanets())
+            map.TryAdd(p.PlanetName, PlanetLabels.Decorate(p.PlanetName, PlanetLabels.For(p)));
+        return map;
+    });
+
+    /// <summary>The planet name with its labels in brackets. Imaginary planets come first, as in the list.</summary>
+    public string Describe(ITypeDescriptorContext? context, string value)
+    {
+        var mine = (context?.Instance as SaverSettings)?.ImaginaryPlanets
+            .FirstOrDefault(p => p.DisplayName.Equals(value, StringComparison.OrdinalIgnoreCase));
+        if (mine is not null) return PlanetLabels.Decorate(mine.DisplayName, PlanetLabels.For(mine));
+        return Described.Value.TryGetValue(value, out var text) ? text : value;
+    }
 
     public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
     public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => true;

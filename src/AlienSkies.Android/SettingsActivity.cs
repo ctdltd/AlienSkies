@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
 using AlienSkies.Core.Astronomy;
+using AlienSkies.Core.Catalog;
 using AlienSkies.Rendering;
 using Android.App;
 using Android.Content;
@@ -269,10 +270,15 @@ public sealed class SettingsActivity : Activity
                      converter.GetStandardValuesSupported())
             {
                 // Pick-list (e.g. Planet): choices come from the property's TypeConverter.
-                var values = converter.GetStandardValues(new InstanceContext(target))!.Cast<object>().Select(v => v.ToString()!).ToArray();
+                var context = new InstanceContext(target);
+                var values = converter.GetStandardValues(context)!.Cast<object>().Select(v => v.ToString()!).ToArray();
+                // Shown with labels ("Kepler-16 b (circumbinary, gas giant)"); the plain name is what gets saved.
+                var shown = converter is IDescribesStandardValues describer
+                    ? values.Select(v => describer.Describe(context, v)).ToArray()
+                    : values;
                 // These lists run to thousands of names, so they open as a dialog with the current one ticked and
                 // scrolled into view, rather than a drop-down that starts wherever it likes.
-                var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, values);
+                var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, shown);
                 adapter.SetDropDownViewResource(Android.Resource.Layout.SimpleListItemSingleChoice);
                 var spinner = new Spinner(this, SpinnerMode.Dialog) { Adapter = adapter, Prompt = label };
                 // A saved name no longer in the catalog shows (and saves) the first entry rather than a stale value.
