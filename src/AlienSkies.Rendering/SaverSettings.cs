@@ -14,6 +14,8 @@ namespace AlienSkies.Rendering;
 public sealed class SaverSettings
 {
     // ---- Planet ------------------------------------------------------------
+    // Windows only: the PropertyGrid drop-down (named by string so this project needs no WinForms reference).
+    [Editor("AlienSkies.Screensaver.Settings.PickListEditor, AlienSkies", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
     [Category("1. Planet"), DisplayName("Planet"), TypeConverter(typeof(PlanetNameConverter))]
     [Description("Planet to stand on: one of yours from Imaginary planets, or any planet in the exoplanet catalog.")]
     public string PlanetName { get; set; } = "alf Cen A (hypothetical Earth)";

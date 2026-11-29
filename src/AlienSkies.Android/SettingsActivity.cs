@@ -65,9 +65,51 @@ public sealed class SettingsActivity : Activity
 
         AddAbout(form);
 
-        var scroll = new ScrollView(this);
+        // Android 15+ draws every app edge to edge, under the status bar and the navigation buttons. Pad the page by
+        // those bars (and a display cutout, or the keyboard while typing) so the top and bottom stay visible and the
+        // page still scrolls behind the bars. On older versions the window stops at the bars and the insets are zero.
+        var scroll = new ScrollView(this) { FillViewport = true };
+        scroll.SetClipToPadding(false);
+        scroll.SetOnApplyWindowInsetsListener(new PadForSystemBars());
         scroll.AddView(form);
         SetContentView(scroll);
+    }
+
+    /// <summary>
+    /// Pads the view by however much of it the system bars (or cutout, or keyboard) cover. Measured against where the
+    /// view actually sits, so an action bar that already keeps it below the status bar isn't counted twice.
+    /// </summary>
+    private sealed class PadForSystemBars : Java.Lang.Object, View.IOnApplyWindowInsetsListener
+    {
+        public WindowInsets OnApplyWindowInsets(View view, WindowInsets insets)
+        {
+            int left, top, right, bottom;
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
+            {
+                var bars = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout() | WindowInsets.Type.Ime());
+                (left, top, right, bottom) = (bars.Left, bars.Top, bars.Right, bars.Bottom);
+            }
+            else
+            {
+#pragma warning disable CA1422 // the pre-Android 11 way, used only there
+                (left, top, right, bottom) = (insets.SystemWindowInsetLeft, insets.SystemWindowInsetTop,
+                    insets.SystemWindowInsetRight, insets.SystemWindowInsetBottom);
+#pragma warning restore CA1422
+            }
+            // Insets arrive before layout, so work out the overlap once the view has its place in the window.
+            view.Post(() =>
+            {
+                var at = new int[2];
+                view.GetLocationInWindow(at);
+                var window = view.RootView!;
+                view.SetPadding(
+                    Math.Max(0, left - at[0]),
+                    Math.Max(0, top - at[1]),
+                    Math.Max(0, right - (window.Width - at[0] - view.Width)),
+                    Math.Max(0, bottom - (window.Height - at[1] - view.Height)));
+            });
+            return insets;
+        }
     }
 
     protected override void OnPause()
@@ -228,14 +270,15 @@ public sealed class SettingsActivity : Activity
             {
                 // Pick-list (e.g. Planet): choices come from the property's TypeConverter.
                 var values = converter.GetStandardValues(new InstanceContext(target))!.Cast<object>().Select(v => v.ToString()!).ToArray();
-                var spinner = new Spinner(this)
-                {
-                    Adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerDropDownItem, values),
-                };
+                // These lists run to thousands of names, so they open as a dialog with the current one ticked and
+                // scrolled into view, rather than a drop-down that starts wherever it likes.
+                var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, values);
+                adapter.SetDropDownViewResource(Android.Resource.Layout.SimpleListItemSingleChoice);
+                var spinner = new Spinner(this, SpinnerMode.Dialog) { Adapter = adapter, Prompt = label };
                 // A saved name no longer in the catalog shows (and saves) the first entry rather than a stale value.
                 int current = Array.FindIndex(values, v =>
                     string.Equals(v, (string?)property.GetValue(target), StringComparison.OrdinalIgnoreCase));
-                spinner.SetSelection(Math.Max(0, current));
+                spinner.SetSelection(Math.Max(0, current), false);
                 block.AddView(spinner);
                 _readers.Add(() =>
                 {
