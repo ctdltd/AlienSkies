@@ -42,7 +42,8 @@ public sealed partial class SkyRenderer
             }
         }
         DrawFlightStars(canvas, flight, seen, view, cam, s, limit, density);
-        if (s.ShowInfo && space > 0) DrawFlightInfo(canvas, size, flight, path, seen, view, cam, space, s.DriftInfo, density);
+        if (space > 0) DrawDestinationLabel(canvas, size, flight, path, seen, view, cam, space, s.ShowInfo, density);
+        if (s.ShowInfo && space > 0) DrawFlightInfo(canvas, size, flight, path, space, s.DriftInfo, density);
 
         // Lift-off and landing: the surface view, drawn with the very same camera, fading over the space view.
         double surface = 1 - space;
@@ -115,24 +116,65 @@ public sealed partial class SkyRenderer
         }
     }
 
-    private void DrawFlightInfo(SKCanvas canvas, SKSizeI size, TourFlight flight, FlightPath path, ReadOnlySpan<SeenStar> seen,
-                                HorizonBasis view, Camera cam, double opacity, bool drift, float density)
+    /// <summary>
+    /// Rings the destination star and writes its name above it whenever it is on screen, so viewers know where the
+    /// flight is heading. Drawn even with the info overlay off; the distance still left is added only when it is on.
+    /// </summary>
+    private void DrawDestinationLabel(SKCanvas canvas, SKSizeI size, TourFlight flight, FlightPath path,
+                                      ReadOnlySpan<SeenStar> seen, HorizonBasis view, Camera cam, double opacity,
+                                      bool showDistance, float density)
     {
+        int index = flight.Sky.ToHostIndex;
+        if (index == flight.Sky.FromHostIndex) return; // same system: nothing to point at
+        if (cam.Project(view.ToLocal(seen[index].Direction)) is not SKPoint d) return;
+        float ring = 14 * density;
+        if (d.X < -ring || d.Y < -ring || d.X > size.Width + ring || d.Y > size.Height + ring) return;
+
         byte a = (byte)Math.Round(opacity * 255);
+        _stroke.Color = DestinationMark.WithAlpha((byte)(a * 0.8));
+        _stroke.StrokeWidth = 1.2f * density;
+        canvas.DrawCircle(d, ring, _stroke);
+
+        string name = flight.Sky.Stars[index].Name ?? flight.To.Sky.HostName;
+        using var nameFont = new SKFont(_typeface, 15 * density) { Embolden = true };
+        using var noteFont = new SKFont(_typeface, 12 * density);
+        string? note = showDistance ? $"{path.RemainingLightYears(flight.Progress):#,0.##} ly to go" : null;
+
+        // Name above the ring, or below it when the star is too close to the top edge for the text to fit.
+        float gap = 6 * density;
+        float nameHeight = nameFont.Size;
+        float noteHeight = note is null ? 0 : noteFont.Spacing;
+        bool above = d.Y - ring - gap - nameHeight - noteHeight >= 4 * density;
+        float nameY = above ? d.Y - ring - gap - noteHeight : d.Y + ring + gap + nameHeight;
+        float noteY = above ? d.Y - ring - gap : nameY + noteFont.Spacing;
+
+        DrawCentredLabel(canvas, size, name, d.X, nameY, nameFont, DestinationMark.WithAlpha(a), density);
+        if (note is not null)
+            DrawCentredLabel(canvas, size, note, d.X, noteY, noteFont, DestinationMark.WithAlpha((byte)(a * 0.75)), density);
+    }
+
+    /// <summary>Text centred on x, with a soft dark halo so it reads over glows and the Milky Way, kept inside the screen.</summary>
+    private void DrawCentredLabel(SKCanvas canvas, SKSizeI size, string text, float x, float baseline, SKFont font,
+                                  SKColor color, float density)
+    {
+        float half = font.MeasureText(text) / 2;
+        float margin = 8 * density;
+        x = Math.Clamp(x, margin + half, Math.Max(margin + half, size.Width - margin - half));
+        using var halo = new SKPaint
+        {
+            IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 3 * density, StrokeJoin = SKStrokeJoin.Round,
+            Color = NightSky.WithAlpha((byte)(color.Alpha * 0.8)),
+        };
+        canvas.DrawText(text, x, baseline, SKTextAlign.Center, font, halo);
+        _fill.Color = color;
+        canvas.DrawText(text, x, baseline, SKTextAlign.Center, font, _fill);
+    }
+
+    private void DrawFlightInfo(SKCanvas canvas, SKSizeI size, TourFlight flight, FlightPath path, double opacity,
+                                bool drift, float density)
+    {
         using var font = new SKFont(_typeface, 13 * density);
         double remaining = path.RemainingLightYears(flight.Progress);
-
-        // Mark the destination star so first-time viewers know where they are heading.
-        var dest = flight.Sky.Stars[flight.Sky.ToHostIndex];
-        if (flight.Sky.ToHostIndex != flight.Sky.FromHostIndex &&
-            cam.Project(view.ToLocal(seen[flight.Sky.ToHostIndex].Direction)) is SKPoint d)
-        {
-            _stroke.Color = DestinationMark.WithAlpha((byte)(a * 0.8));
-            _stroke.StrokeWidth = 1.2f * density;
-            canvas.DrawCircle(d, 14 * density, _stroke);
-            _fill.Color = DestinationMark.WithAlpha(a);
-            canvas.DrawText($"{dest.Name}  ·  {remaining:#,0.##} ly", d.X + 18 * density, d.Y + 4 * density, SKTextAlign.Left, font, _fill);
-        }
 
         var from = flight.From.Sky.Planet;
         var to = flight.To.Sky.Planet;
