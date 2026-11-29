@@ -84,7 +84,7 @@ public sealed class SettingsActivity : Activity
         public WindowInsets OnApplyWindowInsets(View view, WindowInsets insets)
         {
             int left, top, right, bottom;
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
+            if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
                 var bars = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout() | WindowInsets.Type.Ime());
                 (left, top, right, bottom) = (bars.Left, bars.Top, bars.Right, bars.Bottom);
