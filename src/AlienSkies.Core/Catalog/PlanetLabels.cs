@@ -10,13 +10,17 @@ namespace AlienSkies.Core.Catalog;
 /// </summary>
 public static class PlanetLabels
 {
-    /// <summary>Earth's sunlight at the conservative habitable zone's edges (Kopparapu et al. 2013/2014, Sun-like star).</summary>
-    private const double HabitableInnerFlux = 1.11, HabitableOuterFlux = 0.35;
+    /// <summary>
+    /// Sunlight, in Earth's, at the edges of the optimistic habitable zone ("recent Venus" to "early Mars",
+    /// Kopparapu et al. 2013). Wide enough for red dwarfs, whose edges sit at lower fluxes than the Sun's.
+    /// </summary>
+    private const double HabitableInnerFlux = 1.5, HabitableOuterFlux = 0.3;
 
     public static IReadOnlyList<string> For(ExoplanetSystem planet)
     {
         var labels = new List<string>();
-        bool circumbinary = KnownBinaries.CircumbinaryFor(planet.HostName) is not null;
+        var binary = KnownBinaries.CircumbinaryFor(planet.HostName);
+        bool circumbinary = binary is not null;
         if (circumbinary) labels.Add("circumbinary");
         else if (IsComponentOfMultipleStar(planet.HostName)) labels.Add("binary star");
 
@@ -24,9 +28,14 @@ public static class PlanetLabels
             ?? (planet.OrbitalPeriodDays is double p ? PlanetConfig.KeplerSemiMajorAxisAu(p, planet.CentralMassSolar) : null);
         if (a is double close && close < 0.1) labels.Add("tidally locked");
 
-        if (a is double au && au > 0 && planet.HostApparentV is not null)
+        double? luminosity = binary is not null
+            ? MassLuminosity(binary.Primary.MassSolar) + MassLuminosity(binary.Secondary.MassSolar)
+            : planet.HostMassSolar is double m && m > 0 ? MassLuminosity(m)
+            : planet.HostApparentV is not null ? StellarEstimates.LuminositySolar(planet.HostAbsoluteV, planet.HostColorBVOrEstimate)
+            : null;
+        if (a is double au && au > 0 && luminosity is double lum)
         {
-            double flux = StellarEstimates.LuminositySolar(planet.HostAbsoluteV, planet.HostColorBVOrEstimate) / (au * au);
+            double flux = lum / (au * au);
             if (flux is >= HabitableOuterFlux and <= HabitableInnerFlux) labels.Add("habitable zone");
         }
 
@@ -39,6 +48,17 @@ public static class PlanetLabels
         if (planet.Eccentricity is >= 0.4) labels.Add("eccentric orbit");
         return labels;
     }
+
+    /// <summary>
+    /// Main-sequence mass–luminosity relation, in solar units. The archive's masses are measured, and for red dwarfs
+    /// this is far steadier than working back from a V magnitude, which misses most of their (infrared) light.
+    /// </summary>
+    private static double MassLuminosity(double massSolar) => massSolar switch
+    {
+        < 0.43 => 0.23 * System.Math.Pow(massSolar, 2.3),
+        < 2 => System.Math.Pow(massSolar, 4),
+        _ => 1.4 * System.Math.Pow(massSolar, 3.5),
+    };
 
     /// <summary>Labels for one of the user's imaginary planets, without looking its star up.</summary>
     public static IReadOnlyList<string> For(ImaginaryPlanet planet)
