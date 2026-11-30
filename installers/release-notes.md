@@ -8,6 +8,6 @@
 | **Fedora, openSUSE** | `AlienSkies-@VERSION@-linux-x86_64.rpm` | Double-click it (or `sudo dnf install ./AlienSkies-@VERSION@-linux-x86_64.rpm`). |
 | **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | |
 
-**If your computer warns you first:** the installers are not yet signed with a publisher certificate, so the first time you open one, Windows may show *Windows protected your PC* (click **More info**, then **Run anyway**), and a Mac may say it *can't be opened* (open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**).
+**Windows may warn you first:** the Windows installer isn't signed with a code-signing certificate yet, so the first time you run it Windows may show *Windows protected your PC*: click **More info**, then **Run anyway**. The Mac installer is signed and notarized by Apple.
 
 Also here: `AlienSkies-@VERSION@.scr` (the Windows screen saver on its own: right-click > Install), `AlienSkies-@VERSION@-macOS.zip` (the bare `Alien Skies.saver`) and `AlienSkies-@VERSION@-linux-x64.tar.gz` (unpack and run `./install.sh`, no root needed). More in the [README](https://github.com/ctdltd/AlienSkies#install).

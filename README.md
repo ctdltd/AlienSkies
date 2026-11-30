@@ -8,14 +8,25 @@ Move away from Earth and familiar constellations stretch and break apart. Our ow
 
 > The idea dates from about 2006, when it was called "Alien Skies" and never got finished. The math was never the hard part. What was missing was a catalog with good distances for enough stars, and Gaia supplied that.
 
-## Get it
+## Install
 
-| Platform | Where |
-|---|---|
-| **Android** (phones, tablets, Android TV) | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies): screen saver, live wallpaper and settings app. Android 8.0 or later. A sideloadable APK is also attached to the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases). |
-| **Windows** 10 and 11 (x64) | `AlienSkies.scr` from the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases), or [build it](#build-run-and-install). Self-contained: no .NET needed. |
-| **macOS** (Apple silicon and Intel) | Build [`Alien Skies.saver`](#macos), or download the `AlienSkies-macOS` artifact from a [CI run](https://github.com/ctdltd/AlienSkies/actions/workflows/ci.yml). |
-| **Linux** (X11 and XWayland) | Build the [XScreenSaver hack and full-screen program](#linux), or download the `AlienSkies-linux-x64` artifact from a [CI run](https://github.com/ctdltd/AlienSkies/actions/workflows/ci.yml). |
+Download the installer for your computer from the [latest release](https://github.com/ctdltd/AlienSkies/releases/latest) and open it. Nothing else is needed: no .NET, no copying files around.
+
+| Your computer | Download | Then |
+|---|---|---|
+| **Windows 10 or 11** | `AlienSkies-<version>-windows-setup.exe` | Run it. At the end, leave *Make Alien Skies my screen saver* ticked: Screen Saver Settings opens with Alien Skies selected. The Start menu gets *Alien Skies Settings* too. |
+| **Mac** (macOS 13+, Apple silicon or Intel) | `AlienSkies-<version>-macOS.pkg` | Double-click and follow the installer. System Settings opens on Screen Saver: pick **Alien Skies**, and **Options…** to choose the planet. |
+| **Ubuntu, Debian, Mint** | `AlienSkies-<version>-linux-amd64.deb` | Double-click it, or `sudo apt install ./AlienSkies-*.deb`. Start it from the app menu; see [Linux](#linux) for screen saver setups. |
+| **Fedora, openSUSE** | `AlienSkies-<version>-linux-x86_64.rpm` | Double-click it, or `sudo dnf install ./AlienSkies-*.rpm`. |
+| **Android** (phones, tablets, Android TV; 8.0+) | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | Screen saver, live wallpaper and settings app. See [Android](#android) for TV and sideloading. |
+
+**Windows first-run warning.** The Mac installer is signed and notarized by Apple, so it opens without warnings. The Windows installer is not yet signed with a code-signing certificate, so Windows may show *Windows protected your PC* the first time: click **More info**, then **Run anyway**.
+
+**Prefer no installer?** The release also has the bare files: `AlienSkies-<version>.scr` (right-click > **Install**), `AlienSkies-<version>-macOS.zip` (`Alien Skies.saver`; double-click it) and `AlienSkies-<version>-linux-x64.tar.gz` (unpack and run `./install.sh`, no root needed).
+
+**Uninstall.** Windows: *Settings > Apps > Alien Skies screen saver*. Mac: right-click Alien Skies in Screen Saver settings and choose *Delete*. Linux: `sudo apt remove alienskies` or `sudo dnf remove alienskies`.
+
+**How the installers are made.** `.github/workflows/installers.yml` builds them on Windows, macOS and Linux runners, test-installs each one, and attaches them to the GitHub release when a `v<YYddd.hhmm>` tag is pushed (or when run by hand with *publish*). The scripts behind it work locally too: `installers/windows/build-installer.ps1` (Inno Setup 6), `installers/macos/build-pkg.sh` and `installers/linux/build-packages.sh --build`. The Mac package is signed with the Developer ID certificates and notarized when the signing secrets listed at the top of the workflow are set; Windows signing switches on the same way once a certificate is added.
 
 What changed in each release is in the [Changelog](#changelog) at the bottom of this page.
 
@@ -40,31 +51,12 @@ What changed in each release is in the [Changelog](#changelog) at the bottom of 
 - **A passing starship.** Every 10 to 20 minutes a small ship, the *Wayfarer*, cruises across the sky and jumps to warp.
 - **Every platform.** The same sky, from one shared renderer, as a Windows `.scr`, a macOS `.saver`, a Linux XScreenSaver hack or full-screen program, an Android screen saver (while charging or docked) and an Android live wallpaper, where swiping between home-screen pages pans across the horizon.
 
-## Install
-
-Download the installer for your computer from the [latest release](https://github.com/ctdltd/AlienSkies/releases/latest). Nothing else is needed: no .NET, no copying files around.
-
-| Your computer | Download | Then |
-|---|---|---|
-| **Windows 10 or 11** | `AlienSkies-<version>-windows-setup.exe` | Run it. At the end, leave *Make Alien Skies my screen saver* ticked: Screen Saver Settings opens with Alien Skies selected. The Start menu gets *Alien Skies Settings* too. |
-| **Mac** (macOS 13+, Apple silicon or Intel) | `AlienSkies-<version>-macOS.pkg` | Double-click and follow the installer. System Settings opens on Screen Saver: pick **Alien Skies**, and **Options…** to choose the planet. |
-| **Ubuntu, Debian, Mint** | `AlienSkies-<version>-linux-amd64.deb` | Double-click it, or `sudo apt install ./AlienSkies-*.deb`. Start it from the app menu; see [Linux](#linux) for screen saver setups. |
-| **Fedora, openSUSE** | `AlienSkies-<version>-linux-x86_64.rpm` | Double-click it, or `sudo dnf install ./AlienSkies-*.rpm`. |
-| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | |
-
-**First-run warnings.** Until the installers are signed with publisher certificates, Windows may show *Windows protected your PC* the first time (click **More info**, then **Run anyway**), and macOS may say the package *can't be opened* (open **System Settings > Privacy & Security** and click **Open Anyway**).
-
-**Uninstall.** Windows: *Settings > Apps > Alien Skies screen saver*. Mac: right-click Alien Skies in Screen Saver settings and choose *Delete*. Linux: `sudo apt remove alienskies` or `sudo dnf remove alienskies`.
-
-**How the installers are made.** `.github/workflows/installers.yml` builds them on Windows, macOS and Linux runners, test-installs each one, and attaches them to the GitHub release when a `v<YYddd.hhmm>` tag is pushed (or when run by hand with *publish*). The scripts behind it work locally too: `installers/windows/build-installer.ps1` (Inno Setup 6), `installers/macos/build-pkg.sh` and `installers/linux/build-packages.sh --build`. Signing switches on when the certificate secrets listed at the top of the workflow are set.
-
 ## Status
 
 Released and in active development.
 
 - **Android** is on [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies), published in production since the first public release, 26331.0718 (27 November 2026). The newest release is at the top of the [Changelog](#changelog).
-- **Windows** builds are published on the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases) page (the latest there is 26331.0830).
-- **macOS and Linux** screen savers are built and smoke-tested by CI on every change (the Linux one draws test frames under Xvfb in every mode), but have no signed release yet.
+- **Windows, macOS and Linux** have one-click installers (Windows setup, a signed and notarized macOS package, and Debian/Ubuntu and Fedora/openSUSE packages) on the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases) page. Every release builds and test-installs all of them in CI.
 
 The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. Release builds include the full star, planet and constellation catalogs; a development build from a fresh clone falls back to a small embedded sample. See [Star and planet data](#star-and-planet-data) to rebuild the full catalogs.
 
@@ -193,11 +185,11 @@ The result is `artifacts/mac/Alien Skies.saver` (and a zip of it), one universal
 
 ```bash
 xcrun notarytool store-credentials alienskies   # once: Apple ID, team ID, app-specific password
-SIGN_IDENTITY="Developer ID Application: Certification Tool and Die, Ltd. (TEAMID)" \
+SIGN_IDENTITY="Developer ID Application: Certification Tool and Die Ltd. Co. (R52KC98Z55)" \
 NOTARY_PROFILE=alienskies src/AlienSkies.Mac/build-saver.sh
 ```
 
-Screen savers can't be sold through the Mac App Store, so a notarized zip on a website is the usual way to distribute one.
+Screen savers can't be sold through the Mac App Store, so a notarized download is the usual way to distribute one. Releases do exactly that: the Installers workflow signs the saver and the `.pkg` with the company's Developer ID Application and Installer certificates (team R52KC98Z55) and notarizes the package.
 
 ### Linux
 
@@ -384,7 +376,7 @@ The bundled star, planet and constellation data keep their own terms, and the ap
 
 ## Releasing
 
-Releases are numbered `YYddd.hhmm` (see [Release numbers](#android)). To cut one, build every platform with the same `-p:AlienSkiesStamp=<number>`, then push a `release/<number>` branch (or a `v<number>` tag) at the commit the builds came from. The [Changelog workflow](.github/workflows/changelog.yml) then adds an entry for that number to the changelog below, listing every pull request merged (and any direct commit) since the previous release, and commits it to `main`. If `main` refuses the push, it opens a pull request instead. It can also be run by hand from the Actions tab, or locally:
+Releases are numbered `YYddd.hhmm` (see [Release numbers](#android)). To cut one, build Android with `-p:AlienSkiesStamp=<number>`, then push a `v<number>` tag at the commit the build came from. The [Installers workflow](.github/workflows/installers.yml) builds the Windows, macOS and Linux installers with the same number, test-installs them, and attaches them to the GitHub release for that tag (creating it, with install instructions, if it doesn't exist); add the Android `.apk` to the release by hand. A `release/<number>` branch works for the changelog too. The [Changelog workflow](.github/workflows/changelog.yml) then adds an entry for that number to the changelog below, listing every pull request merged (and any direct commit) since the previous release, and commits it to `main`. If `main` refuses the push, it opens a pull request instead. It can also be run by hand from the Actions tab, or locally:
 
 ```bash
 python tools/update_changelog.py --version 26334.0915 --ref origin/release/26334.0915 --dry-run   # preview
@@ -398,6 +390,11 @@ Each entry carries a hidden `<!-- release: … ref: … -->` marker naming its c
 Reverse chronological: the newest release is at the top, and within each release the most recent change comes first. Versions are `YYddd.hhmm` release numbers; the date is the build date.
 
 <!-- changelog:entries -->
+
+<!-- release: 26334.0730 ref: 4785ba8a606598f1df3e259591647fe9839fc37f -->
+### 26334.0730 (30 Nov 2026)
+
+- Settings: every drop-down shows its current choice ([#24](https://github.com/ctdltd/AlienSkies/pull/24))
 
 <!-- release: 26333.2027 ref: 9c4bacd21e6330ebddeec3929d08c591bfe9a882 -->
 ### 26333.2027 (29 Nov 2026)

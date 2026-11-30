@@ -259,6 +259,8 @@ jobs:
       STAMP: ${{ needs.version.outputs.stamp }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the changelog tool reads the history since the last release
 
       - uses: actions/download-artifact@v4
         with:
@@ -271,6 +273,10 @@ jobs:
           tag="v$STAMP"
           ls -la dist
           sed "s/@VERSION@/$STAMP/g" installers/release-notes.md > "$RUNNER_TEMP/notes.md"
+          # What's new: the same list the Changelog workflow adds to the README for this release.
+          if news="$(python3 tools/update_changelog.py --version "$STAMP" --ref "$GITHUB_SHA" --dry-run | grep '^- ')"; then
+            printf '\n## What'"'"'s new\n\n%s\n' "$news" >> "$RUNNER_TEMP/notes.md"
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Adding to the existing release $tag"
           else
