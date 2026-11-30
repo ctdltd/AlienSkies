@@ -391,6 +391,12 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26334.0810 ref: bc9a53f769baa83476e53e6de24522a8f0e1b48f -->
+### 26334.0810 (30 Nov 2026)
+
+- One-click installers for Windows, macOS and Linux ([#23](https://github.com/ctdltd/AlienSkies/pull/23))
+- README: current features and status, changelog, automatic entries per release ([#22](https://github.com/ctdltd/AlienSkies/pull/22))
+
 <!-- release: 26334.0730 ref: 4785ba8a606598f1df3e259591647fe9839fc37f -->
 ### 26334.0730 (30 Nov 2026)
 
