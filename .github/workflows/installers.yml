@@ -186,7 +186,11 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev rpm
+        # man-db's trigger can rebuild its index for many minutes after installing rpm; skip it.
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang zlib1g-dev rpm
 
       - name: Build the packages
         run: |
