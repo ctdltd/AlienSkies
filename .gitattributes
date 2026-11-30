@@ -10,3 +10,8 @@
 *.m      text eol=lf
 *.c      text eol=lf
 *.plist  text eol=lf
+installers/linux/postinst text eol=lf
+installers/linux/prerm   text eol=lf
+installers/macos/scripts/* text eol=lf
+*.ico binary
+*.bmp binary

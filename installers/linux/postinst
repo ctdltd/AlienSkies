@@ -1,0 +1,12 @@
+#!/bin/sh
+# After installing the alienskies package (.deb postinst; the shared part is also the .rpm %post).
+set -e
+# BEGIN SHARED
+# Put the program in XScreenSaver's hack folder, wherever this distribution keeps it.
+for d in /usr/libexec/xscreensaver /usr/lib/xscreensaver /usr/lib64/xscreensaver; do
+  if [ -d "$d" ]; then ln -sf /usr/lib/alienskies/alienskies "$d/alienskies"; fi
+done
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+# END SHARED
+exit 0

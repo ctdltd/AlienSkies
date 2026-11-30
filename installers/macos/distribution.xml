@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installer layout for Alien Skies.pkg; build-pkg.sh fills in @VERSION@. -->
+<installer-gui-script minSpecVersion="2">
+    <title>Alien Skies</title>
+    <organization>com.certificationtoolanddie</organization>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="13.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.certificationtoolanddie.alienskies.saver.pkg"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="com.certificationtoolanddie.alienskies.saver.pkg" visible="false">
+        <pkg-ref id="com.certificationtoolanddie.alienskies.saver.pkg"/>
+    </choice>
+    <pkg-ref id="com.certificationtoolanddie.alienskies.saver.pkg" version="@VERSION@" onConclusion="none">AlienSkies-component.pkg</pkg-ref>
+</installer-gui-script>

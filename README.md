@@ -25,6 +25,24 @@ Move away from Earth and familiar constellations stretch and break apart. Our ow
 - **Tour mode.** Visit a random planet and a random spot on its surface at a fixed interval. By default it flies there: the ground fades away, the view turns toward the destination star, and every star is re-projected from the moving viewpoint, so Earth's constellations stretch and reshape as you cross the gap before landing on the new world.
 - **Android too.** The same sky as an Android screen saver (while charging or docked) and as a live wallpaper, where swiping between home-screen pages pans across the horizon.
 
+## Install
+
+Download the installer for your computer from the [latest release](https://github.com/ctdltd/AlienSkies/releases/latest). Nothing else is needed: no .NET, no copying files around.
+
+| Your computer | Download | Then |
+|---|---|---|
+| **Windows 10 or 11** | `AlienSkies-<version>-windows-setup.exe` | Run it. At the end, leave *Make Alien Skies my screen saver* ticked: Screen Saver Settings opens with Alien Skies selected. The Start menu gets *Alien Skies Settings* too. |
+| **Mac** (macOS 13+, Apple silicon or Intel) | `AlienSkies-<version>-macOS.pkg` | Double-click and follow the installer. System Settings opens on Screen Saver: pick **Alien Skies**, and **Options…** to choose the planet. |
+| **Ubuntu, Debian, Mint** | `AlienSkies-<version>-linux-amd64.deb` | Double-click it, or `sudo apt install ./AlienSkies-*.deb`. Start it from the app menu; see [Linux](#linux) for screen saver setups. |
+| **Fedora, openSUSE** | `AlienSkies-<version>-linux-x86_64.rpm` | Double-click it, or `sudo dnf install ./AlienSkies-*.rpm`. |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | |
+
+**First-run warnings.** Until the installers are signed with publisher certificates, Windows may show *Windows protected your PC* the first time (click **More info**, then **Run anyway**), and macOS may say the package *can't be opened* (open **System Settings > Privacy & Security** and click **Open Anyway**).
+
+**Uninstall.** Windows: *Settings > Apps > Alien Skies screen saver*. Mac: right-click Alien Skies in Screen Saver settings and choose *Delete*. Linux: `sudo apt remove alienskies` or `sudo dnf remove alienskies`.
+
+**How the installers are made.** `.github/workflows/installers.yml` builds them on Windows, macOS and Linux runners, test-installs each one, and attaches them to the GitHub release when a `v<YYddd.hhmm>` tag is pushed (or when run by hand with *publish*). The scripts behind it work locally too: `installers/windows/build-installer.ps1` (Inno Setup 6), `installers/macos/build-pkg.sh` and `installers/linux/build-packages.sh --build`. Signing switches on when the certificate secrets listed at the top of the workflow are set.
+
 ## Status
 
 Early development. The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. The Windows saver and the Android app both build cleanly, and CI builds the macOS and Linux screen savers (the Linux one is also run under XScreenSaver); the Android screen saver and live wallpaper have not yet been tested on a device. The repository embeds a small sample catalog so it runs out of the box. See [Star and planet data](#star-and-planet-data) to install the full catalogs.
@@ -78,7 +96,7 @@ Build the screen saver file:
 ./publish.ps1 -SelfContained -Stamp 26331.0718  # pin the release number (default: build time)
 ```
 
-This produces `artifacts\AlienSkies.scr`. Right-click it and choose **Install**, or copy it to `C:\Windows\System32` (needs admin) so it appears in **Settings → Personalization → Lock screen → Screen saver**.
+This produces `artifacts\AlienSkies.scr`. `installers\windows\build-installer.ps1 -Stamp 26331.0718` goes on to wrap the self-contained build in the setup program (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`). Right-click it and choose **Install**, or copy it to `C:\Windows\System32` (needs admin) so it appears in **Settings → Personalization → Lock screen → Screen saver**.
 
 ### Android
 
@@ -144,7 +162,7 @@ src/AlienSkies.Mac/build-saver.sh --install       # build, then copy to ~/Librar
 src/AlienSkies.Mac/build-saver.sh --data data-out # also bundle the full catalogs
 ```
 
-The result is `artifacts/mac/Alien Skies.saver` (and a zip of it), one universal bundle for Apple silicon and Intel. Double-clicking the `.saver` also offers to install it. CI builds the same bundle on a macOS runner, and you can download it from the run's `AlienSkies-macOS` artifact.
+The result is `artifacts/mac/Alien Skies.saver` (and a zip of it), one universal bundle for Apple silicon and Intel. Double-clicking the `.saver` also offers to install it. CI builds the same bundle on a macOS runner, and you can download it from the run's `AlienSkies-macOS` artifact. For a double-click installer that puts it in `/Library/Screen Savers` for every user, run `installers/macos/build-pkg.sh` (see [Install](#install)).
 
 **How it's built.** Apple loads screen savers as Objective-C plug-ins into its own process, so the bundle has two parts. `Saver/AlienSkiesView.m` is a small `ScreenSaverView`. The shared C# scene, settings and SkiaSharp renderer are compiled ahead of time with NativeAOT into `AlienSkiesCore.dylib`, which needs no .NET runtime on the user's Mac. Each frame the view asks the library to draw into a pixel buffer and puts it on screen. The Options button shows a sheet generated from the same settings model as the Windows dialog and the Android screen, so a new setting appears on all three without Mac-specific work. Imaginary planets are edited in the settings file for now (the sheet has an Open Settings File button).
 
@@ -174,7 +192,7 @@ src/AlienSkies.Linux/build-linux.sh            # artifacts/linux/AlienSkies-<ver
 src/AlienSkies.Linux/build-linux.sh --smoke    # also draws test frames under Xvfb in every mode
 ```
 
-CI builds the same package and you can download it from the run's `AlienSkies-linux-x64` artifact. To install, unpack it and run the installer:
+CI builds the same package and you can download it from the run's `AlienSkies-linux-x64` artifact. Releases also have `.deb` and `.rpm` packages (`installers/linux/build-packages.sh --build`), which install to `/usr` and add the program to XScreenSaver's hack folder. To install the tarball without root, unpack it and run the installer:
 
 ```bash
 tar xzf AlienSkies-*-linux-x64.tar.gz && cd AlienSkies-linux-x64
