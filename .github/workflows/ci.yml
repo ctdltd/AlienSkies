@@ -3,7 +3,8 @@ name: CI
 # Builds everything except the Android app (which needs the .NET android
 # workload), runs the unit tests, and renders a few preview frames.
 # AlienSkies.CI.slnf is the solution minus AlienSkies.Android.
-# The macos-saver job builds the macOS screen saver bundle on a Mac runner.
+# The macos-saver job builds the macOS screen saver bundle on a Mac runner, and linux-saver
+# builds the Linux one (NativeAOT) and draws test frames with it under Xvfb.
 
 on:
   push:
@@ -103,6 +104,35 @@ jobs:
           path: |
             artifacts/mac/AlienSkies-macOS.zip
             artifacts/mac/smoke-frame.ppm
+          if-no-files-found: error
+
+  linux-saver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # NativeAOT needs clang and zlib; the smoke test draws frames on a virtual X server in every mode.
+      - name: Install build and X11 test tools
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev xvfb x11-utils
+
+      - name: Build and smoke-test the Linux screen saver
+        run: src/AlienSkies.Linux/build-linux.sh --smoke
+
+      - name: Check installer syntax
+        run: bash -n src/AlienSkies.Linux/Package/install.sh
+
+      - name: Upload screen saver
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlienSkies-linux-x64
+          path: |
+            artifacts/linux/AlienSkies-*-linux-x64.tar.gz
+            artifacts/linux/smoke-*.png
           if-no-files-found: error
 
   catalog-tools:

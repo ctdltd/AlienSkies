@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!-- XScreenSaver settings panel for Alien Skies. Install to /usr/share/xscreensaver/config/ (install.sh does).
+     Everything here layers on top of ~/.config/AlienSkies/settings.json: an option left at its default passes
+     nothing, so the settings file decides. Run "alienskies -list-settings" for every setting. -->
+<screensaver name="alienskies" _label="Alien Skies">
+
+  <command arg="-root"/>
+
+  <boolean id="tour" _label="Tour other planets" arg-set="-tour"/>
+
+  <number id="fov" type="slider" arg="-set FieldOfViewDeg=%"
+          _label="Field of view" _low-label="Narrow" _high-label="Wide"
+          low="30" high="180" default="100"/>
+
+  <number id="timescale" type="slider" arg="-set TimeScale=%"
+          _label="Time speed" _low-label="Real time" _high-label="Fast"
+          low="1" high="3600" default="600"/>
+
+  <number id="altitude" type="slider" arg="-set ViewAltitudeDeg=%"
+          _label="Look up" _low-label="Horizon" _high-label="Overhead"
+          low="0" high="90" default="25"/>
+
+  <boolean id="constellations" _label="Constellation lines" arg-unset="-set ShowConstellations=false"/>
+  <boolean id="milkyway" _label="Milky Way" arg-unset="-set ShowMilkyWay=false"/>
+  <boolean id="ground" _label="Ground" arg-unset="-set ShowGround=false"/>
+  <boolean id="info" _label="Information text" arg-unset="-set ShowInfo=false"/>
+  <boolean id="panorama" _label="Panorama across monitors" arg-unset="-set PanoramaAcrossMonitors=false"/>
+
+  <_description>
+The night sky from the surface of a real exoplanet, such as TRAPPIST-1 e or Proxima Centauri b, with stars placed from the Hipparcos catalog and planets from the NASA Exoplanet Archive.
+
+Choose the planet and everything else in ~/.config/AlienSkies/settings.json ("alienskies -settings" opens it).
+
+https://github.com/ctdltd/AlienSkies
+  </_description>
+</screensaver>

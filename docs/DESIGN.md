@@ -123,6 +123,7 @@ Reproduce with `--planet "Kepler-16 b" --days 10.775 --az 264 --alt 9 --fov 60` 
 **Platform**
 * GPU rendering (SkiaSharp's GL backend)
 * macOS `.saver` reusing the SkiaSharp renderer (done: Objective-C `ScreenSaverView` plus the shared code as a NativeAOT dylib; see `src/AlienSkies.Mac`)
+* Linux screen saver (done: an X11 program, NativeAOT-compiled, that works as an XScreenSaver hack or full screen under any idle tool; see `src/AlienSkies.Linux`)
 * Android: a daylight-aware dim mode for bedside docks
 
 ## Flights between systems

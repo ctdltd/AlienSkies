@@ -17,7 +17,7 @@ public sealed partial class SkyScene
 
     private readonly SaverSettings _settings;
     private readonly Stopwatch _clock;
-    private readonly Random _random = new();
+    private readonly Random _random;
     private double _epochDays;
     private TimeSpan _lastHop;
 
@@ -33,9 +33,15 @@ public sealed partial class SkyScene
     /// <summary>The flight under way between two systems in tour mode, or null when standing on a planet.</summary>
     public TourFlight? Flight { get; private set; }
 
-    public SkyScene(SaverSettings settings)
+    /// <param name="settings">The settings to show.</param>
+    /// <param name="seed">
+    /// Seeds tour picks and starship flybys. Hosts that run one process per monitor (XScreenSaver on Linux) pass the same
+    /// seed to every process so their screens keep showing the same planet; others leave it null for a random one.
+    /// </param>
+    public SkyScene(SaverSettings settings, int? seed = null)
     {
         _settings = settings;
+        _random = seed is { } s ? new Random(s) : new Random();
         _clock = Stopwatch.StartNew();
         Load(ConfigFor(settings.PlanetName) ?? CatalogConfig(Planets.Value[0], settings.LatitudeDeg, settings.LongitudeDeg));
     }
@@ -44,6 +50,7 @@ public sealed partial class SkyScene
     private SkyScene(SaverSettings settings, Stopwatch clock)
     {
         _settings = settings;
+        _random = new Random();
         _clock = clock;
     }
 

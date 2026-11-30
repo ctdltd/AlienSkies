@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Linux screen saver: one program, `alienskies`, that draws the shared SkiaSharp sky into an X11 window.
+       It works as an XScreenSaver hack (drawing into the window XScreenSaver hands it) and as a stand-alone
+       full-screen program for idle tools such as xss-lock, xidlehook or swayidle. See README.md "Linux".
+
+       `dotnet build` / `dotnet run` give an ordinary framework-dependent program on any OS (CI builds it on Linux).
+       `dotnet publish -r linux-x64|linux-arm64` compiles it ahead of time (NativeAOT) into one native executable that
+       needs no .NET runtime; build-linux.sh does that and packages the result. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AlienSkies.Linux</RootNamespace>
+    <AssemblyName>alienskies</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishAot>true</PublishAot>
+    <SelfContained>true</SelfContained>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <!-- As on macOS: the settings schema reflects over SaverSettings, so keep every type and member of the shared assemblies. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <TrimmerRootAssembly Include="AlienSkies.Core" />
+    <TrimmerRootAssembly Include="AlienSkies.Rendering" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- libSkiaSharp.so built without fontconfig/freetype dependencies, so it loads on any distribution. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
+  </ItemGroup>
+
+  <!-- The full catalogs (tools/build_catalog.py output, also bundled in the Android APK and the Windows .scr), so the
+       one executable shows the whole sky. Without them it falls back to the small samples in AlienSkies.Core. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\AlienSkies.Android\Assets\data\*.csv" LogicalName="AlienSkies.Full.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The settings model as {"Key": value} edits, shared with the macOS settings sheet; used for -set and -list-settings. -->
+  <ItemGroup>
+    <Compile Include="..\AlienSkies.Mac\SettingsSchema.cs" Link="SettingsSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlienSkies.Core\AlienSkies.Core.csproj" />
+    <ProjectReference Include="..\AlienSkies.Rendering\AlienSkies.Rendering.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Package\**" />
+  </ItemGroup>
+
+</Project>
