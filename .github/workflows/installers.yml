@@ -170,6 +170,17 @@ jobs:
           test -f "/Library/Screen Savers/Alien Skies.saver/Contents/Resources/data/stars.csv"
           defaults read "/Library/Screen Savers/Alien Skies.saver/Contents/Info" CFBundleShortVersionString
 
+      # With certificates loaded, prove the result opens on any Mac: signed, notarized and accepted by Gatekeeper.
+      - name: Check signing and notarization
+        if: env.INSTALLER_IDENTITY != ''
+        run: |
+          pkg=$(ls artifacts/installers/AlienSkies-*-macOS.pkg)
+          pkgutil --check-signature "$pkg"
+          spctl --assess --type install --verbose=2 "$pkg"
+          xcrun stapler validate "$pkg"
+          codesign --verify --strict --verbose=2 "/Library/Screen Savers/Alien Skies.saver"
+          codesign -dvv "/Library/Screen Savers/Alien Skies.saver" 2>&1 | grep -E "Authority|TeamIdentifier"
+
       - name: Name the bare screen saver zip
         run: cp artifacts/mac/AlienSkies-macOS.zip "artifacts/installers/AlienSkies-$ALIENSKIES_STAMP-macOS.zip"
 
