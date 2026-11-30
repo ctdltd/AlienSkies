@@ -256,11 +256,7 @@ public sealed class SettingsActivity : Activity
             if (property.PropertyType.IsEnum)
             {
                 var names = Enum.GetNames(property.PropertyType);
-                var spinner = new Spinner(this)
-                {
-                    Adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerDropDownItem, names),
-                };
-                spinner.SetSelection(Array.IndexOf(names, property.GetValue(target)!.ToString()));
+                var spinner = PickList(label, names, Array.IndexOf(names, property.GetValue(target)!.ToString()));
                 block.AddView(spinner);
                 _readers.Add(() => property.SetValue(target,
                     Enum.Parse(property.PropertyType, names[Math.Max(0, spinner.SelectedItemPosition)])));
@@ -276,15 +272,10 @@ public sealed class SettingsActivity : Activity
                 var shown = converter is IDescribesStandardValues describer
                     ? values.Select(v => describer.Describe(context, v)).ToArray()
                     : values;
-                // These lists run to thousands of names, so they open as a dialog with the current one ticked and
-                // scrolled into view, rather than a drop-down that starts wherever it likes.
-                var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, shown);
-                adapter.SetDropDownViewResource(Android.Resource.Layout.SimpleListItemSingleChoice);
-                var spinner = new Spinner(this, SpinnerMode.Dialog) { Adapter = adapter, Prompt = label };
                 // A saved name no longer in the catalog shows (and saves) the first entry rather than a stale value.
                 int current = Array.FindIndex(values, v =>
                     string.Equals(v, (string?)property.GetValue(target), StringComparison.OrdinalIgnoreCase));
-                spinner.SetSelection(Math.Max(0, current), false);
+                var spinner = PickList(label, shown, current);
                 block.AddView(spinner);
                 _readers.Add(() =>
                 {
@@ -318,6 +309,20 @@ public sealed class SettingsActivity : Activity
             block.AddView(Hint(help));
         }
         return block;
+    }
+
+    /// <summary>
+    /// A drop-down that shows its current choice when closed and, when tapped, opens as a dialog with that choice
+    /// ticked and scrolled into view. Used for every pick-list on the page (enums such as Milky Way style as well as
+    /// the long Planet and Host star lists), so they all behave the same way.
+    /// </summary>
+    private Spinner PickList(string label, string[] shown, int current)
+    {
+        var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, shown);
+        adapter.SetDropDownViewResource(Android.Resource.Layout.SimpleListItemSingleChoice);
+        var spinner = new Spinner(this, SpinnerMode.Dialog) { Adapter = adapter, Prompt = label };
+        spinner.SetSelection(Math.Max(0, current), false);
+        return spinner;
     }
 
     private TextView Hint(string text)

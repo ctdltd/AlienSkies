@@ -276,6 +276,12 @@ static NSString *TakeString(char *s) {
                 combo.completes = YES;
                 combo.numberOfVisibleItems = 20;
                 combo.stringValue = value ?: @"";
+                // Highlight the current choice so the list opens scrolled to it, not at the top of thousands.
+                NSInteger current = [choices indexOfObject:value ?: @""];
+                if (current != NSNotFound) {
+                    [combo selectItemAtIndex:current];
+                    [combo scrollItemAtIndexToVisible:current];
+                }
                 control = combo;
             } else if ([kind isEqualToString:@"choice"]) {
                 NSPopUpButton *popup = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(controlX - 3, y - 2, controlWidth + 6, 26) pullsDown:NO];
