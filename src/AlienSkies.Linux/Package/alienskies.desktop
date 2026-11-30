@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Alien Skies
+GenericName=Screen saver
+Comment=The night sky from a real exoplanet. Any key or mouse move quits.
+Exec=alienskies -fullscreen
+Icon=alienskies
+Terminal=false
+Categories=Education;Science;Astronomy;
+Keywords=screensaver;stars;exoplanet;sky;
+StartupWMClass=AlienSkies

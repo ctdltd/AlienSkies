@@ -2,7 +2,7 @@
 
 **The night sky as it would look from a planet orbiting another star.**
 
-Alien Skies is a screen saver for Windows and Android, plus an Android live wallpaper, that puts you on the surface of a real exoplanet, such as TRAPPIST-1 e, Proxima Centauri b or any of the ~6,000 others in the NASA Exoplanet Archive, and shows the stars as they would appear from there. Star positions and distances come from real catalogs (Hipparcos, optionally Gaia DR3). The sky is computed, not painted.
+Alien Skies is a screen saver for Windows, macOS, Linux and Android, plus an Android live wallpaper, that puts you on the surface of a real exoplanet, such as TRAPPIST-1 e, Proxima Centauri b or any of the ~6,000 others in the NASA Exoplanet Archive, and shows the stars as they would appear from there. Star positions and distances come from real catalogs (Hipparcos, optionally Gaia DR3). The sky is computed, not painted.
 
 Move away from Earth and familiar constellations stretch and break apart. Our own Sun turns into an ordinary star in someone else's sky, labelled so you can find it. On a tidally locked world, the host star stays fixed overhead while the stars wheel past once per orbit.
 
@@ -27,13 +27,14 @@ Move away from Earth and familiar constellations stretch and break apart. Our ow
 
 ## Status
 
-Early development. The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. The Windows saver and the Android app both build cleanly, and CI builds the macOS screen saver; the Android screen saver and live wallpaper have not yet been tested on a device. The repository embeds a small sample catalog so it runs out of the box. See [Star and planet data](#star-and-planet-data) to install the full catalogs.
+Early development. The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. The Windows saver and the Android app both build cleanly, and CI builds the macOS and Linux screen savers (the Linux one is also run under XScreenSaver); the Android screen saver and live wallpaper have not yet been tested on a device. The repository embeds a small sample catalog so it runs out of the box. See [Star and planet data](#star-and-planet-data) to install the full catalogs.
 
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) to build
 - **Windows saver:** Windows 10 or 11, x64. A framework-dependent build needs the .NET 10 Desktop Runtime; a self-contained build needs nothing extra.
 - **macOS:** to build, a Mac with the .NET 10 SDK and Xcode (or just its Command Line Tools); see [macOS](#macos). The screen saver runs on Apple silicon and Intel Macs.
+- **Linux:** to build, the .NET 10 SDK plus clang and zlib headers (`sudo apt install clang zlib1g-dev`); see [Linux](#linux). It runs on x64 (or arm64, built on an arm64 machine) under X11 or XWayland, with no .NET runtime needed.
 - **Android:** to build, the .NET `android` workload, a JDK (17 or later) and the Android SDK (see [Android](#android)); Android 8.0 (API 26) or later to run. The Android app builds on Windows, macOS or Linux.
 - Optional, for the full catalogs: Python 3 (WSL works well) with `pyvo`
 
@@ -159,6 +160,58 @@ NOTARY_PROFILE=alienskies src/AlienSkies.Mac/build-saver.sh
 
 Screen savers can't be sold through the Mac App Store, so a notarized zip on a website is the usual way to distribute one.
 
+### Linux
+
+The Linux version is a single program, `alienskies`, compiled ahead of time (NativeAOT) so it needs no .NET runtime. It draws the shared SkiaSharp sky into an X11 window, which makes it work in two ways:
+
+- **As an XScreenSaver hack.** XScreenSaver hands it a window (`$XSCREENSAVER_WINDOW`) on each monitor, and `xscreensaver-settings` shows a settings panel for it.
+- **As a full-screen program** (`alienskies -fullscreen`) that covers every monitor and quits on any key, click or mouse move. Start it from any idle tool, or from the app menu, where the installer adds an Alien Skies entry.
+
+Build and package it on Linux:
+
+```bash
+src/AlienSkies.Linux/build-linux.sh            # artifacts/linux/AlienSkies-<version>-linux-x64.tar.gz
+src/AlienSkies.Linux/build-linux.sh --smoke    # also draws test frames under Xvfb in every mode
+```
+
+CI builds the same package and you can download it from the run's `AlienSkies-linux-x64` artifact. To install, unpack it and run the installer:
+
+```bash
+tar xzf AlienSkies-*-linux-x64.tar.gz && cd AlienSkies-linux-x64
+./install.sh                 # for you: ~/.local/bin/alienskies, menu entry, ~/.xscreensaver entry
+sudo ./install.sh --system   # for everyone, plus XScreenSaver's hack folder and settings panel
+./install.sh --uninstall     # remove it again (add --system for a system install)
+```
+
+**Which desktop?** Linux has no single screen saver system, so it depends on what you run:
+
+| Desktop | How to use Alien Skies |
+|---|---|
+| XScreenSaver (Xfce, MATE, LXDE, i3 and other X11 setups) | Pick *Alien Skies* in `xscreensaver-settings`. XScreenSaver also handles locking. |
+| Any X11 session with an idle tool | `xss-lock -- alienskies -fullscreen` (after `xset s 600`), or `xidlehook --timer 600 'alienskies -fullscreen' ''` |
+| Sway, Hyprland and other wlroots compositors (Wayland) | `swayidle -w timeout 600 'alienskies -fullscreen'` (runs through XWayland) |
+| GNOME and KDE Plasma | No third-party screen savers: both replaced them with screen blanking and their own lock screens, on X11 and Wayland alike. Run it from the app menu, or bind `alienskies -fullscreen` to a keyboard shortcut. |
+
+On Wayland it always runs through XWayland, which every major desktop includes. Alien Skies never locks the screen itself; leave locking to XScreenSaver or your desktop's locker.
+
+**Settings.** `~/.config/AlienSkies/settings.json` holds the same settings as on the other platforms. `alienskies -settings` creates it and opens it in your editor, `alienskies -list-settings` prints every setting with its current value and help, and `alienskies -list-planets` lists the planet names. The XScreenSaver panel has the most common options (tour, field of view, time speed, constellations and so on); anything left at its default there comes from the settings file. Full catalogs are built into the program; your own go in `~/.config/AlienSkies/data`.
+
+**Multiple monitors.** With *Pan across monitors* on, each monitor shows the next slice of the horizon, left to right. Under XScreenSaver each monitor runs its own copy, and they share a random seed so tours visit the same planets, but a starship flying off one screen won't reappear on the next. `-fullscreen` runs all monitors from one copy.
+
+### Command-line options (Linux)
+
+| Option | Meaning |
+|---|---|
+| (none) | Run in a normal window; any key or the close button quits |
+| `-fullscreen` | Full screen on every monitor; any key, click or mouse move quits |
+| `-root` | Draw on the root window (XScreenSaver's `$XSCREENSAVER_WINDOW` takes priority) |
+| `-window-id ID` | Draw into an existing X window |
+| `-settings`, `-list-settings`, `-list-planets` | Open the settings file, print every setting, print every planet name |
+| `-set KEY=VALUE` | Override a setting for this run, e.g. `-set TourMode=true -set FieldOfViewDeg=120` |
+| `-planet NAME`, `-tour`, `-no-tour` | Shortcuts for the most common overrides |
+| `-frame-rate N`, `-density X` | Frames per second (default 30); drawing scale (default `Xft.dpi` / 96) |
+| `-exit-after S`, `-snapshot FILE.png` | Testing: quit after S seconds; save the last frame |
+
 ### Command-line switches (Windows)
 
 | Switch | Meaning |
@@ -182,7 +235,7 @@ A planet's orbit is a few AU across, which is tiny next to the parsecs between s
 
 ## Configuration
 
-Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows (in the app's private storage on Android) and are edited through the settings dialog or the Android settings screen. Both are generated from the same settings class, so they always offer the same options.
+Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/AlienSkies/settings.json` on Linux (in the app's private storage on Android) and are edited through the settings dialog or the Android settings screen. Both are generated from the same settings class, so they always offer the same options.
 
 | Group | Setting | Notes |
 |---|---|---|
@@ -252,6 +305,7 @@ src/AlienSkies.Core/          UI-free astronomy: coordinates, catalogs, orbit an
 src/AlienSkies.Rendering/     Shared scene, settings and SkiaSharp renderer used by every host
 src/AlienSkies.Screensaver/   Windows host: switch handling, settings dialog, multi-monitor panorama
 src/AlienSkies.Mac/           macOS host: Objective-C ScreenSaverView + NativeAOT library, build-saver.sh
+src/AlienSkies.Linux/         Linux host: X11 program for XScreenSaver or full screen, build-linux.sh, installer
 src/AlienSkies.Android/       Android host: screen saver, live wallpaper (with a small Java shim), settings app
 tests/AlienSkies.Core.Tests/  xUnit tests: Sol seen from α Centauri, tidal locking, Kepler, reference frames
 tools/AlienSkies.Preview/     Renders single frames to PNG on any OS
