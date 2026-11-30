@@ -18,7 +18,7 @@ Download the installer for your computer from the [latest release](https://githu
 | **Mac** (macOS 13+, Apple silicon or Intel) | `AlienSkies-<version>-macOS.pkg` | Double-click and follow the installer. System Settings opens on Screen Saver: pick **Alien Skies**, and **Options…** to choose the planet. |
 | **Ubuntu, Debian, Mint** | `AlienSkies-<version>-linux-amd64.deb` | Double-click it, or `sudo apt install ./AlienSkies-*.deb`. Start it from the app menu; see [Linux](#linux) for screen saver setups. |
 | **Fedora, openSUSE** | `AlienSkies-<version>-linux-x86_64.rpm` | Double-click it, or `sudo dnf install ./AlienSkies-*.rpm`. |
-| **Android** (phones, tablets, Android TV; 8.0+) | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | Screen saver, live wallpaper and settings app. See [Android](#android) for TV and sideloading. |
+| **Android** (phones, tablets, Android TV; 8.0+) | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies) | Screen saver, live wallpaper and settings app. To sideload instead, every release has `AlienSkies-<version>.apk`; see [Android](#android) for TV and sideloading. |
 
 **Windows first-run warning.** The Mac installer is signed and notarized by Apple, so it opens without warnings. The Windows installer is not yet signed with a code-signing certificate, so Windows may show *Windows protected your PC* the first time: click **More info**, then **Run anyway**.
 
