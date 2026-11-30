@@ -145,5 +145,9 @@ jobs:
           python-version: "3.12"
       - name: Check catalog builder compiles
         run: python -m py_compile tools/build_catalog.py
+      - name: Check the changelog tool and the README's release markers
+        run: |
+          python -m py_compile tools/update_changelog.py
+          python tools/update_changelog.py --check
       - name: Check shell wrapper syntax
         run: bash -n tools/build_catalog.sh
