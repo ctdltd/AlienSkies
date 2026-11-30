@@ -9,6 +9,8 @@
     <AssemblyName>AlienSkies</AssemblyName>
     <RootNamespace>AlienSkies.Screensaver</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Also the installer's icon (installers/windows); shows on the Start menu entries the installer adds. -->
+    <ApplicationIcon>..\..\installers\windows\AlienSkies.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- The full catalogs bundled into the Android APK (tools/build_catalog.py output), embedded here too so the

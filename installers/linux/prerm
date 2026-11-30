@@ -1,0 +1,12 @@
+#!/bin/sh
+# Before removing the alienskies package (.deb prerm; the shared part is also the .rpm %preun on erase).
+set -e
+case "${1:-remove}" in
+  upgrade|failed-upgrade) exit 0 ;;
+esac
+# BEGIN SHARED
+for d in /usr/libexec/xscreensaver /usr/lib/xscreensaver /usr/lib64/xscreensaver; do
+  if [ -L "$d/alienskies" ]; then rm -f "$d/alienskies"; fi
+done
+# END SHARED
+exit 0
