@@ -2,11 +2,22 @@
 
 **The night sky as it would look from a planet orbiting another star.**
 
-Alien Skies is a screen saver for Windows, macOS, Linux and Android, plus an Android live wallpaper, that puts you on the surface of a real exoplanet, such as TRAPPIST-1 e, Proxima Centauri b or any of the ~6,000 others in the NASA Exoplanet Archive, and shows the stars as they would appear from there. Star positions and distances come from real catalogs (Hipparcos, optionally Gaia DR3). The sky is computed, not painted.
+Alien Skies is a screen saver for Windows, macOS, Linux and Android, plus an Android live wallpaper, that puts you on the surface of a real exoplanet, such as TRAPPIST-1 e, Proxima Centauri b or any of the 6,000-plus others in the NASA Exoplanet Archive, and shows the stars as they would appear from there. Star positions and distances come from real catalogs (117,000 Hipparcos stars, with Gaia DR3 distances where Hipparcos has none). The sky is computed, not painted.
 
 Move away from Earth and familiar constellations stretch and break apart. Our own Sun turns into an ordinary star in someone else's sky, labelled so you can find it. On a tidally locked world, the host star stays fixed overhead while the stars wheel past once per orbit.
 
 > The idea dates from about 2006, when it was called "Alien Skies" and never got finished. The math was never the hard part. What was missing was a catalog with good distances for enough stars, and Gaia supplied that.
+
+## Get it
+
+| Platform | Where |
+|---|---|
+| **Android** (phones, tablets, Android TV) | [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies): screen saver, live wallpaper and settings app. Android 8.0 or later. A sideloadable APK is also attached to the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases). |
+| **Windows** 10 and 11 (x64) | `AlienSkies.scr` from the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases), or [build it](#build-run-and-install). Self-contained: no .NET needed. |
+| **macOS** (Apple silicon and Intel) | Build [`Alien Skies.saver`](#macos), or download the `AlienSkies-macOS` artifact from a [CI run](https://github.com/ctdltd/AlienSkies/actions/workflows/ci.yml). |
+| **Linux** (X11 and XWayland) | Build the [XScreenSaver hack and full-screen program](#linux), or download the `AlienSkies-linux-x64` artifact from a [CI run](https://github.com/ctdltd/AlienSkies/actions/workflows/ci.yml). |
+
+What changed in each release is in the [Changelog](#changelog) at the bottom of this page.
 
 ---
 
@@ -18,16 +29,26 @@ Move away from Earth and familiar constellations stretch and break apart. Our ow
 - **Sibling planets.** The other planets of the same system wander across the sky as bright points. In TRAPPIST-1 they pass close enough to show a disc a little over half the size of our Moon, with its phase.
 - **Earth's constellations, distorted.** Optionally, the line figures of all 88 constellations are drawn so you can watch them warp with distance.
 - **A living planet.** It orbits its star on its real (Keplerian) orbit and spins on its axis. Tidally locked worlds even show the small wobble (libration) caused by an eccentric orbit.
+- **Labelled planets.** The planet lists note what makes each world interesting: *tidally locked*, *circumbinary*, *binary star*, *habitable zone*, *Earth-sized*, *gas giant* or *eccentric orbit*.
+- **Imaginary planets.** Put a planet of your own around any catalog star, with its own orbit and spin; by default it lands where it gets the same starlight Earth does.
 - **Two suns.** In a binary system the second star is a second sun that follows its real orbit: from a planet of α Cen A, Toliman swings from 36 AU out to 11 AU in 2035 over its 80-year orbit. Circumbinary worlds such as Kepler-16 b orbit both stars at once, see double sunsets every few weeks, and watch the suns eclipse each other.
-- **Day and night.** When the host star is up, the sky brightens and the stars wash out. Switch the atmosphere off for an airless world.
+- **Day and night.** When the host star is up, the sky brightens. By default most stars and constellations stay visible over the daytime sky; turn *Stars in daylight* down to 0 for a realistic wash-out, or switch the atmosphere off for an airless world.
+- **The ecliptic.** A faint dashed line marks the planet's orbital plane, where its sun and sibling planets travel, and the info overlay shows the local solar time where you stand.
 - **Ground and horizon.** You're standing somewhere: pick your latitude, longitude and the direction you're facing.
 - **Multi-monitor panorama.** Each extra screen continues the view to the right instead of repeating it.
-- **Tour mode.** Visit a random planet and a random spot on its surface at a fixed interval. By default it flies there: the ground fades away, the view turns toward the destination star, and every star is re-projected from the moving viewpoint, so Earth's constellations stretch and reshape as you cross the gap before landing on the new world.
-- **Android too.** The same sky as an Android screen saver (while charging or docked) and as a live wallpaper, where swiping between home-screen pages pans across the horizon.
+- **Tour mode.** Visit a random planet and a random spot on its surface at a fixed interval. By default it flies there: the ground fades away, the view turns toward the destination star, and every star is re-projected from the moving viewpoint, so Earth's constellations stretch and reshape as you cross the gap before landing on the new world. The destination star is named above it whenever it is on screen.
+- **A passing starship.** Every 10 to 20 minutes a small ship, the *Wayfarer*, cruises across the sky and jumps to warp.
+- **Every platform.** The same sky, from one shared renderer, as a Windows `.scr`, a macOS `.saver`, a Linux XScreenSaver hack or full-screen program, an Android screen saver (while charging or docked) and an Android live wallpaper, where swiping between home-screen pages pans across the horizon.
 
 ## Status
 
-Early development. The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. The Windows saver and the Android app both build cleanly, and CI builds the macOS and Linux screen savers (the Linux one is also run under XScreenSaver); the Android screen saver and live wallpaper have not yet been tested on a device. The repository embeds a small sample catalog so it runs out of the box. See [Star and planet data](#star-and-planet-data) to install the full catalogs.
+Released and in active development.
+
+- **Android** is on [Google Play](https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies), published in production since the first public release, 26331.0718 (27 November 2026). The newest release is at the top of the [Changelog](#changelog).
+- **Windows** builds are published on the [GitHub releases](https://github.com/ctdltd/AlienSkies/releases) page (the latest there is 26331.0830).
+- **macOS and Linux** screen savers are built and smoke-tested by CI on every change (the Linux one draws test frames under Xvfb in every mode), but have no signed release yet.
+
+The astronomy core is unit-tested. All hosts draw with one shared SkiaSharp renderer, and `tools/AlienSkies.Preview` renders frames to PNG so drawing changes can be checked on any OS. Release builds include the full star, planet and constellation catalogs; a development build from a fresh clone falls back to a small embedded sample. See [Star and planet data](#star-and-planet-data) to rebuild the full catalogs.
 
 ## Requirements
 
@@ -133,7 +154,7 @@ To remove it: `adb uninstall com.certificationtoolanddie.alienskies`, or uninsta
 
 **Release numbers.** Release builds are numbered `YYddd.hhmm` from the local build time: the two-digit year, the day of the year, then the hour and minute (5:10 AM on 27 November 2026 is `26331.0510`). On Android that is the version name; the version code Google Play compares is the same digits without the dot (`263310510`). Pass `-p:AlienSkiesStamp=26331.0510` to pin the number, for example to give the Windows, Android and macOS builds of one release the same number. On macOS, set `ALIENSKIES_STAMP` for `build-saver.sh`.
 
-The release build is signed with the SDK's debug key, which is fine for sideloading. An APK built on a different machine has a different key, so Android refuses to install it over the old one; uninstall first. Publishing to Google Play needs your own signing key (`AndroidKeyStore` and the related MSBuild properties).
+A plain release build is signed with the SDK's debug key, which is fine for sideloading. An APK built on a different machine has a different key, so Android refuses to install it over the old one; uninstall first. Google Play builds are signed with the project's upload key (`-p:AndroidKeyStore=true` and the related `AndroidSigning*` MSBuild properties), so the Play version and a sideloaded APK can't be installed over each other either.
 
 ### macOS
 
@@ -235,11 +256,11 @@ A planet's orbit is a few AU across, which is tiny next to the parsecs between s
 
 ## Configuration
 
-Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/AlienSkies/settings.json` on Linux (in the app's private storage on Android) and are edited through the settings dialog or the Android settings screen. Both are generated from the same settings class, so they always offer the same options.
+Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/AlienSkies/settings.json` on Linux, the screen saver's container on macOS (see [macOS](#macos)) and the app's private storage on Android. They are edited through the Windows settings dialog, the Android settings screen, the macOS options sheet or the Linux settings file and XScreenSaver panel. All of these are generated from the same settings class, so they always offer the same options.
 
 | Group | Setting | Notes |
 |---|---|---|
-| **Planet** | Planet | Drop-down of your imaginary planets, then every planet in the exoplanet catalog |
+| **Planet** | Planet | Drop-down of your imaginary planets, then every planet in the exoplanet catalog, each with labels such as *tidally locked* or *habitable zone* |
 | | Imaginary planets | Your own planets around any catalog star, each with its own orbit and spin; see below |
 | | Use catalog orbit | Off = use the overrides below (catalog planets only) |
 | | Orbital radius (AU), orbital period (days) | Period 0 = derive it from the radius and the star's mass (Kepler's third law) |
@@ -312,13 +333,13 @@ tools/AlienSkies.Preview/     Renders single frames to PNG on any OS
 tools/                        Catalog builder (Python, with a WSL wrapper script)
 docs/DESIGN.md                The math, conventions, known simplifications and roadmap
 publish.ps1                   Builds AlienSkies.scr
+tools/update_changelog.py     Adds a release to the changelog below (run by the Changelog workflow)
 ```
 
 ## Roadmap
 
 Highlights, with the full list in [`docs/DESIGN.md`](docs/DESIGN.md):
 
-- Companion stars that follow their real binary orbits
 - Procedurally drawn *local* constellations, linking each system's own brightest stars
 - Atmospheric dimming near the horizon, and sky colour from the host star's temperature
 - Proper motion: the sky from there, thousands of years ago or ahead
@@ -342,3 +363,72 @@ Copyright © 2026 Certification Tool and Die Ltd. Co.
 Alien Skies is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but **without any warranty**; see the license for details.
 
 The bundled star, planet and constellation data keep their own terms, and the app's libraries have their own licenses: see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Each app shows the copyright, license and credits in its settings screen (**About** in the Windows settings dialog, the foot of the Android settings page and the macOS options sheet).
+
+## Releasing
+
+Releases are numbered `YYddd.hhmm` (see [Release numbers](#android)). To cut one, build every platform with the same `-p:AlienSkiesStamp=<number>`, then push a `release/<number>` branch (or a `v<number>` tag) at the commit the builds came from. The [Changelog workflow](.github/workflows/changelog.yml) then adds an entry for that number to the changelog below, listing every pull request merged (and any direct commit) since the previous release, and commits it to `main`. If `main` refuses the push, it opens a pull request instead. It can also be run by hand from the Actions tab, or locally:
+
+```bash
+python tools/update_changelog.py --version 26334.0915 --ref origin/release/26334.0915 --dry-run   # preview
+python tools/update_changelog.py --version 26334.0915 --ref origin/release/26334.0915             # write README.md
+```
+
+Each entry carries a hidden `<!-- release: … ref: … -->` marker naming its commit; the next release's entry starts from there. Running it again for a listed release does nothing, so it's safe to push both the branch and the tag.
+
+## Changelog
+
+Reverse chronological: the newest release is at the top, and within each release the most recent change comes first. Versions are `YYddd.hhmm` release numbers; the date is the build date.
+
+<!-- changelog:entries -->
+
+<!-- release: 26333.2027 ref: 9c4bacd21e6330ebddeec3929d08c591bfe9a882 -->
+### 26333.2027 (29 Nov 2026)
+
+Google Play.
+
+- Linux screen saver: an XScreenSaver hack with its own settings panel, and a full-screen X11 program for any idle tool or Wayland compositor (through XWayland), with an installer ([#21](https://github.com/ctdltd/AlienSkies/pull/21))
+- Tour flights name the destination star above it whenever it is on screen ([#20](https://github.com/ctdltd/AlienSkies/pull/20))
+
+<!-- release: 26333.1100 ref: 0b87c382b428be19ddd08e8dc4a2363883428c69 -->
+### 26333.1100 (29 Nov 2026)
+
+Google Play.
+
+- Planet lists show labels after each name: tidally locked, circumbinary, binary star, habitable zone (from the host's mass, with optimistic limits), Earth-sized, gas giant and eccentric orbit ([#19](https://github.com/ctdltd/AlienSkies/pull/19))
+- Settings show the chosen planet in its list, and the Android settings screen stays clear of the system bars ([#19](https://github.com/ctdltd/AlienSkies/pull/19))
+- Licensed under GPL-3.0-or-later; every app's About screen shows the copyright, license and data credits, with `THIRD-PARTY-NOTICES.md` in the repository ([#17](https://github.com/ctdltd/AlienSkies/pull/17))
+
+<!-- release: 26331.0830 ref: 77acf5fc4fe567534cea3147f3f6743f3e9a2ded -->
+### 26331.0830 (27 Nov 2026)
+
+[GitHub release](https://github.com/ctdltd/AlienSkies/releases/tag/v26331.0830): Windows screen saver and Android APK.
+
+- A passing starship, the *Wayfarer*, every 10 to 20 minutes ([#16](https://github.com/ctdltd/AlienSkies/pull/16))
+- Windows: OK and Cancel close the settings window ([#15](https://github.com/ctdltd/AlienSkies/pull/15))
+- The info overlay slowly drifts along the bottom of the screen to prevent burn-in ([#15](https://github.com/ctdltd/AlienSkies/pull/15))
+- Local solar time on the planet in the info overlay, or day side and night side on a tidally locked world ([#15](https://github.com/ctdltd/AlienSkies/pull/15))
+- Ecliptic: a faint dashed line along the planet's orbital plane ([#15](https://github.com/ctdltd/AlienSkies/pull/15))
+- Stars in daylight: stars and constellations stay visible over the daytime sky (0.8 by default; 0 = realistic wash-out) ([#15](https://github.com/ctdltd/AlienSkies/pull/15))
+
+<!-- release: 26331.0718 ref: 97eac96b39972c965dce403ebf7b03505cca4f91 -->
+### 26331.0718 (27 Nov 2026)
+
+First public release: [GitHub release](https://github.com/ctdltd/AlienSkies/releases/tag/v26331.0718) (Windows screen saver and Android APK) and Google Play.
+
+- Full catalogs bundled in every build, Google Play store assets ([#14](https://github.com/ctdltd/AlienSkies/pull/14))
+- A cheaper soft-tint Milky Way by default, and `YYddd.hhmm` release numbers ([#13](https://github.com/ctdltd/AlienSkies/pull/13))
+- Black-body star colours with a colour-boost setting, catalog colours for archive hosts, Gaia duplicates of Hipparcos stars removed ([#12](https://github.com/ctdltd/AlienSkies/pull/12))
+- The Milky Way band, sibling planets, and an arrow toward our Sun when it is off screen ([#11](https://github.com/ctdltd/AlienSkies/pull/11))
+- Binary suns move on their real orbits; circumbinary planets such as Kepler-16 b get two suns, double sunsets and eclipses ([#10](https://github.com/ctdltd/AlienSkies/pull/10))
+- Tour mode flies between star systems, re-projecting every star from the moving viewpoint ([#9](https://github.com/ctdltd/AlienSkies/pull/9))
+- macOS screen saver (`.saver`), built from the shared renderer with NativeAOT ([#8](https://github.com/ctdltd/AlienSkies/pull/8))
+- Catalog build fixes: keep α Cen A and B together, keep the default planet ([#7](https://github.com/ctdltd/AlienSkies/pull/7))
+- Imaginary planets: your own planets around any catalog star, each with its own orbit and spin, visited by tour mode ([#6](https://github.com/ctdltd/AlienSkies/pull/6))
+- All 88 constellation figures, from Stellarium ([#4](https://github.com/ctdltd/AlienSkies/pull/4))
+- Companion stars drawn as second suns ([#3](https://github.com/ctdltd/AlienSkies/pull/3))
+- Docs: Android APK build and install steps, the Preview tool and the host architecture ([#2](https://github.com/ctdltd/AlienSkies/pull/2), [#5](https://github.com/ctdltd/AlienSkies/pull/5))
+- CI: build, unit tests and rendered preview frames on every change ([#1](https://github.com/ctdltd/AlienSkies/pull/1))
+- Android screen saver (DreamService) and live wallpaper, with a settings app; the planet setting became a drop-down on both platforms
+- Rendering moved to a shared SkiaSharp library used by every host
+- Windows screen saver (`.scr`) with a settings dialog
+- The sky from any planet in the NASA Exoplanet Archive: every catalog star re-centred on the host star, our Sun labelled with its distance and where to find it, the planet on its real orbit and spin (with libration on locked worlds), day and night, ground and horizon, and a multi-monitor panorama
