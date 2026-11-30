@@ -134,6 +134,11 @@ jobs:
           SIGN_ID: ${{ secrets.MACOS_SIGN_IDENTITY }}
           INSTALLER_ID: ${{ secrets.MACOS_INSTALLER_IDENTITY }}
         run: |
+          # Secrets pasted into GitHub's form often pick up a stray space or line break; drop them.
+          trim() { printf %s "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr -d '\r\n'; }
+          MACOS_CERTS_PASSWORD="$(trim "$MACOS_CERTS_PASSWORD")"
+          SIGN_ID="$(trim "$SIGN_ID")"; INSTALLER_ID="$(trim "$INSTALLER_ID")"
+          APPLE_ID="$(trim "$APPLE_ID")"; APPLE_TEAM_ID="$(trim "$APPLE_TEAM_ID")"; APPLE_APP_PASSWORD="$(trim "$APPLE_APP_PASSWORD")"
           keychain="$RUNNER_TEMP/signing.keychain-db"
           pass="$(uuidgen)"
           security create-keychain -p "$pass" "$keychain"
