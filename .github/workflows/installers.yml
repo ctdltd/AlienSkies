@@ -142,6 +142,8 @@ jobs:
           for b64 in "$MACOS_CERTS_P12_BASE64" "$MACOS_INSTALLER_P12_BASE64"; do
             [[ -n "$b64" ]] || continue
             echo "$b64" | base64 --decode > "$RUNNER_TEMP/certs.p12"
+            # Short fingerprints (not the secrets) to compare with the files the secrets came from if an import fails.
+            echo "p12 $(shasum -a 256 "$RUNNER_TEMP/certs.p12" | cut -c1-12), password $(printf %s "$MACOS_CERTS_PASSWORD" | shasum -a 256 | cut -c1-12) (${#MACOS_CERTS_PASSWORD} chars)"
             security import "$RUNNER_TEMP/certs.p12" -k "$keychain" -P "$MACOS_CERTS_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/productsign
           done
           # Apple's Developer ID intermediate, so the signatures carry a full chain.
