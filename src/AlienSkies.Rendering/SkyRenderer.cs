@@ -22,6 +22,9 @@ public sealed partial class SkyRenderer : IDisposable
     private readonly SKPaint _fill = new() { IsAntialias = true, Style = SKPaintStyle.Fill };
     private readonly SKPaint _stroke = new() { IsAntialias = true, Style = SKPaintStyle.Stroke };
 
+    /// <summary>The viewer's own time of day, for dimming daylight during their night. Null = this device's clock.</summary>
+    public Func<TimeSpan>? LocalTimeOfDay { get; set; }
+
     /// <param name="azimuthOffsetDeg">Extra yaw: the next monitor of a panorama, or a live-wallpaper home-screen swipe.</param>
     /// <param name="density">Device pixels per logical pixel (1 on a typical desktop, ~3 on phones).</param>
     public void Draw(SKCanvas canvas, SKSizeI size, SkyScene scene, SaverSettings s,
@@ -59,6 +62,9 @@ public sealed partial class SkyRenderer : IDisposable
                 if (d > day) (day, skyTint) = (d, sun.Color);
             }
         }
+        // Daylight brightness turns the whole effect down (sky, ground, wash-out), and more so during the viewer's
+        // own night, so a sunlit alien noon doesn't light up a dark bedroom. The sun itself still shines.
+        day *= s.DaylightScale(LocalTimeOfDay?.Invoke() ?? DateTime.Now.TimeOfDay);
         canvas.Clear(Lerp(NightSky, Lerp(DaySky, skyTint, 0.35), day));
         // Daylight washes stars out. "Stars in daylight" holds back part of that wash, for the stars only:
         // the sky itself still brightens, so the stars show over a blue sky.

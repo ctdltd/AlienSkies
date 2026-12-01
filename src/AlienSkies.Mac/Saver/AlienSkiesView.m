@@ -296,7 +296,7 @@ static NSString *TakeString(char *s) {
             }
         }
         [form addSubview:control];
-        [_fields addObject:@{@"key": f[@"key"], @"kind": kind, @"control": control}];
+        [_fields addObject:@{@"key": f[@"key"], @"kind": kind, @"control": control, @"default": f[@"default"] ?: NSNull.null}];
         y += 28;
 
         if (help.length) {
@@ -362,9 +362,12 @@ static NSString *TakeString(char *s) {
     cancel.frame = NSMakeRect(width - margin - 190, 14, 90, 28);
     NSButton *open = [NSButton buttonWithTitle:@"Open Settings File" target:self action:@selector(sheetOpenFile:)];
     open.frame = NSMakeRect(margin, 14, 160, 28);
+    NSButton *reset = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(sheetReset:)];
+    reset.frame = NSMakeRect(margin + 165, 14, 150, 28);
     [content addSubview:ok];
     [content addSubview:cancel];
     [content addSubview:open];
+    [content addSubview:reset];
     return _sheet;
 }
 
@@ -400,6 +403,26 @@ static NSString *TakeString(char *s) {
     }
     [self restartView];
     [self closeSheet];
+}
+
+/// Puts every control back to its default value. Nothing is saved until OK; Cancel still keeps the old settings.
+/// Imaginary planets live in the settings file, not on the sheet, so they are kept.
+- (void)sheetReset:(id)sender {
+    for (NSDictionary *f in _fields) {
+        id value = f[@"default"];
+        if (value == NSNull.null) continue;
+        NSString *kind = f[@"kind"];
+        id control = f[@"control"];
+        if ([kind isEqualToString:@"bool"]) [control setState:[value boolValue] ? NSControlStateValueOn : NSControlStateValueOff];
+        else if ([kind isEqualToString:@"number"]) [control setStringValue:[NSString stringWithFormat:@"%g", [value doubleValue]]];
+        else if ([control isKindOfClass:NSPopUpButton.class]) [control selectItemWithTitle:value];
+        else if ([control isKindOfClass:NSComboBox.class]) {
+            NSComboBox *combo = control;
+            combo.stringValue = value;
+            NSInteger i = [combo indexOfItemWithObjectValue:value];
+            if (i != NSNotFound) { [combo selectItemAtIndex:i]; [combo scrollItemAtIndexToVisible:i]; }
+        } else [control setStringValue:value];
+    }
 }
 
 - (void)sheetCancel:(id)sender {

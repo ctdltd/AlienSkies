@@ -7,6 +7,8 @@ namespace AlienSkies.Screensaver.Settings;
 public sealed class SettingsForm : Form
 {
     private readonly SaverSettings _working;
+    /// <summary>The window "Test in window" opened, so pressing it again replaces that window instead of adding another.</summary>
+    private Process? _testWindow;
 
     public SettingsForm(SaverSettings settings)
     {
@@ -37,6 +39,7 @@ public sealed class SettingsForm : Form
         };
 
         var test = new Button { Text = "Test in window", AutoSize = true };
+        var reset = new Button { Text = "Reset to defaults", AutoSize = true };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
         var data = new LinkLabel { Text = "Open data folder", AutoSize = true, Margin = new Padding(3, 9, 12, 3) };
@@ -49,7 +52,20 @@ public sealed class SettingsForm : Form
         test.Click += (_, _) =>
         {
             _working.Save();
-            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "/w") { UseShellExecute = false });
+            CloseTestWindow(); // one test window at a time, showing the latest settings
+            _testWindow = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "/w") { UseShellExecute = false });
+        };
+        reset.Click += (_, _) =>
+        {
+            var answer = MessageBox.Show(this,
+                "Put every setting back to its default? Your imaginary planets are kept.\n\n" +
+                "Nothing is saved until you press OK.",
+                "Reset to defaults", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.OK) return;
+            _working.ResetToDefaults();
+            selected = _working.SelectedImaginaryPlanet();
+            selectedName = selected?.DisplayName;
+            grid.Refresh();
         };
         data.LinkClicked += (_, _) =>
         {
@@ -67,7 +83,7 @@ public sealed class SettingsForm : Form
             AutoSize = true,
             Padding = new Padding(8),
         };
-        buttons.Controls.AddRange([cancel, ok, test, data, about]);
+        buttons.Controls.AddRange([cancel, ok, test, reset, data, about]);
 
         Controls.Add(grid);
         Controls.Add(buttons);
@@ -105,6 +121,26 @@ public sealed class SettingsForm : Form
         dialog.AcceptButton = close;
         dialog.CancelButton = close;
         dialog.ShowDialog(this);
+    }
+
+    /// <summary>Closes the window an earlier "Test in window" opened, if it is still open.</summary>
+    private void CloseTestWindow()
+    {
+        var previous = _testWindow;
+        _testWindow = null;
+        if (previous is null) return;
+        using (previous)
+        {
+            try
+            {
+                if (previous.HasExited) return;
+                // Ask nicely first (it closes like pressing Esc), then make sure.
+                if (!previous.CloseMainWindow() || !previous.WaitForExit(1500)) previous.Kill();
+                previous.WaitForExit(1500);
+            }
+            catch (InvalidOperationException) { } // already gone
+            catch (System.ComponentModel.Win32Exception) { } // can't touch it: leave it be
+        }
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
