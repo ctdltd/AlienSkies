@@ -30,18 +30,26 @@ public sealed partial class SkyRenderer
         double space = 1 - FlightTimeline.SurfaceOpacity(u);
 
         canvas.Clear(NightSky);
+        _placedNames.Clear();
+        bool names = s.ShowConstellations && s.ShowConstellationNames;
         if (s.ShowConstellations)
         {
             _stroke.Color = new SKColor(110, 150, 220, 90);
             _stroke.StrokeWidth = 1f * density;
-            foreach (var (a, b) in flight.ConstellationLines)
+            if (names) BeginConstellationNames();
+            foreach (var (constellation, a, b) in flight.ConstellationLines)
             {
                 if (seen[a].ApparentMagnitude > limit || seen[b].ApparentMagnitude > limit) continue;
                 if (cam.Project(view.ToLocal(seen[a].Direction)) is SKPoint pa &&
-                    cam.Project(view.ToLocal(seen[b].Direction)) is SKPoint pb) canvas.DrawLine(pa, pb, _stroke);
+                    cam.Project(view.ToLocal(seen[b].Direction)) is SKPoint pb)
+                {
+                    canvas.DrawLine(pa, pb, _stroke);
+                    if (names) { AddFigureStar(constellation, pa, size); AddFigureStar(constellation, pb, size); }
+                }
             }
         }
         DrawFlightStars(canvas, flight, seen, view, cam, s, limit, density);
+        if (names) DrawConstellationNames(canvas, size, new SKColor(140, 175, 235, 140), density);
         if (space > 0) DrawDestinationLabel(canvas, size, flight, path, seen, view, cam, space, s.ShowInfo, density);
         if (s.ShowInfo && space > 0) DrawFlightInfo(canvas, size, flight, path, space, s.DriftInfo, density);
 
@@ -106,12 +114,14 @@ public sealed partial class SkyRenderer
                 canvas.DrawCircle(p, 9 * density, _stroke);
                 _fill.Color = SolGold;
                 canvas.DrawText("Sun (Sol)", p.X + 12 * density, p.Y + 4 * density, SKTextAlign.Left, labelFont, _fill);
+                ReserveLabel("Sun (Sol)", p.X + 12 * density, p.Y + 4 * density, labelFont);
             }
             else if (star.Name is not null && look.ApparentMagnitude < s.LabelMagnitudeLimit &&
                      i != flight.Sky.ToHostIndex && i != flight.Sky.FromHostIndex)
             {
                 _fill.Color = new SKColor(200, 210, 230, 170);
                 canvas.DrawText(star.Name, p.X + 6 * density, p.Y + 4 * density, SKTextAlign.Left, labelFont, _fill);
+                ReserveLabel(star.Name, p.X + 6 * density, p.Y + 4 * density, labelFont);
             }
         }
     }

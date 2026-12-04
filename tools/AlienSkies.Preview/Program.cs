@@ -4,7 +4,7 @@ using SkiaSharp;
 
 // Usage: dotnet run --project tools/AlienSkies.Preview -- [--planet "TRAPPIST-1 e" | --star "Vega" [--name "Zorg"]] [--lat 30] [--lon 0]
 //        [--days 0 | --year 2035.5] [--az 180] [--alt 25] [--fov 100] [--width 1600] [--height 900] [--density 1] [--out sky.png]
-//        [--milkyway 1] [--milkyway-brightness 1] [--milkyway-style tint|detailed] [--siblings 1] [--info 1] [--ground 1] [--constellations 1] [--limit 6.5] [--color-boost 1.5]
+//        [--milkyway 1] [--milkyway-brightness 1] [--milkyway-style tint|detailed] [--siblings 1] [--info 1] [--ground 1] [--constellations 1] [--constellation-names 1] [--limit 6.5] [--color-boost 1.5]
 //        [--day-stars 0.8] [--orbit-plane 1] [--drift-minutes 0] (where the drifting info text sits after that long)
 //        [--bench 200] times frames instead of rendering one
 //        [--to "Proxima Cen b" [--progress 0.5 | --frames 12] [--warp true]]
@@ -36,6 +36,7 @@ var settings = new SaverSettings
     ShowInfo = D("info", 1) != 0,
     ShowGround = D("ground", 1) != 0,
     ShowConstellations = D("constellations", 1) != 0,
+    ShowConstellationNames = D("constellation-names", 1) != 0,
     LimitingMagnitude = D("limit", 6.5),
     ColorBoost = D("color-boost", 1.5),
     StarsInDaylight = D("day-stars", 0.8),

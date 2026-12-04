@@ -68,6 +68,7 @@ public sealed partial class SkyRenderer
                 _fill.Color = PlanetLabel;
                 canvas.DrawText(sibling.Name, p.X + labelOffset, p.Y + 4 * density,
                     SKTextAlign.Left, labelFont, _fill);
+                ReserveLabel(sibling.Name, p.X + labelOffset, p.Y + 4 * density, labelFont);
             }
         }
     }

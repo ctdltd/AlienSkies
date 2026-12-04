@@ -29,7 +29,7 @@ public sealed class TourFlight
     private double _progress;
 
     /// <summary>Index pairs into <see cref="FlightSky.Stars"/> for each constellation line both of whose stars exist.</summary>
-    public IReadOnlyList<(int From, int To)> ConstellationLines { get; }
+    public IReadOnlyList<(string Constellation, int From, int To)> ConstellationLines { get; }
 
     internal TourFlight(SkyScene from, SkyScene to, IEnumerable<Star> catalog, TimeSpan startedAt, double durationSeconds)
     {
@@ -39,11 +39,11 @@ public sealed class TourFlight
         StartedAt = startedAt;
         DurationSeconds = Math.Max(1, durationSeconds);
 
-        var lines = new List<(int, int)>();
-        foreach (var (_, a, b) in from.ConstellationLines)
+        var lines = new List<(string, int, int)>();
+        foreach (var (name, a, b) in from.ConstellationLines)
         {
             int i = Sky.IndexOf(a), j = Sky.IndexOf(b);
-            if (i >= 0 && j >= 0) lines.Add((i, j));
+            if (i >= 0 && j >= 0) lines.Add((name, i, j));
         }
         ConstellationLines = lines;
     }

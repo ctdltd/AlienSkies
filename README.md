@@ -38,7 +38,7 @@ What changed in each release is in the [Changelog](#changelog) at the bottom of 
 - **Our Sun, labelled.** Sol is marked with its distance and apparent magnitude. The info line tells you where to look for it, by azimuth and altitude, and how many years ago the light you're seeing left it; when it is out of view, an arrow at the screen edge shows which way to turn.
 - **The Milky Way, from there.** The band of our galaxy, from any nearby star almost exactly as it looks from Earth; from distant systems it shifts by parallax. By default it is a soft, stepped tint that shows where the band lies and where it is brightest, which is cheap enough for phones. The detailed style adds the bulge's star clouds, the dark Great Rift and the Magellanic Clouds.
 - **Sibling planets.** The other planets of the same system wander across the sky as bright points. In TRAPPIST-1 they pass close enough to show a disc a little over half the size of our Moon, with its phase.
-- **Earth's constellations, distorted.** Optionally, the line figures of all 88 constellations are drawn so you can watch them warp with distance.
+- **Earth's constellations, distorted.** Optionally, the line figures of all 88 constellations are drawn so you can watch them warp with distance, each named in the middle of its figure (*Name the constellations*, on by default).
 - **A living planet.** It orbits its star on its real (Keplerian) orbit and spins on its axis. Tidally locked worlds even show the small wobble (libration) caused by an eccentric orbit.
 - **Labelled planets.** The planet lists note what makes each world interesting: *tidally locked*, *circumbinary*, *binary star*, *habitable zone*, *Earth-sized*, *gas giant* or *eccentric orbit*.
 - **Imaginary planets.** Put a planet of your own around any catalog star, with its own orbit and spin; by default it lands where it gets the same starlight Earth does.
@@ -289,7 +289,7 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | | Milky Way style | Soft tint (default, fast) or detailed (dust lanes and star clouds; several times the drawing cost) |
 | | Orbital plane (ecliptic) | A faint dashed line along the planet's orbit, where its sun and sibling planets travel |
 | | Sibling planets | The system's other planets as wandering points |
-| | Earth's constellations, star labels, mark our Sun, info overlay | The overlay includes the local solar time where you stand |
+| | Earth's constellations, constellation names, star labels, mark our Sun, info overlay | The overlay includes the local solar time where you stand |
 | | Drift info overlay | Slowly moves the overlay along the bottom of the screen to prevent burn-in (on by default) |
 | **Time** | Time scale, start time | 600× = one Earth day every 2.4 minutes |
 | **Tour** | Tour mode, interval | Random planet and random spot on its surface |

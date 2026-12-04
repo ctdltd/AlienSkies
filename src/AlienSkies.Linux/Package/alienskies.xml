@@ -22,6 +22,7 @@
           low="0" high="90" default="25"/>
 
   <boolean id="constellations" _label="Constellation lines" arg-unset="-set ShowConstellations=false"/>
+  <boolean id="constellationnames" _label="Constellation names" arg-unset="-set ShowConstellationNames=false"/>
   <boolean id="milkyway" _label="Milky Way" arg-unset="-set ShowMilkyWay=false"/>
   <boolean id="ground" _label="Ground" arg-unset="-set ShowGround=false"/>
   <boolean id="info" _label="Information text" arg-unset="-set ShowInfo=false"/>
