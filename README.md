@@ -344,6 +344,7 @@ tests/AlienSkies.Core.Tests/  xUnit tests: Sol seen from α Centauri, tidal lock
 tools/AlienSkies.Preview/     Renders single frames to PNG on any OS
 tools/                        Catalog builder (Python, with a WSL wrapper script)
 docs/DESIGN.md                The math, conventions, known simplifications and roadmap
+docs/HANDOFF.md               Release routine, which machine does what, current status and open items
 publish.ps1                   Builds AlienSkies.scr
 tools/update_changelog.py     Adds a release to the changelog below (run by the Changelog workflow)
 ```
