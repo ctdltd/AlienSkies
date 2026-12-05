@@ -172,6 +172,24 @@ public sealed class SettingsActivity : Activity
             TryStart(intent, "This device does not support live wallpapers.");
         };
         form.AddView(wallpaper);
+
+        var reset = new Button(this) { Text = "Reset to defaults" };
+        reset.Click += (_, _) => new AlertDialog.Builder(this)
+            .SetTitle("Reset to defaults")!
+            .SetMessage("Put every setting back to its default? Your imaginary planets are kept.")!
+            .SetPositiveButton("Reset", (_, _) => ResetToDefaults())!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Show();
+        form.AddView(reset);
+    }
+
+    private void ResetToDefaults()
+    {
+        Persist(); // keep any imaginary-planet edits still on screen
+        _readers.Clear(); // so the rebuild's OnPause doesn't write the old values back over the defaults
+        _settings.ResetToDefaults();
+        _settings.Save();
+        Recreate();
     }
 
     /// <summary>Copyright, GPL notice and credits at the foot of the page, with tappable links.</summary>

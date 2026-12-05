@@ -121,6 +121,33 @@ public sealed class SaverSettings
     [Description("How many stars stay visible when a sun lights the sky. 0 = realistic: daylight washes them all out. 1 = the whole night sky stays, drawn over the blue. In between keeps the brighter ones.")]
     public double StarsInDaylight { get; set; } = 0.8;
 
+    [Category("4. View"), DisplayName("Daylight brightness")]
+    [Description("How bright a sunlit sky gets. 1 = a full blue daytime sky, lower values keep the day sky dimmer and moodier. 0 = the sky stays dark even with a sun up.")]
+    public double DaylightBrightness { get; set; } = 0.7;
+
+    [Category("4. View"), DisplayName("Dim daylight at night")]
+    [Description("When it is night where you are (by this computer's clock, about 9 PM to 7 AM), turn the planet's daylight down further so the screen doesn't light up a dark room.")]
+    public bool DimDaylightAtNight { get; set; } = true;
+
+    [Category("4. View"), DisplayName("Night-time daylight brightness")]
+    [Description("With \"Dim daylight at night\" on, how bright a sunlit sky gets during your night, as a fraction of Daylight brightness.")]
+    public double NightDaylightBrightness { get; set; } = 0.35;
+
+    /// <summary>
+    /// How much of the planet's daylight to show at <paramref name="localTime"/> on the viewer's own clock: Daylight
+    /// brightness, times Night-time daylight brightness during the viewer's night, with an hour's fade either side
+    /// (dims from 8 to 9 PM, brightens again from 6 to 7 AM).
+    /// </summary>
+    public double DaylightScale(TimeSpan localTime)
+    {
+        double scale = Math.Clamp(DaylightBrightness, 0, 1);
+        if (!DimDaylightAtNight) return scale;
+        double h = localTime.TotalHours % 24;
+        // 0 by day, 1 by night, linear over the hour 20-21 and the hour 6-7.
+        double night = h >= 21 || h < 6 ? 1 : h >= 20 ? h - 20 : h < 7 ? 7 - h : 0;
+        return scale * (1 - night * (1 - Math.Clamp(NightDaylightBrightness, 0, 1)));
+    }
+
     [Category("4. View"), DisplayName("Show ground")]
     public bool ShowGround { get; set; } = true;
 
@@ -230,6 +257,20 @@ public sealed class SaverSettings
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json));
+    }
+
+    /// <summary>
+    /// Puts every setting back to its default, except the user's imaginary planets, which are their own work and
+    /// are kept. The Planet choice goes back to the default too.
+    /// </summary>
+    public void ResetToDefaults()
+    {
+        var defaults = new SaverSettings();
+        foreach (var p in typeof(SaverSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (!p.CanRead || !p.CanWrite || p.Name == nameof(ImaginaryPlanets)) continue;
+            p.SetValue(this, p.GetValue(defaults));
+        }
     }
 
     public SaverSettings Clone() =>

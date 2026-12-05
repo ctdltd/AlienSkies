@@ -285,6 +285,8 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | | Star colour boost | 1 = true black-body colours (subtle), 1.5 by default, up to 3 for a long-exposure look |
 | | Atmosphere / daylight, ground | |
 | | Stars in daylight | 0.8 by default: most stars stay visible over the daytime sky; 0 = realistic wash-out, 1 = all of them |
+| | Daylight brightness | How bright a sunlit sky gets: 0.7 by default, 1 = full blue daytime sky |
+| | Dim daylight at night, night-time daylight brightness | During your own night (about 9 PM to 7 AM by the device clock) the planet's daylight drops to 0.35 of that, so it doesn't light up a dark room |
 | | Milky Way, Milky Way brightness | 1 = a dark country sky, up to 3 for a long-exposure look |
 | | Milky Way style | Soft tint (default, fast) or detailed (dust lanes and star clouds; several times the drawing cost) |
 | | Orbital plane (ecliptic) | A faint dashed line along the planet's orbit, where its sun and sibling planets travel |
