@@ -72,15 +72,20 @@ public sealed partial class SkyRenderer : IDisposable
         double limit = s.LimitingMagnitude - starDay * (s.LimitingMagnitude + 3.5);
 
         var cam = new Camera(size, s.ViewAzimuthDeg + azimuthOffsetDeg, s.ViewAltitudeDeg, s.FieldOfViewDeg);
+        _placedNames.Clear();
 
         if (s.ShowMilkyWay) DrawMilkyWay(canvas, size, scene, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
         // Stars kept through daylight need to stand out against a blue sky, not blend into it.
         _daylightStarBoost = (float)Math.Max(0, day - starDay);
         if (s.ShowOrbitPlane) DrawOrbitPlane(canvas, scene, horizon, cam, starDay, density);
-        if (s.ShowConstellations) DrawConstellations(canvas, scene, horizon, cam, s, starDay, density);
+        if (s.ShowConstellations) DrawConstellations(canvas, size, scene, horizon, cam, s, starDay, density);
         DrawStars(canvas, scene, horizon, cam, s, limit, density);
         if (s.ShowSiblingPlanets) DrawSiblings(canvas, scene, horizon, cam, s, planetOffset, limit, density);
         else _siblingSightings.Clear();
+        // Names go on after the stars and planets, so they can step around those labels.
+        if (s.ShowConstellations && s.ShowConstellationNames)
+            DrawConstellationNames(canvas, size, Lerp(new SKColor(140, 175, 235), new SKColor(235, 240, 255), _daylightStarBoost)
+                .WithAlpha((byte)(140 * (1 - starDay) + 110 * _daylightStarBoost)), density);
         // Nearer suns pass in front. One crossing a hotter star's face shows as a dark disc against it.
         double brightestSurface = suns.Max(x => x.SurfaceBrightness);
         foreach (var sun in suns.OrderByDescending(x => x.DistanceAu))
@@ -138,33 +143,43 @@ public sealed partial class SkyRenderer : IDisposable
                 double ly = star.DistanceParsecs * Units.LightYearsPerParsec;
                 _fill.Color = SolGold;
                 float x = p.X + 12 * density;
+                string detail = $"{ly:#,0.#} ly · mag {star.ApparentMagnitude:0.0}";
                 canvas.DrawText("Sun (Sol)", x, p.Y - 1 * density, SKTextAlign.Left, labelFont, _fill);
-                canvas.DrawText($"{ly:#,0.#} ly · mag {star.ApparentMagnitude:0.0}", x, p.Y + labelFont.Spacing - 1 * density, SKTextAlign.Left, labelFont, _fill);
+                canvas.DrawText(detail, x, p.Y + labelFont.Spacing - 1 * density, SKTextAlign.Left, labelFont, _fill);
+                ReserveLabel("Sun (Sol)", x, p.Y - 1 * density, labelFont);
+                ReserveLabel(detail, x, p.Y + labelFont.Spacing - 1 * density, labelFont);
             }
             else if (star.Name is not null && star.ApparentMagnitude < s.LabelMagnitudeLimit)
             {
                 _fill.Color = new SKColor(200, 210, 230, 170);
                 canvas.DrawText(star.Name, p.X + 6 * density, p.Y + 4 * density, SKTextAlign.Left, labelFont, _fill);
+                ReserveLabel(star.Name, p.X + 6 * density, p.Y + 4 * density, labelFont);
             }
         }
     }
 
     private float _daylightStarBoost;
 
-    private void DrawConstellations(SKCanvas canvas, SkyScene scene, HorizonBasis horizon, Camera cam,
+    private void DrawConstellations(SKCanvas canvas, SKSizeI size, SkyScene scene, HorizonBasis horizon, Camera cam,
                                     SaverSettings s, double day, float density)
     {
+        bool names = s.ShowConstellationNames;
+        if (names) BeginConstellationNames();
         // Blue figures vanish on a blue sky, so they turn pale as kept-through-daylight stars do.
         _stroke.Color = Lerp(new SKColor(110, 150, 220), new SKColor(235, 240, 255), _daylightStarBoost)
             .WithAlpha((byte)(90 * (1 - day) + 70 * _daylightStarBoost));
         _stroke.StrokeWidth = 1f * density;
-        foreach (var (_, fromId, toId) in scene.ConstellationLines)
+        foreach (var (constellation, fromId, toId) in scene.ConstellationLines)
         {
             if (!scene.StarsById.TryGetValue(fromId, out var a) || !scene.StarsById.TryGetValue(toId, out var b)) continue;
             var la = horizon.ToLocal(a.Direction);
             var lb = horizon.ToLocal(b.Direction);
             if (s.ShowGround && (la.Z < 0 || lb.Z < 0)) continue;
-            if (cam.Project(la) is SKPoint pa && cam.Project(lb) is SKPoint pb) canvas.DrawLine(pa, pb, _stroke);
+            if (cam.Project(la) is SKPoint pa && cam.Project(lb) is SKPoint pb)
+            {
+                canvas.DrawLine(pa, pb, _stroke);
+                if (names) { AddFigureStar(constellation, pa, size); AddFigureStar(constellation, pb, size); }
+            }
         }
     }
 

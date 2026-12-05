@@ -155,6 +155,10 @@ public sealed class SaverSettings
     [Description("Draw Earth's constellation figures so you can watch them distort with distance.")]
     public bool ShowConstellations { get; set; } = true;
 
+    [Category("4. View"), DisplayName("Name the constellations")]
+    [Description("Write each constellation's name in the middle of its figure whenever the figures are shown. Names that would overlap are left out.")]
+    public bool ShowConstellationNames { get; set; } = true;
+
     [Category("4. View"), DisplayName("Show the Milky Way")]
     [Description("Draw the band of the Milky Way as it looks from this planet. From any nearby star it is almost the same as from Earth; from distant systems it shifts.")]
     public bool ShowMilkyWay { get; set; } = true;
