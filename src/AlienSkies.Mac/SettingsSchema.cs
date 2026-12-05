@@ -51,9 +51,13 @@ internal static class SettingsSchema
         }
     }
 
-    /// <summary>[{"key","group","label","help","kind","value","choices"}, ...] in declaration order.</summary>
+    /// <summary>
+    /// [{"key","group","label","help","kind","value","default","choices"}, ...] in declaration order. "default" is the
+    /// setting's out-of-the-box value, which the sheet's Reset to Defaults button puts back.
+    /// </summary>
     public static string Describe(SaverSettings settings)
     {
+        var defaults = new SaverSettings();
         using var buffer = new MemoryStream();
         using (var w = new Utf8JsonWriter(buffer))
         {
@@ -66,13 +70,8 @@ internal static class SettingsSchema
                 w.WriteString("label", f.Label);
                 if (f.Help is not null) w.WriteString("help", f.Help);
                 w.WriteString("kind", f.Kind.ToString().ToLowerInvariant());
-                var value = f.Property.GetValue(settings);
-                switch (f.Kind)
-                {
-                    case Kind.Bool: w.WriteBoolean("value", (bool)value!); break;
-                    case Kind.Number: w.WriteNumber("value", Convert.ToDouble(value, CultureInfo.InvariantCulture)); break;
-                    default: w.WriteString("value", value?.ToString() ?? ""); break;
-                }
+                WriteValue(w, "value", f.Kind, f.Property.GetValue(settings));
+                WriteValue(w, "default", f.Kind, f.Property.GetValue(defaults));
                 if (f.Choices is not null)
                 {
                     w.WriteStartArray("choices");
@@ -84,6 +83,16 @@ internal static class SettingsSchema
             w.WriteEndArray();
         }
         return Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    private static void WriteValue(Utf8JsonWriter w, string name, Kind kind, object? value)
+    {
+        switch (kind)
+        {
+            case Kind.Bool: w.WriteBoolean(name, (bool)value!); break;
+            case Kind.Number: w.WriteNumber(name, Convert.ToDouble(value, CultureInfo.InvariantCulture)); break;
+            default: w.WriteString(name, value?.ToString() ?? ""); break;
+        }
     }
 
     /// <summary>Applies {"Key": value} pairs. Unknown keys and values of the wrong shape are ignored.</summary>

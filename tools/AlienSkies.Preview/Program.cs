@@ -5,7 +5,8 @@ using SkiaSharp;
 // Usage: dotnet run --project tools/AlienSkies.Preview -- [--planet "TRAPPIST-1 e" | --star "Vega" [--name "Zorg"]] [--lat 30] [--lon 0]
 //        [--days 0 | --year 2035.5] [--az 180] [--alt 25] [--fov 100] [--width 1600] [--height 900] [--density 1] [--out sky.png]
 //        [--milkyway 1] [--milkyway-brightness 1] [--milkyway-style tint|detailed] [--siblings 1] [--info 1] [--ground 1] [--constellations 1] [--limit 6.5] [--color-boost 1.5]
-//        [--day-stars 0.8] [--orbit-plane 1] [--drift-minutes 0] (where the drifting info text sits after that long)
+//        [--day-stars 0.8] [--daylight 0.7] [--night-daylight 0.35 --clock 23:00] (dim daylight as during your night; off without --clock)
+//        [--orbit-plane 1] [--drift-minutes 0] (where the drifting info text sits after that long)
 //        [--bench 200] times frames instead of rendering one
 //        [--to "Proxima Cen b" [--progress 0.5 | --frames 12] [--warp true]]
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
@@ -39,6 +40,10 @@ var settings = new SaverSettings
     LimitingMagnitude = D("limit", 6.5),
     ColorBoost = D("color-boost", 1.5),
     StarsInDaylight = D("day-stars", 0.8),
+    DaylightBrightness = D("daylight", 0.7),
+    // The night dimming follows the wall clock, so it is off unless --clock asks for it (keeps frames reproducible).
+    DimDaylightAtNight = opts.ContainsKey("clock"),
+    NightDaylightBrightness = D("night-daylight", 0.35),
     ShowOrbitPlane = D("orbit-plane", 1) != 0,
 };
 if (opts.TryGetValue("planet", out var planet)) settings.PlanetName = planet;
@@ -54,7 +59,11 @@ settings.FlightWarp = bool.Parse(Get("warp", "true"));
 var size = new SKSizeI((int)D("width", 1600), (int)D("height", 900));
 var scene = new SkyScene(settings);
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
-using var renderer = new SkyRenderer { OverlayClockOffset = TimeSpan.FromMinutes(D("drift-minutes", 0)) };
+using var renderer = new SkyRenderer
+{
+    OverlayClockOffset = TimeSpan.FromMinutes(D("drift-minutes", 0)),
+    LocalTimeOfDay = () => TimeSpan.Parse(Get("clock", "12:00"), CultureInfo.InvariantCulture),
+};
 string outPath = Get("out", "sky.png");
 
 void Render(string path)
