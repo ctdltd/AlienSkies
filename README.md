@@ -393,6 +393,12 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26339.0816 ref: 0c5a562dda04f5798f7334c3d4ed8cf39efe1a02 -->
+### 26339.0816 (5 Dec 2026)
+
+- Name the constellations when their figures are shown ([#26](https://github.com/ctdltd/AlienSkies/pull/26))
+- Settings: Reset to defaults, one test window, dimmer daylight at night ([#25](https://github.com/ctdltd/AlienSkies/pull/25))
+
 <!-- release: 26334.0810 ref: bc9a53f769baa83476e53e6de24522a8f0e1b48f -->
 ### 26334.0810 (30 Nov 2026)
 
