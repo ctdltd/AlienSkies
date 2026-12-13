@@ -300,6 +300,10 @@ public sealed class SettingsActivity : Activity
                     if (values.Length > 0) property.SetValue(target, values[Math.Max(0, spinner.SelectedItemPosition)]);
                 });
             }
+            else if (property.Name == nameof(SaverSettings.TourListFile))
+            {
+                block.AddView(TourListPicker(property, target));
+            }
             else if (property.PropertyType == typeof(string))
             {
                 var text = new EditText(this) { Text = (string?)property.GetValue(target) };
@@ -327,6 +331,72 @@ public sealed class SettingsActivity : Activity
             block.AddView(Hint(help));
         }
         return block;
+    }
+
+    // ---- tour list file --------------------------------------------------------
+
+    private const int PickTourList = 1;
+    private TextView? _tourListName;
+    private string _tourListPath = "";
+
+    /// <summary>
+    /// The tour list file: a "Choose file" button that opens the system file picker, and "Clear". The chosen file is
+    /// copied into the app's own storage (tour-list.csv), because the screen saver and wallpaper can't open the
+    /// picker's content:// link later. Choose it again after editing the original.
+    /// </summary>
+    private View TourListPicker(PropertyInfo property, object target)
+    {
+        _tourListPath = (string?)property.GetValue(target) ?? "";
+        var column = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        _tourListName = new TextView(this);
+        ShowTourListName();
+        column.AddView(_tourListName);
+
+        var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        var choose = new Button(this) { Text = "Choose file" };
+        choose.Click += (_, _) =>
+        {
+            var intent = new Intent(Intent.ActionOpenDocument);
+            intent.AddCategory(Intent.CategoryOpenable);
+            intent.SetType("*/*"); // CSV files come with several MIME types (text/csv, text/comma-separated-values, ...)
+            try { StartActivityForResult(intent, PickTourList); }
+            catch (ActivityNotFoundException) { Toast.MakeText(this, "No file picker is available.", ToastLength.Long)!.Show(); }
+        };
+        var clear = new Button(this) { Text = "Clear" };
+        clear.Click += (_, _) => { _tourListPath = ""; ShowTourListName(); };
+        row.AddView(choose);
+        row.AddView(clear);
+        column.AddView(row);
+
+        _readers.Add(() => property.SetValue(target, _tourListPath));
+        return column;
+    }
+
+    private void ShowTourListName() =>
+        _tourListName!.Text = _tourListPath.Length == 0 ? "None: the tour visits the whole catalog." : "Using the chosen tour list.";
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode != PickTourList || resultCode != Result.Ok || data?.Data is not { } uri) return;
+        try
+        {
+            var copy = System.IO.Path.Combine(FilesDir!.AbsolutePath, "tour-list.csv");
+            using (var input = ContentResolver!.OpenInputStream(uri)!)
+            using (var output = System.IO.File.Create(copy))
+                input.CopyTo(output);
+
+            var check = TourList.Load(copy, CatalogLoader.LoadStars());
+            _tourListPath = copy;
+            ShowTourListName();
+            string message = $"{check.Planets.Count} planet{(check.Planets.Count == 1 ? "" : "s")} in the tour list.";
+            if (check.Problems.Count > 0) message += $"\n\n{check.Problems.Count} problem(s):\n" + string.Join("\n", check.Problems.Take(10));
+            new AlertDialog.Builder(this).SetTitle("Tour list")!.SetMessage(message)!.SetPositiveButton("OK", (_, _) => { })!.Show();
+        }
+        catch (Exception e)
+        {
+            Toast.MakeText(this, "Couldn't read that file: " + e.Message, ToastLength.Long)!.Show();
+        }
     }
 
     /// <summary>

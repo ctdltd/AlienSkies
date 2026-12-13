@@ -53,9 +53,24 @@ public sealed class ImaginaryPlanet
 
     public override string ToString() => DisplayName;
 
-    /// <summary>The planet as a system, or null when the host star isn't in the catalog.</summary>
+    /// <summary>
+    /// A host star that isn't in the catalog, made up by a tour list (<see cref="TourList"/>); null for planets around
+    /// catalog stars. Not a settings property, so it is never saved or shown in a settings screen.
+    /// </summary>
+    [Browsable(false), JsonIgnore]
+    public Star? InventedStar => _inventedStar;
+    private Star? _inventedStar;
+
+    /// <summary>Gives this planet a host star of its own instead of one from the catalog.</summary>
+    public ImaginaryPlanet WithInventedStar(Star star)
+    {
+        _inventedStar = star;
+        return this;
+    }
+
+    /// <summary>The planet as a system, or null when the host star isn't in the catalog (and wasn't invented).</summary>
     public ExoplanetSystem? ToSystem(IEnumerable<Star> catalog) =>
-        Star.Find(catalog, HostStar) is { } host ? ExoplanetSystem.Imaginary(host, DisplayName) : null;
+        (InventedStar ?? Star.Find(catalog, HostStar)) is { } host ? ExoplanetSystem.Imaginary(host, DisplayName) : null;
 
     /// <summary>Full orbit and spin for an observer at the given spot, or null when the host star isn't in the catalog.</summary>
     public PlanetConfig? ToConfig(IEnumerable<Star> catalog, double latitudeDeg, double longitudeDeg)

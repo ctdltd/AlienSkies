@@ -99,6 +99,8 @@ dotnet run --project tools/AlienSkies.Preview -- --planet "TRAPPIST-1 e" --lat 3
 
 Use `--star "Tau Ceti"` (and optionally `--name "My world"`) instead of `--planet` to stand on an imaginary planet around any catalog star. Other options are `--lon`, `--days`, `--alt`, `--fov`, `--width`, `--height` and `--density`.
 
+Add `--tour-list planets.csv` to load a tour list: it starts on the list's first planet (or the `--planet` you name from it, so `--to` can fly between them) and prints any rows it had to skip.
+
 Add `--to "Proxima Cen b"` to render a tour flight from the planet to another one: `--progress 0.5` gives one frame (0 is lift-off, 1 is landing), and `--frames 12` writes a sequence `sky-00.png`, `sky-01.png`, and so on. `--warp false` turns off the near-light-speed look.
 
 Build the screen saver file:
@@ -296,6 +298,7 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | **Time** | Time scale, start time | 600× = one Earth day every 2.4 minutes |
 | **Tour** | Tour mode, interval | Random planet and random spot on its surface |
 | | Include imaginary planets | Lets the tour visit your imaginary planets too |
+| | Tour list file | A CSV list of imaginary planets to visit in order instead, looping; see [Tour lists](#tour-lists) |
 | | Fly between stars, flight length | Fly to each new planet (30 s by default) instead of cutting to it |
 | | Near-light-speed look | While flying, stars crowd ahead and turn blue in front, red behind |
 | **Extras** | Passing starship | Every 10 to 20 minutes a small ship cruises across the sky and jumps to warp |
@@ -305,6 +308,19 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 Add as many made-up planets as you like under **Imaginary planets** (the **…** button on Windows, **Add an imaginary planet** on Android). Each one names a host star (any named catalog star; on Windows you can also type `HIP 12345` for an unnamed one) and has its own orbit and spin. It then shows up at the top of the **Planet** list, and tour mode visits it too unless you turn off **Include imaginary planets**.
 
 Leave the orbital radius and period at 0 and they're worked out from the star: its luminosity, mass and radius are estimated from its brightness and colour, the planet is placed where it gets the same starlight Earth gets from the Sun, and the period follows from Kepler's third law. Around a red dwarf like Proxima that's about 0.04 AU and 8 days, close enough that **Auto** rotation locks it; around Tau Ceti it's 0.69 AU and 228 days. New planets start with Earth's 23.44° axial tilt and a 24-hour day. The estimates assume a main-sequence star, so a giant's mass comes out too high.
+
+### Tour lists
+
+To tour a set of worlds of your own, write them in a CSV file and choose it as **Tour list file** (the **…** button on Windows, **Choose file** on Android; on macOS and Linux type the path, or set `TourListFile` in settings.json). With tour mode on, the saver starts at the first planet and visits them in file order, looping back to the top. A header row and a star per line are enough:
+
+```csv
+star,planet
+Tau Ceti,Tau Ceti f
+Epsilon Eridani,Aegir
+HIP 8102,Ceti Prime
+```
+
+Optional columns set the orbit and spin, and can even invent a star that isn't in the catalog. [docs/TOUR-LIST.md](docs/TOUR-LIST.md) lists them all.
 
 ### Two conventions worth knowing
 

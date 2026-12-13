@@ -1,0 +1,52 @@
+# Tour list files
+
+A tour list is a CSV file of imaginary planets for tour mode to visit, in file order, looping back to the top when it reaches the end. Set it as **Tour list file** in the Tour settings (or `TourListFile` in `settings.json`) and turn **Tour mode** on. The tour interval, flights and the random spot on each planet's surface work as usual. While a tour list is set, the tour visits only its planets, and **Include imaginary planets** is not used.
+
+## Format
+
+- The first line that isn't blank or a `#` comment is the header. Column names are case-insensitive and can come in any order.
+- `star` is the only required column. Every other cell can be left blank, or the column left out, to get the default.
+- Numbers use a dot for decimals (`0.9`, not `0,9`). Wrap a cell in double quotes if it contains a comma.
+- Lines that start with `#` and blank lines are skipped.
+
+| Column | Meaning | Blank means |
+|---|---|---|
+| `star` | Host star: a catalog name (`Tau Ceti`) or `HIP 12345` | *required* |
+| `planet` | Planet name shown in the overlay | `<star> (imaginary)` |
+| `orbit_au` | Orbital radius in AU | Where it gets the same starlight Earth gets from the Sun |
+| `period_days` | Orbital period in days | Kepler's third law from the star's estimated mass (recommended) |
+| `eccentricity` | 0 to 0.99 | 0 (circular) |
+| `inclination` | Degrees, measured from Earth (90 = edge-on, our Sun in its zodiac) | 90 |
+| `day_hours` | Rotation period in hours; negative is retrograde | 24 |
+| `tilt` | Axial tilt in degrees | 23.44 (Earth's) |
+| `locked` | `yes`, `no` or `auto` for tidal locking | `auto` (locked if the orbit is under 0.1 AU) |
+| `ra` | Invented star only: right ascension in degrees (0 to 360) | |
+| `dec` | Invented star only: declination in degrees (−90 to 90) | |
+| `distance_ly` | Invented star only: distance from the Sun in light-years | |
+| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V` | |
+
+## Invented stars
+
+A star that isn't in the catalog needs all four of `ra`, `dec`, `distance_ly` and `spectral_type`; without them the row is skipped. Its brightness and colour come from typical values for the spectral type (main sequence by default; classes IV, III, II and I are accepted too). White dwarfs and brown dwarfs aren't supported. These columns are ignored for stars the catalog already knows.
+
+An invented star is the sun of its own planets and is shown during flights to it, but it doesn't appear in the sky seen from other planets.
+
+## Example
+
+```csv
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+# Real stars: only the name is needed
+Tau Ceti,Tau Ceti f
+Vega,
+# A catalog star with a custom orbit and day
+HIP 8102,Ceti Prime,0.9,,0.05,60,30,12,no
+# Invented stars
+Nova Kessa,Kessa II,,,,,,,,123.4,-45.6,85,K1V
+Red Lantern,Ember,,,,,,,yes,200,10,30,M4V
+```
+
+## Problems
+
+Rows that can't be used (an unknown star without position and type, a number that doesn't parse, an unknown `locked` value) are skipped, and the rest of the list still loads. The reasons are written to `tour-list-problems.txt` next to `settings.json` (`%APPDATA%\AlienSkies` on Windows, `~/.config/AlienSkies` on Linux and macOS). On Android, choosing the file shows how many planets it holds and any problems. The Preview tool prints them too (`--tour-list file.csv`).
+
+On Android the chosen file is copied into the app, so choose it again after editing it.
