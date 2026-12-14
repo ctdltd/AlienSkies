@@ -9,6 +9,8 @@ AlienSkies.Rendering   net10.0          SkyScene (time, tour hops), SaverSetting
    ▲
    ├── AlienSkies.Screensaver   net10.0-windows   WinForms .scr host
    ├── AlienSkies.Android       net10.0-android   screen saver, live wallpaper, settings app
+   ├── AlienSkies.Mac           net10.0 (AOT)     NativeAOT dylib behind an Objective-C ScreenSaverView
+   ├── AlienSkies.Linux         net10.0 (AOT)     X11 program: XScreenSaver hack or full screen
    └── tools/AlienSkies.Preview net10.0           renders one frame to PNG, any OS
 ```
 

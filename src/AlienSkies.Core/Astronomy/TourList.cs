@@ -1,0 +1,167 @@
+using System.Globalization;
+using System.Text;
+using AlienSkies.Core.Catalog;
+
+namespace AlienSkies.Core.Astronomy;
+
+/// <summary>
+/// A tour list: a CSV file of imaginary planets that tour mode visits in order, looping back to the top.
+/// <code>
+/// star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+/// Tau Ceti,Tau Ceti f
+/// HIP 8102,Ceti Prime,0.9,,0.05,60,30,12
+/// Nova Kessa,Kessa II,,,,,,,,123.4,-45.6,85,K1V
+/// </code>
+/// The header row is required and columns may come in any order; only <c>star</c> is required, and a blank cell means
+/// the same default an imaginary planet gets in settings. A star the catalog knows (by name or "HIP n") is used as is;
+/// any other star is invented from <c>ra</c>, <c>dec</c> (degrees), <c>distance_ly</c> and <c>spectral_type</c>, which
+/// are ignored for catalog stars. Blank lines and lines starting with # are skipped. Rows that can't be used are left
+/// out and reported in <see cref="Result.Problems"/>; the rest of the file still loads.
+/// </summary>
+public static class TourList
+{
+    public sealed record Result(IReadOnlyList<ImaginaryPlanet> Planets, IReadOnlyList<string> Problems);
+
+    private static readonly string[] Known =
+    [
+        "star", "planet", "orbit_au", "period_days", "eccentricity", "inclination", "day_hours", "tilt", "locked",
+        "ra", "dec", "distance_ly", "spectral_type",
+    ];
+
+    public static Result Load(string path, IEnumerable<Star> catalog)
+    {
+        try
+        {
+            using var reader = new StreamReader(path);
+            return Parse(reader, catalog);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return new Result([], [$"Can't read the tour list {path}: {e.Message}"]);
+        }
+    }
+
+    public static Result Parse(TextReader reader, IEnumerable<Star> catalog)
+    {
+        var planets = new List<ImaginaryPlanet>();
+        var problems = new List<string>();
+        Dictionary<string, int>? columns = null;
+        int lineNo = 0;
+
+        for (string? line; (line = reader.ReadLine()) is not null;)
+        {
+            lineNo++;
+            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#')) continue;
+            var cells = SplitCsv(line);
+
+            if (columns is null)
+            {
+                columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    var name = cells[i].Trim().Replace(' ', '_');
+                    if (Array.Exists(Known, k => k.Equals(name, StringComparison.OrdinalIgnoreCase))) columns.TryAdd(name, i);
+                    else if (name.Length > 0) problems.Add($"Line {lineNo}: unknown column \"{cells[i].Trim()}\" ignored.");
+                }
+                if (!columns.ContainsKey("star"))
+                {
+                    problems.Add($"Line {lineNo}: the header row needs a \"star\" column, e.g. star,planet");
+                    return new Result([], problems);
+                }
+                continue;
+            }
+
+            try
+            {
+                if (Row(cells, columns, catalog) is { } planet) planets.Add(planet);
+            }
+            catch (FormatException e)
+            {
+                problems.Add($"Line {lineNo}: {e.Message} Skipped.");
+            }
+        }
+
+        if (columns is null) problems.Add("The tour list is empty.");
+        return new Result(planets, problems);
+    }
+
+    /// <summary>One planet from a data row, or null for a row with no star. Throws FormatException with the reason.</summary>
+    private static ImaginaryPlanet? Row(List<string> cells, Dictionary<string, int> columns, IEnumerable<Star> catalog)
+    {
+        string Cell(string column) =>
+            columns.TryGetValue(column, out int i) && i < cells.Count ? cells[i].Trim() : "";
+
+        double? Number(string column, double min = double.MinValue, double max = double.MaxValue)
+        {
+            var text = Cell(column);
+            if (text.Length == 0) return null;
+            if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) || v < min || v > max)
+                throw new FormatException($"{column} \"{text}\" isn't a number{(min > double.MinValue ? $" from {min} to {max}" : "")}.");
+            return v;
+        }
+
+        var star = Cell("star");
+        if (star.Length == 0)
+        {
+            if (cells.All(c => c.Trim().Length == 0)) return null;
+            throw new FormatException("no star given.");
+        }
+
+        var planet = new ImaginaryPlanet
+        {
+            HostStar = star,
+            Name = Cell("planet"),
+            OrbitalRadiusAu = Number("orbit_au", 0) ?? 0,
+            OrbitalPeriodDays = Number("period_days", 0) ?? 0,
+            Eccentricity = Number("eccentricity", 0, 0.99) ?? 0,
+        };
+        if (Number("inclination", -180, 180) is { } inc) planet.InclinationDeg = inc;
+        if (Number("day_hours") is { } day) planet.RotationPeriodHours = day;
+        if (Number("tilt", -180, 180) is { } tilt) planet.ObliquityDeg = tilt;
+        planet.RotationMode = Cell("locked").ToLowerInvariant() switch
+        {
+            "" or "auto" => RotationMode.Auto,
+            "yes" or "y" or "true" or "1" or "locked" => RotationMode.TidallyLocked,
+            "no" or "n" or "false" or "0" or "free" => RotationMode.Free,
+            var other => throw new FormatException($"locked \"{other}\" should be yes, no or auto."),
+        };
+
+        if (Star.Find(catalog, star) is not null) return planet;
+
+        // Not a catalog star: invent it from position and spectral type.
+        var ra = Number("ra", 0, 360);
+        var dec = Number("dec", -90, 90);
+        var ly = Number("distance_ly", 0.01);
+        var type = Cell("spectral_type");
+        if (ra is null || dec is null || ly is null || type.Length == 0)
+            throw new FormatException($"\"{star}\" isn't in the star catalog, so it needs ra, dec, distance_ly and spectral_type.");
+        if (!SpectralType.TryEstimate(type, out double absV, out double bv))
+            throw new FormatException($"spectral_type \"{type}\" isn't one I know (use a type like G2V, K1III or M5.5V).");
+
+        double parsecs = ly.Value / Units.LightYearsPerParsec;
+        return planet.WithInventedStar(new Star("invented:" + star, star, Equatorial.ToCartesian(ra.Value, dec.Value, parsecs), absV, bv));
+    }
+
+    /// <summary>Splits one CSV line; double quotes may wrap a cell that holds commas, and "" inside them is a quote.</summary>
+    private static List<string> SplitCsv(string line)
+    {
+        var cells = new List<string>();
+        var cell = new StringBuilder();
+        bool quoted = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (quoted)
+            {
+                if (c == '"' && i + 1 < line.Length && line[i + 1] == '"') { cell.Append('"'); i++; }
+                else if (c == '"') quoted = false;
+                else cell.Append(c);
+            }
+            else if (c == '"') quoted = true;
+            else if (c == ',') { cells.Add(cell.ToString()); cell.Clear(); }
+            else cell.Append(c);
+        }
+        cells.Add(cell.ToString());
+        return cells;
+    }
+}

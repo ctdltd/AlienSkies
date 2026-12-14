@@ -9,6 +9,7 @@ using SkiaSharp;
 //        [--orbit-plane 1] [--drift-minutes 0] (where the drifting info text sits after that long)
 //        [--bench 200] times frames instead of rendering one
 //        [--to "Proxima Cen b" [--progress 0.5 | --frames 12] [--warp true]]
+//        [--tour-list planets.csv] starts on the list's first planet (or --planet one of its planets) and reports skipped rows
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -56,9 +57,15 @@ if (opts.TryGetValue("star", out var star))   // imaginary planet around any cat
 }
 
 settings.FlightWarp = bool.Parse(Get("warp", "true"));
+if (opts.TryGetValue("tour-list", out var tourList))
+{
+    settings.TourListFile = tourList;
+    settings.TourMode = !opts.ContainsKey("planet");
+}
 
 var size = new SKSizeI((int)D("width", 1600), (int)D("height", 900));
 var scene = new SkyScene(settings);
+foreach (var problem in scene.TourListProblems) Console.Error.WriteLine($"Tour list: {problem}");
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer
 {

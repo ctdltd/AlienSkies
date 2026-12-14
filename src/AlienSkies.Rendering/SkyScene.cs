@@ -20,6 +20,8 @@ public sealed partial class SkyScene
     private readonly Random _random;
     private double _epochDays;
     private TimeSpan _lastHop;
+    private readonly IReadOnlyList<ImaginaryPlanet> _tourList = [];
+    private int _tourNext;
 
     public AlienSky Sky { get; private set; } = null!;
     public PlanetFrame Frame { get; private set; } = null!;
@@ -29,6 +31,9 @@ public sealed partial class SkyScene
 
     /// <summary>The other planets of the current system (catalog and imaginary), shown as wandering points.</summary>
     public IReadOnlyList<SiblingPlanet> Siblings { get; private set; } = [];
+
+    /// <summary>Why rows of the tour list file were skipped (or why it couldn't be read); empty when all is well.</summary>
+    public IReadOnlyList<string> TourListProblems { get; } = [];
 
     /// <summary>The flight under way between two systems in tour mode, or null when standing on a planet.</summary>
     public TourFlight? Flight { get; private set; }
@@ -43,13 +48,44 @@ public sealed partial class SkyScene
         _settings = settings;
         _random = seed is { } s ? new Random(s) : new Random();
         _clock = Stopwatch.StartNew();
-        Load(ConfigFor(settings.PlanetName) ?? CatalogConfig(Planets.Value[0], settings.LatitudeDeg, settings.LongitudeDeg));
+        if (!string.IsNullOrWhiteSpace(settings.TourListFile))
+        {
+            var list = TourList.Load(settings.TourListFile.Trim(), Catalog.Value);
+            (_tourList, TourListProblems) = (list.Planets, list.Problems);
+            ReportTourListProblems(list.Problems);
+        }
+
+        // A tour list starts at its first planet; otherwise start on the chosen one.
+        var first = settings.TourMode && _tourList.Count > 0
+            ? _tourList[_tourNext++].ToConfig(Catalog.Value, settings.LatitudeDeg, settings.LongitudeDeg)
+            : null;
+        Load(first ?? ConfigFor(settings.PlanetName) ?? CatalogConfig(Planets.Value[0], settings.LatitudeDeg, settings.LongitudeDeg));
+    }
+
+    /// <summary>
+    /// Screen savers have nowhere to show errors, so the reasons go to tour-list-problems.txt next to settings.json
+    /// (removed again once the list loads cleanly).
+    /// </summary>
+    private static void ReportTourListProblems(IReadOnlyList<string> problems)
+    {
+        try
+        {
+            var path = Path.Combine(Path.GetDirectoryName(SaverSettings.FilePath)!, "tour-list-problems.txt");
+            if (problems.Count == 0) { if (File.Exists(path)) File.Delete(path); return; }
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllLines(path, [$"Tour list checked {DateTime.Now:yyyy-MM-dd HH:mm}:", .. problems]);
+        }
+        catch (Exception)
+        {
+            // A read-only profile shouldn't stop the screen saver.
+        }
     }
 
     /// <summary>A second view of the same simulation (same settings and clock), used for the two ends of a flight.</summary>
-    private SkyScene(SaverSettings settings, Stopwatch clock)
+    private SkyScene(SaverSettings settings, Stopwatch clock, IReadOnlyList<ImaginaryPlanet> tourList)
     {
         _settings = settings;
+        _tourList = tourList;
         _random = new Random();
         _clock = clock;
     }
@@ -62,7 +98,8 @@ public sealed partial class SkyScene
     {
         double lat = _settings.LatitudeDeg, lon = _settings.LongitudeDeg;
         var name = planetName?.Trim();
-        var mine = _settings.ImaginaryPlanets.FirstOrDefault(p => p.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        var mine = _settings.ImaginaryPlanets.Concat(_tourList)
+            .FirstOrDefault(p => p.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (mine?.ToConfig(Catalog.Value, lat, lon) is { } config) return config;
         var planet = Planets.Value.FirstOrDefault(p => p.PlanetName.Equals(name, StringComparison.OrdinalIgnoreCase));
         return planet is null ? null : CatalogConfig(planet, lat, lon);
@@ -94,13 +131,23 @@ public sealed partial class SkyScene
         double lat = Math.Asin(2 * _random.NextDouble() - 1) / Units.Deg;
         double lon = _random.NextDouble() * 360;
 
-        // Every catalog planet and every valid imaginary one get an equal chance.
-        var mine = _settings.TourIncludesImaginary ? _settings.ImaginaryPlanets : [];
-        int pick = _random.Next(Planets.Value.Count + mine.Count);
-        var config = pick < Planets.Value.Count
-            ? CatalogConfig(Planets.Value[pick], lat, lon)
-            : mine[pick - Planets.Value.Count].ToConfig(Catalog.Value, lat, lon)
-              ?? CatalogConfig(Planets.Value[_random.Next(Planets.Value.Count)], lat, lon);
+        PlanetConfig config;
+        if (_tourList.Count > 0)
+        {
+            // A tour list is visited in order, looping back to the top.
+            config = _tourList[_tourNext++ % _tourList.Count].ToConfig(Catalog.Value, lat, lon)!;
+            _tourNext %= _tourList.Count;
+        }
+        else
+        {
+            // Every catalog planet and every valid imaginary one get an equal chance.
+            var mine = _settings.TourIncludesImaginary ? _settings.ImaginaryPlanets : [];
+            int pick = _random.Next(Planets.Value.Count + mine.Count);
+            config = pick < Planets.Value.Count
+                ? CatalogConfig(Planets.Value[pick], lat, lon)
+                : mine[pick - Planets.Value.Count].ToConfig(Catalog.Value, lat, lon)
+                  ?? CatalogConfig(Planets.Value[_random.Next(Planets.Value.Count)], lat, lon);
+        }
         if (_settings.TourFlights && _settings.FlightSeconds > 0) BeginFlight(config, _settings.FlightSeconds);
         else Load(config);
     }
@@ -119,8 +166,8 @@ public sealed partial class SkyScene
 
     private void BeginFlight(PlanetConfig config, double seconds)
     {
-        var from = new SkyScene(_settings, _clock) { Sky = Sky, Frame = Frame, StarsById = StarsById, _epochDays = _epochDays };
-        var to = new SkyScene(_settings, _clock);
+        var from = new SkyScene(_settings, _clock, _tourList) { Sky = Sky, Frame = Frame, StarsById = StarsById, _epochDays = _epochDays };
+        var to = new SkyScene(_settings, _clock, _tourList);
         to.Load(config);
         Flight = new TourFlight(from, to, Catalog.Value, _clock.Elapsed, seconds);
     }
@@ -128,7 +175,7 @@ public sealed partial class SkyScene
     /// <summary>The flight is over: this scene becomes the arrival planet, and the tour interval starts from now.</summary>
     private void Arrive(TourFlight flight)
     {
-        (Sky, Frame, StarsById, _epochDays) = (flight.To.Sky, flight.To.Frame, flight.To.StarsById, flight.To._epochDays);
+        (Sky, Frame, StarsById, Siblings, _epochDays) = (flight.To.Sky, flight.To.Frame, flight.To.StarsById, flight.To.Siblings, flight.To._epochDays);
         Flight = null;
         _lastHop = _clock.Elapsed;
     }
@@ -184,7 +231,7 @@ public sealed partial class SkyScene
         foreach (var p in Planets.Value)
             if (p.HostName.Equals(hostName, StringComparison.OrdinalIgnoreCase))
                 yield return PlanetConfig.FromCatalog(p);
-        foreach (var mine in _settings.ImaginaryPlanets)
+        foreach (var mine in _settings.ImaginaryPlanets.Concat(_tourList))
             if (mine.ToConfig(Catalog.Value, 0, 0) is { } c) yield return c;
     }
 

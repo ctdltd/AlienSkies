@@ -1,0 +1,74 @@
+# Handoff notes
+
+Where Alien Skies stands and how to pick it up. Written 5 December 2026, right after release **26339.0816**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+
+For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
+
+## What it is
+
+A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and Android screen saver plus live wallpaper that shows the night sky from a real exoplanet. Stars come from Hipparcos (117k stars, a few thousand with Gaia DR3 parallaxes), planets from the NASA Exoplanet Archive, constellation figures from Stellarium. C# on .NET 10, drawn with SkiaSharp on the CPU. GPL-3.0-or-later, © Certification Tool and Die Ltd. Co. The owner is Michael (GitHub `ctdltd`).
+
+## Architecture in one paragraph
+
+`AlienSkies.Core` does the astronomy (catalogs, re-projection onto the host star, Kepler orbits, spin, binaries, tour flights) and is the only part with unit tests. `AlienSkies.Rendering` holds `SaverSettings`, `SkyScene` and `SkyRenderer`, the one renderer every host uses. The hosts are thin: `Screensaver` (WinForms), `Android` (DreamService, live wallpaper through a small Java shim, settings activity), `Mac` (Objective-C `ScreenSaverView` over a NativeAOT dylib) and `Linux` (NativeAOT X11 program). Settings UIs are generated from attributes on `SaverSettings`, so a new property shows up everywhere; the Mac and Linux hosts need source-generated JSON (`SaverSettingsJsonContext`) because NativeAOT has no reflection JSON. `tools/AlienSkies.Preview` renders any frame to PNG on any OS, which is how drawing changes are checked without a device.
+
+## Which machine does what
+
+| Job | Where | Notes |
+|---|---|---|
+| Core tests, Preview frames, Linux build | Anywhere, including a Claude cloud session | In the cloud, install with `apt-get install dotnet-sdk-10.0` (the dot.net installer is blocked there). Linux also needs `clang zlib1g-dev`. |
+| CI (`ci.yml`) | GitHub Actions | Builds `AlienSkies.CI.slnf` (everything except Android), runs tests, renders preview frames, builds and smoke-tests the Mac and Linux savers. New projects must be added to the `.slnf`. |
+| Windows, macOS, Linux installers (`installers.yml`) | GitHub Actions | Triggered by pushing a `v<number>` tag. macOS signing and notarization use repository secrets (names at the top of the workflow). Windows is not code-signed yet. |
+| **Android build (AAB and APK)** | **Michael's PC, Legion9i, only** | Neither CI nor the cloud has the Android workload and signing key. Claude reaches the PC through Remote Control. |
+| Full star/planet catalogs | Legion9i (or any machine that can reach VizieR, the NASA archive and a Gaia mirror) | `tools/build_catalog.py`. The built catalogs are committed in `src/AlienSkies.Android/Assets/data/` and shared by every platform. |
+| Play Store upload | Legion9i, via the Play Developer API | See the release routine. |
+
+## Release routine
+
+1. **Number.** Releases are `YYddd.hhmm`: two-digit year, day of year, local hour and minute (e.g. `26339.0816`). Release builds stamp it automatically from `Directory.Build.props`; pin one number for every platform with `-p:AlienSkiesStamp=<number>`. Android `versionCode` is the same digits without the dot. Never hand-set `ApplicationVersion` or `1.0.0`.
+2. **Android, on Legion9i.** Build from a fresh clone of `main` in Release with the stamp, signed with the upload key:
+   `-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=D:\development\isc2\signing\alienskies.keystore -p:AndroidSigningKeyAlias=alienskies -p:AndroidSigningStorePass=env:AS_UPLOAD_PASS -p:AndroidSigningKeyPass=env:AS_UPLOAD_PASS`.
+   `AS_UPLOAD_PASS` is a persisted user environment variable on the PC (a shell opened before it was set must read it with `[Environment]::GetEnvironmentVariable('AS_UPLOAD_PASS','User')`). Nothing secret lives in the repo, and Claude does not read the signing folder. Artifacts go to `C:\Users\mdeignan\AlienSkies-release\artifacts\release-<number>\`.
+3. **Play Store.** Upload the `.aab` to the production track through the Play Developer API with the service account in `$env:GOOGLE_PLAY_KEY` (Examulator's account, granted release access to Alien Skies). **Only after Michael types the go-ahead in the thread**; a tapped decision card does not pass the PC's permission check. Managed publishing is off, so once Google approves the review the release goes live by itself. Play listing: `com.certificationtoolanddie.alienskies`.
+4. **Tag.** Push `v<number>` at the commit the Android build came from (from Legion9i; cloud sessions can't push tags). The Installers workflow builds and test-installs the Windows setup, macOS `.pkg` and `.zip`, Linux `.deb`, `.rpm` and tarball, and the bare `.scr`, and attaches them to the GitHub release (creating it if needed).
+5. **APK.** `gh release upload v<number> AlienSkies-<number>.apk` from the PC. **Every GitHub release must carry the APK, the three installers and the bare `.scr`** (Michael's rule); eight assets in all.
+6. **Changelog.** Push a `release/<number>` branch at the same commit. The Changelog workflow (also triggered by the tag) adds the release's entry to the bottom of README.md from the PRs merged since the previous release and commits it to `main`. Don't hand-edit the `<!-- release: … -->` markers.
+
+## Current status (5 December 2026)
+
+- **Latest release: 26339.0816** (constellation names, Reset to defaults, single test window, daylight dimming at night; PRs #25 and #26).
+  - GitHub release [v26339.0816](https://github.com/ctdltd/AlienSkies/releases/tag/v26339.0816) is published with all eight assets.
+  - Google Play: uploaded to production, in Google's review as of 5 Dec. It goes live automatically on approval.
+  - Changelog entry committed to `main`; `release/26339.0816` branch pushed.
+- Earlier releases: 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
+- `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
+
+## Open items
+
+- **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
+- **Windows code signing.** The installer is unsigned, so SmartScreen warns on first run. Signing switches on in `installers.yml` once a certificate exists; no certificate has been chosen.
+- **Real-device performance.** The Milky Way band (Tint style by default, about 3 ms per 1080p frame on a desktop CPU) and the full catalogs have not been measured on a low-end phone.
+- **β Phe and 6 other figure stars** have no usable Hipparcos parallax and are skipped in the constellation figures; a manual distance override would restore them.
+- **Gaia licensing.** Gaia DR3 is CC BY-NC 3.0 IGO. The shipped catalog uses Gaia parallaxes for about 3,200 stars but adds no Gaia-only stars. Don't add Gaia-only stars (`--gaia-limit`) to shipped catalogs without Michael's OK; a code/data licence split was discussed but not decided.
+- **Roadmap ideas** are in [DESIGN.md](DESIGN.md#roadmap-ideas) and the README. Star Trek faction borders were proposed and dropped (1 Dec); don't revive them.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Code, CI, installers, changelog | this repository (`ctdltd/AlienSkies`) |
+| Release artifacts on the PC | `C:\Users\mdeignan\AlienSkies-release\artifacts\` (also store graphics in `shots\`, trailer in `video\`) |
+| Android upload keystore | `D:\development\isc2\signing\alienskies.keystore`, alias `alienskies` (Michael's; password in `AS_UPLOAD_PASS`) |
+| macOS Developer ID certificates | `D:\Development\ISC2\Signing\AlienSkies-macOS\`; copies are in the repository secrets |
+| Play listing | https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies |
+| Privacy policy | https://www.certificationtoolanddie.com/alien-skies/privacy-policy (the app has no internet permission and collects nothing) |
+| Open-work dashboard | `d:\development\claude\@Dashboard\AlienSkies.md` on the PC, rows `AS-n` |
+| Public contact | alienskies@CertificationToolAndDie.com |
+
+## Gotchas worth knowing
+
+- Skia's CPU raster is slow at textured triangles and at `SKBlendMode.Src` on images and vertices; path fills are fast. That's why the Milky Way is drawn offscreen at low resolution and stretched.
+- macOS NativeAOT on arm64 crashed on `static readonly` arrays of a record struct in Core; `ReadOnlySpan<double>` constants fixed it.
+- The Windows installer's Inno Setup `AppId` GUID must never change, or upgrades install side by side.
+- The GitHub app opens PRs as `ctdltd`, so asking `ctdltd` to review them is refused; assign instead.
+- XScreenSaver won't run hacks as root, so test the Linux hack as a normal user.
