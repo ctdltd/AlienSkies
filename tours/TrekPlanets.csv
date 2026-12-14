@@ -1,0 +1,29 @@
+﻿#
+# Alien Skies Custom Tour CSV File
+# ====================================
+# 
+# Each row is one planet visited or orbited by a starship Enterprise whose
+# host star is a real star. A blank field means the value is unknown or was
+# never stated on screen.
+#
+# See docs/TOUR-LIST.md for info on how to create your own custom 
+"# tour files. 3 fields to the left (with no header) are the star date, series"
+"# and episode. The list is sorted by stardate, which puts some of the"
+# episodes out of order.
+#
+"star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type"
+"Rigel,Rigel XII,,,,,,,,78.634467,-8.201638,848,B8 Ia,1329.8,The Original Series,Mudd's Women"
+"Rigel,Rigel VII,,,,,,,,78.634467,-8.201638,848,B8 Ia,1630.1,Strange New Worlds,Among the Lotus Eaters"
+"Rigel,Rigel X,,,,,,,,78.634467,-8.201638,848,B8 Ia,2151.29,Enterprise,Broken Bow"
+"40 Eridani A,Vulcan,,,,,,,,63.817998,-7.65287,16.34,K0.5V,3372.7,The Original Series,Amok Time"
+"Mira (Omicron Ceti),Omicron Ceti III,,,,,,,,34.836634,-2.977638,300,M7 IIIe + DA,3417.3,The Original Series,This Side of Paradise"
+"Pollux,Pollux IV,,,,,,,,116.328958,28.026199,33.78,K0 III,3468.1,The Original Series,Who Mourns for Adonais?"
+"Gamma Hydrae,Gamma Hydra IV,,,,,,,,199.730405,-23.171514,133.8,G8 III,3478.2,The Original Series,The Deadly Years"
+"Capella,Capella IV,,,,,,,,79.172328,45.997991,42.919,G8III + G0III,3497.2,The Original Series,Friday's Child"
+"Gamma Trianguli,Gamma Trianguli VI,,,,,,,,34.328613,33.847193,112.3,A1Vnn,3715.0,The Original Series,The Apple"
+"Canopus (Alpha Carinae),Alpha Carinae II,,,,,,,,95.987958,-52.695661,310,A9 II,4729.4,The Original Series,The Ultimate Computer"
+"Sigma Draconis,Sigma Draconis VI,,,,,,,,293.089959,69.661177,18.799,K0 V,5431.4,The Original Series,Spock's Brain"
+"Deneb,Deneb IV,,,,,,,,310.357917,45.280278,2029,A2 Ia,41153.7,The Next Generation,Encounter at Farpoint"
+"Gamma Tauri,Gamma Tauri IV,,,,,,,,64.948349,15.627642,154,G8III,41386.4,The Next Generation,The Last Outpost"
+"Mintaka (Delta Orionis),Mintaka III,,,,,,,,83.001667,-0.299095,1200,O9.5II + B1V + B0IV,43173.5,The Next Generation,Who Watches The Watchers"
+"Acamar (Theta1 Eridani),Acamar III,,,,,,,,44.565318,-40.304677,164,A3IV-V,43421.9,The Next Generation,The Vengeance Factor"
