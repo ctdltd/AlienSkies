@@ -410,6 +410,11 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26347.2006 ref: 655e70093d160d25ce49579ef4a483f26033cb98 -->
+### 26347.2006 (13 Dec 2026)
+
+- Merge pull request #28: Tour a list of imaginary planets from a CSV file
+
 <!-- release: 26339.0816 ref: 0c5a562dda04f5798f7334c3d4ed8cf39efe1a02 -->
 ### 26339.0816 (5 Dec 2026)
 
