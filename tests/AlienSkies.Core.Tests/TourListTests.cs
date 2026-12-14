@@ -83,6 +83,20 @@ public class TourListTests
     }
 
     [Fact]
+    public void LinesWrappedInQuotes_ByASpreadsheet_AreUnwrapped()
+    {
+        var r = Parse("""
+            "# a comment, with a comma"
+            "star,planet,ra,dec,distance_ly,spectral_type"
+            "Tau Ceti,Tau Ceti f"
+            "Nova,""Kessa, II"",1,2,3,B8 Ia,1329.8,The Original Series"
+            "Vega"
+            """);
+        Assert.Empty(r.Problems);
+        Assert.Equal(["Tau Ceti f", "Kessa, II", "Vega (imaginary)"], r.Planets.Select(p => p.DisplayName));
+    }
+
+    [Fact]
     public void MissingStarColumn_LoadsNothing()
     {
         var r = Parse("planet\nFoo");
