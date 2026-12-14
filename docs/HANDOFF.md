@@ -1,6 +1,6 @@
 # Handoff notes
 
-Where Alien Skies stands and how to pick it up. Written 5 December 2026, right after release **26339.0816**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 14 December 2026, after release **26347.2006**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
 
 For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
 
@@ -34,17 +34,19 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 5. **APK.** `gh release upload v<number> AlienSkies-<number>.apk` from the PC. **Every GitHub release must carry the APK, the three installers and the bare `.scr`** (Michael's rule); eight assets in all.
 6. **Changelog.** Push a `release/<number>` branch at the same commit. The Changelog workflow (also triggered by the tag) adds the release's entry to the bottom of README.md from the PRs merged since the previous release and commits it to `main`. Don't hand-edit the `<!-- release: … -->` markers.
 
-## Current status (5 December 2026)
+## Current status (14 December 2026)
 
-- **Latest release: 26339.0816** (constellation names, Reset to defaults, single test window, daylight dimming at night; PRs #25 and #26).
-  - GitHub release [v26339.0816](https://github.com/ctdltd/AlienSkies/releases/tag/v26339.0816) is published with all eight assets.
-  - Google Play: uploaded to production, in Google's review as of 5 Dec. It goes live automatically on approval.
-  - Changelog entry committed to `main`; `release/26339.0816` branch pushed.
-- Earlier releases: 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
+- **Latest release: 26347.2006** (tour list files: tour mode follows a CSV of imaginary planets in order, with invented stars; PR #28).
+  - GitHub release [v26347.2006](https://github.com/ctdltd/AlienSkies/releases/tag/v26347.2006) is published with all eight assets.
+  - Google Play: uploaded to production (versionCode 263472006), in Google's review as of 14 Dec. It goes live automatically on approval.
+  - Changelog entry committed to `main`; `release/26347.2006` branch pushed.
+- Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
 - `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
 
 ## Open items
 
+- **Tour list pickers untested on devices.** The Android **Choose file** picker and the Windows **Browse** button for *Tour list file* (PR #28) have only been built, not tried by hand. Format: [TOUR-LIST.md](TOUR-LIST.md).
+- **PR #27** (these handoff notes) landed in `main` through PR #28 and can be closed.
 - **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
 - **Windows code signing.** The installer is unsigned, so SmartScreen warns on first run. Signing switches on in `installers.yml` once a certificate exists; no certificate has been chosen.
 - **Real-device performance.** The Milky Way band (Tint style by default, about 3 ms per 1080p frame on a desktop CPU) and the full catalogs have not been measured on a low-end phone.
