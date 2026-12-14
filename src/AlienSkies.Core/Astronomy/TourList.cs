@@ -51,6 +51,7 @@ public static class TourList
         for (string? line; (line = reader.ReadLine()) is not null;)
         {
             lineNo++;
+            line = Unwrap(line);
             if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith('#')) continue;
             var cells = SplitCsv(line);
 
@@ -140,6 +141,18 @@ public static class TourList
 
         double parsecs = ly.Value / Units.LightYearsPerParsec;
         return planet.WithInventedStar(new Star("invented:" + star, star, Equatorial.ToCartesian(ra.Value, dec.Value, parsecs), absV, bv));
+    }
+
+    /// <summary>
+    /// A whole line wrapped in one pair of double quotes, as spreadsheets write a line they saw as a single cell
+    /// ("star,planet" or "# a comment, with a comma"), is read as the line inside the quotes.
+    /// </summary>
+    private static string Unwrap(string line)
+    {
+        var t = line.Trim();
+        if (t.Length < 2 || t[0] != '"' || t[^1] != '"') return line;
+        var cells = SplitCsv(t);
+        return cells.Count == 1 ? cells[0] : line;
     }
 
     /// <summary>Splits one CSV line; double quotes may wrap a cell that holds commas, and "" inside them is a quote.</summary>

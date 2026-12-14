@@ -8,6 +8,7 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 - `star` is the only required column. Every other cell can be left blank, or the column left out, to get the default.
 - Numbers use a dot for decimals (`0.9`, not `0,9`). Wrap a cell in double quotes if it contains a comma.
 - Lines that start with `#` and blank lines are skipped.
+- A whole line wrapped in one pair of double quotes (as some spreadsheets save it) is read as the line inside the quotes.
 
 | Column | Meaning | Blank means |
 |---|---|---|
