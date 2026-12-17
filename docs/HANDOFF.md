@@ -38,13 +38,14 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 
 - **Latest release: 26351.0831** (black holes with lensing and accretion disks, PR #34; third suns in triple-star systems, PR #33; 18 sample tour lists in `tours/`, PR #31; tour interval 0 = one full turn of the sky, PR #32).
   - Google Play: uploaded to production (versionCode 263510831) on 17 Dec, in Google's review. It goes live automatically on approval.
-  - Tag `v26351.0831` and branch `release/26351.0831` pushed. The GitHub release's installer build was held up by GitHub's macOS runner shortage (jobs cancelled after 15 minutes as "not acquired by Runner"); re-running the failed job is the fix. Check that the release ends up with all eight assets.
+  - GitHub release [v26351.0831](https://github.com/ctdltd/AlienSkies/releases/tag/v26351.0831) published on 17 Dec with 6 of 8 assets (Windows setup, .scr, Linux .deb/.rpm/.tar.gz, APK), on Michael's choice. **The macOS .pkg and .zip are missing**: GitHub's macOS arm64 runners were unavailable all day (the job was dropped 5 times as "not acquired by Runner"). Re-run the failed jobs of Installers run 50065272444; its publish step then adds the Mac files to the existing release. Afterwards remove the "added shortly" line from the release notes. Tag `v26351.0831` and branch `release/26351.0831` pushed.
 - Previous release: 26347.2006 (tour list files, PR #28), on GitHub with all eight assets and on Play.
 - Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
 - `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
 
 ## Open items
 
+- **macOS files for v26351.0831.** See *Current status*: re-run the Installers macOS job until GitHub has a runner, then check the release has all eight assets.
 - **Tour list pickers untested on devices.** The Android **Choose file** picker and the Windows **Browse** button for *Tour list file* (PR #28) have only been built, not tried by hand. Format: [TOUR-LIST.md](TOUR-LIST.md).
 - **PR #27** (these handoff notes) landed in `main` through PR #28 and can be closed.
 - **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
