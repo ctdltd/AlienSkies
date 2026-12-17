@@ -412,6 +412,17 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26351.0831 ref: 9edaebff7d116253d66b99141e3ffdffc0ad8371 -->
+### 26351.0831 (17 Dec 2026)
+
+- Tour interval 0: stay until the sky has turned once ([#32](https://github.com/ctdltd/AlienSkies/pull/32))
+- Show black holes: lensing, shadow and accretion disks ([#34](https://github.com/ctdltd/AlienSkies/pull/34))
+- Show third suns in real triple-star systems ([#33](https://github.com/ctdltd/AlienSkies/pull/33))
+- Add 17 sample tour lists by star type ([#31](https://github.com/ctdltd/AlienSkies/pull/31))
+- Read tour list lines that a spreadsheet wrapped in quotes ([#30](https://github.com/ctdltd/AlienSkies/pull/30))
+- Add sample tour list files
+- Handoff notes: release 26347.2006 ([#29](https://github.com/ctdltd/AlienSkies/pull/29))
+
 <!-- release: 26347.2006 ref: 655e70093d160d25ce49579ef4a483f26033cb98 -->
 ### 26347.2006 (13 Dec 2026)
 
