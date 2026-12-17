@@ -32,21 +32,24 @@ public sealed record ExoplanetSystem(
     public static ExoplanetSystem Imaginary(Star host, string? planetName = null)
     {
         var (ra, dec, d) = Equatorial.FromCartesian(host.Position);
-        var est = StellarEstimates.Estimate(host.AbsoluteMagnitude, host.ColorBV);
+        string hostName = host.Name ?? $"HIP {host.Id}";
+        // Where the catalog blends the host with a close companion, use the host's own light.
+        var multiple = KnownMultiples.For(hostName);
+        double absV = multiple?.HostAbsoluteV ?? host.AbsoluteMagnitude, bv = multiple?.HostColorBV ?? host.ColorBV;
+        var est = StellarEstimates.Estimate(absV, bv);
         double mass = est.MassSolar;
         double a = StellarEstimates.EarthEquivalentDistanceAu(est.LuminositySolar);
-        string hostName = host.Name ?? $"HIP {host.Id}";
         return new ExoplanetSystem(
             string.IsNullOrWhiteSpace(planetName) ? $"{hostName} (imaginary)" : planetName.Trim(),
             hostName, ra, dec, d,
-            HostApparentV: Units.ApparentMagnitude(host.AbsoluteMagnitude, d),
+            HostApparentV: Units.ApparentMagnitude(absV, d),
             HostRadiusSolar: est.RadiusSolar,
             HostMassSolar: mass,
             SemiMajorAxisAu: a,
             OrbitalPeriodDays: PlanetConfig.KeplerPeriodDays(a, mass),
             InclinationDeg: null,
             Eccentricity: 0,
-            HostColorBV: host.ColorBV,
+            HostColorBV: bv,
             IsImaginary: true);
     }
 
@@ -57,11 +60,12 @@ public sealed record ExoplanetSystem(
         HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs) : Units.SunAbsoluteV;
 
     /// <summary>
-    /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), otherwise the
+    /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), star and black hole for one
+    /// around a black hole binary (<see cref="BlackHoles"/>), otherwise the
     /// host's archive mass, or the Sun's when the archive has none.
     /// </summary>
     public double CentralMassSolar =>
-        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? HostMassSolar ?? 1.0;
+        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? BlackHoles.For(this)?.TotalMassSolar ?? HostMassSolar ?? 1.0;
 
     /// <summary>
     /// The host's catalog B−V when known (imaginary planets around catalog stars). The exoplanet archive has

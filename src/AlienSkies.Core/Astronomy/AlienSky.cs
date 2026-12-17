@@ -100,8 +100,42 @@ public sealed class AlienSky
     /// </summary>
     public IReadOnlyList<CompanionStar> Companions { get; }
 
+    /// <summary>
+    /// Catalog entries left out of this sky because <see cref="KnownMultiples"/> draws them as companions (or as
+    /// parts of a pair the catalog blends into one entry). Flights leave them out too.
+    /// </summary>
+    public IReadOnlySet<string> HiddenCatalogIds { get; private init; } = new HashSet<string>();
+
     /// <summary>The pair a circumbinary planet orbits, or null when the planet orbits a single host star.</summary>
     public CircumbinaryHost? Circumbinary { get; }
+
+    /// <summary>The black hole the host star orbits, or null for an ordinary system.</summary>
+    public BlackHoleBinary? BlackHole => Circumbinary?.BlackHole;
+
+    /// <summary>
+    /// Where the black hole is seen from the planet at time t, and how far away it is (AU); null when there is none.
+    /// It swings around the pair's barycentre opposite the star, by the star's share of the total mass.
+    /// </summary>
+    public (Vector3d Direction, double DistanceAu)? BlackHoleFromPlanet(Vector3d planetOffsetAu, double tDays)
+    {
+        if (Circumbinary is not { BlackHole: { } bh } cb) return null;
+        var rel = cb.Orbit.OffsetAu(tDays, _los, _north, _east) * (cb.Primary.MassSolar / cb.TotalMassSolar) - planetOffsetAu;
+        double d = rel.Length;
+        return (rel / d, d);
+    }
+
+    /// <summary>The black hole's orbit plane as a unit normal (ICRS-aligned), for its accretion disk; zero when there is none.</summary>
+    public Vector3d BlackHoleOrbitNormal
+    {
+        get
+        {
+            if (Circumbinary is not { BlackHole: not null } cb) return Vector3d.Zero;
+            var o = cb.Orbit;
+            var a = o.OffsetAu(0, _los, _north, _east);
+            var b = o.OffsetAu(o.PeriodDays / 4, _los, _north, _east);
+            return Vector3d.Cross(a, b).Normalized();
+        }
+    }
 
     /// <summary>The host star's name as shown in the sky: the primary's own name for a circumbinary pair.</summary>
     public string HostName => Circumbinary?.Primary.Name ?? Planet.HostName;
@@ -223,8 +257,16 @@ public sealed class AlienSky
 
         var stars = new List<VisibleStar>();
         var near = new List<(Star Star, Vector3d Rel, double D)>();
+        var multiple = KnownMultiples.For(system.HostName);
+        var hidden = multiple is null ? null : new HashSet<string>(multiple.Hides);
+        var members = new Dictionary<string, Star>();
         foreach (var s in catalog)
         {
+            if (hidden is not null && hidden.Contains(s.Id))
+            {
+                members[s.Id] = s;
+                continue;
+            }
             var rel = s.Position - host;
             double d = rel.Length;
             if (d < selfRadius)
@@ -249,14 +291,18 @@ public sealed class AlienSky
         stars.Sort((a, b) => b.ApparentMagnitude.CompareTo(a.ApparentMagnitude)); // faint first, bright drawn on top
         // A circumbinary pair comes from the binary table: its stars are too faint and too close together for the
         // star catalog, and any catalog entries at the host position are the pair itself.
-        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName);
-        var companions = circumbinary is { } cb
+        // A star with a black hole for a partner is treated the same way; the hole is no sun, so it is no companion either.
+        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName) ?? BlackHoles.For(system)?.AsPair(system.HostName);
+        var companions = circumbinary is { BlackHole: not null } ? []
+            : circumbinary is { } cb
             ? [new CompanionStar(cb.Secondary.Name, cb.Secondary.Name, cb.Orbit, orbitIsMeasured: true, system.RaDeg, system.DecDeg,
                    system.HostAbsoluteV - 2.5 * System.Math.Log10(cb.Secondary.LightFractionV), cb.Secondary.ColorBV,
                    scale: cb.Primary.MassSolar / cb.TotalMassSolar, radiusSolar: cb.Secondary.RadiusSolar)]
+            : multiple is not null ? MultipleCompanions(system, multiple, members)
             : FindCompanions(system, near);
         return new AlienSky(system, stars, companions, circumbinary)
         {
+            HiddenCatalogIds = hidden ?? (IReadOnlySet<string>)EmptyIds,
             // Only trust the match when its brightness agrees with the archive's host (a giant 2 pc off isn't it).
             CatalogHostColorBV = near.Where(n => System.Math.Abs(n.Star.AbsoluteMagnitude - system.HostAbsoluteV) < 1)
                 .OrderBy(n => n.D).Select(n => (double?)n.Star.ColorBV).FirstOrDefault(),
@@ -293,6 +339,40 @@ public sealed class AlienSky
         }
         return companions;
     }
+
+    /// <summary>
+    /// Companions from <see cref="KnownMultiples"/>, in place of the catalog search: stars the catalog lacks, at their
+    /// measured separation and position angle, and catalog stars where the catalog puts them. Each circles the host
+    /// face-on at its projected separation, like an unmeasured catalog companion.
+    /// </summary>
+    private static List<CompanionStar> MultipleCompanions(ExoplanetSystem system, MultipleHost multiple, Dictionary<string, Star> members)
+    {
+        var companions = new List<CompanionStar>();
+        var (_, north, east) = Equatorial.SkyPlaneBasis(system.RaDeg, system.DecDeg);
+        double hostMass = StellarEstimates.Estimate(system.HostAbsoluteV, system.HostColorBVOrEstimate).MassSolar;
+        foreach (var m in multiple.Companions)
+        {
+            double n = 0, e = 0, absV;
+            if (m.CatalogId is { } id)
+            {
+                if (!members.TryGetValue(id, out var s)) continue; // not in this catalog (the built-in sample)
+                var rel = s.Position - system.HostPosition;
+                n = Vector3d.Dot(rel, north) * Units.AuPerParsec;
+                e = Vector3d.Dot(rel, east) * Units.AuPerParsec;
+                absV = m.AbsoluteV ?? s.AbsoluteMagnitude;
+            }
+            else absV = m.AbsoluteV ?? Units.SunAbsoluteV;
+            double sepAu = m.SeparationArcsec * system.DistanceParsecs; // 1″ at 1 pc is 1 AU
+            n += sepAu * System.Math.Cos(m.PositionAngleDeg * Units.Deg);
+            e += sepAu * System.Math.Sin(m.PositionAngleDeg * Units.Deg);
+            double mass = hostMass + StellarEstimates.Estimate(absV, m.ColorBV).MassSolar;
+            companions.Add(new CompanionStar("multiple:" + m.Name, m.Name, BinaryOrbit.FaceOnCircle(n, e, mass, CatalogEpochDays),
+                false, system.RaDeg, system.DecDeg, absV, m.ColorBV, radiusSolar: m.RadiusSolar));
+        }
+        return companions;
+    }
+
+    private static readonly HashSet<string> EmptyIds = [];
 
     /// <summary>
     /// Catalog stars this close to the host position are taken to be the host itself or its companions (catalog

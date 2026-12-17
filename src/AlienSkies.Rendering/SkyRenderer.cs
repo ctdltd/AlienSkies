@@ -47,6 +47,7 @@ public sealed partial class SkyRenderer : IDisposable
                                  BvToColor(v.ColorBV, s.ColorBoost), v.VisibleFraction))
             .ToList();
         var hostColor = suns[0].Color;
+        var sunsToDraw = suns.ToList(); // a black hole draws the ones behind it itself, lensed
 
         // Daylight: 0 at astronomical twilight (-18°), full once a sun is 6° up, scaled by how bright
         // it looks. Our Sun (mag -26.7) gives full daylight; a dim red dwarf seen from a close orbit
@@ -65,7 +66,8 @@ public sealed partial class SkyRenderer : IDisposable
         // Daylight brightness turns the whole effect down (sky, ground, wash-out), and more so during the viewer's
         // own night, so a sunlit alien noon doesn't light up a dark bedroom. The sun itself still shines.
         day *= s.DaylightScale(LocalTimeOfDay?.Invoke() ?? DateTime.Now.TimeOfDay);
-        canvas.Clear(Lerp(NightSky, Lerp(DaySky, skyTint, 0.35), day));
+        _skyColor = Lerp(NightSky, Lerp(DaySky, skyTint, 0.35), day);
+        canvas.Clear(_skyColor);
         // Daylight washes stars out. "Stars in daylight" holds back part of that wash, for the stars only:
         // the sky itself still brightens, so the stars show over a blue sky.
         double starDay = day * (1 - Math.Clamp(s.StarsInDaylight, 0, 1));
@@ -82,13 +84,16 @@ public sealed partial class SkyRenderer : IDisposable
         DrawStars(canvas, scene, horizon, cam, s, limit, density);
         if (s.ShowSiblingPlanets) DrawSiblings(canvas, scene, horizon, cam, s, planetOffset, limit, density);
         else _siblingSightings.Clear();
+        // A black hole bends everything drawn so far (stars, Milky Way, figures) around itself.
+        if (scene.Sky.BlackHole is not null) DrawBlackHole(canvas, size, scene, horizon, cam, s, planetOffset, limit, starDay, day, density, sunsToDraw);
+        else _blackHoleSighting = null;
         // Names go on after the stars and planets, so they can step around those labels.
         if (s.ShowConstellations && s.ShowConstellationNames)
             DrawConstellationNames(canvas, size, Lerp(new SKColor(140, 175, 235), new SKColor(235, 240, 255), _daylightStarBoost)
                 .WithAlpha((byte)(140 * (1 - starDay) + 110 * _daylightStarBoost)), density);
         // Nearer suns pass in front. One crossing a hotter star's face shows as a dark disc against it.
         double brightestSurface = suns.Max(x => x.SurfaceBrightness);
-        foreach (var sun in suns.OrderByDescending(x => x.DistanceAu))
+        foreach (var sun in sunsToDraw.OrderByDescending(x => x.DistanceAu))
         {
             bool inTransit = suns.Any(o => o.DistanceAu > sun.DistanceAu && o.VisibleFraction < 1);
             DrawSun(canvas, sun, cam, density, inTransit ? sun.SurfaceBrightness / brightestSurface : 1);
@@ -103,7 +108,7 @@ public sealed partial class SkyRenderer : IDisposable
     }
 
     private void DrawStars(SKCanvas canvas, SkyScene scene, HorizonBasis horizon, Camera cam,
-                           SaverSettings s, double limit, float density)
+                           SaverSettings s, double limit, float density, bool labels = true)
     {
         using var labelFont = new SKFont(_typeface, 12 * density);
         foreach (var star in scene.Sky.Stars)
@@ -134,6 +139,7 @@ public sealed partial class SkyRenderer : IDisposable
                 canvas.DrawCircle(p, r, _fill);
             }
 
+            if (!labels) continue;
             if (isSol)
             {
                 _stroke.Color = SolGold.WithAlpha(200);
@@ -159,11 +165,12 @@ public sealed partial class SkyRenderer : IDisposable
     }
 
     private float _daylightStarBoost;
+    private SKColor _skyColor = NightSky;
 
     private void DrawConstellations(SKCanvas canvas, SKSizeI size, SkyScene scene, HorizonBasis horizon, Camera cam,
-                                    SaverSettings s, double day, float density)
+                                    SaverSettings s, double day, float density, bool labels = true)
     {
-        bool names = s.ShowConstellationNames;
+        bool names = s.ShowConstellationNames && labels;
         if (names) BeginConstellationNames();
         // Blue figures vanish on a blue sky, so they turn pale as kept-through-daylight stars do.
         _stroke.Color = Lerp(new SKColor(110, 150, 220), new SKColor(235, 240, 255), _daylightStarBoost)
@@ -236,9 +243,11 @@ public sealed partial class SkyRenderer : IDisposable
         };
         if (scene.Sky.IsSparse)
             lines.Add("Far from Earth: our star catalogs miss many of the stars near here, so this sky looks emptier than it is");
-        foreach (var sun in suns.Skip(1))
-            lines.Add($"Second sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
+        string[] ordinals = ["Second", "Third", "Fourth", "Fifth"];
+        foreach (var (sun, i) in suns.Skip(1).Select((s, i) => (s, i)))
+            lines.Add($"{(i < ordinals.Length ? ordinals[i] : "Another")} sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
         if (SiblingSummary() is string siblings) lines.Add(siblings);
+        if (BlackHoleSummary() is string blackHole) lines.Add(blackHole);
 
         // Where to look for home, even when it is off-screen or below the horizon.
         if (markSol && scene.StarsById.TryGetValue(AlienSky.SolId, out var sol))
@@ -305,6 +314,7 @@ public sealed partial class SkyRenderer : IDisposable
         _stroke.Dispose();
         _milkyWayPaint.Dispose();
         _milkyWaySurface?.Dispose();
+        DisposeBlackHole();
         _typeface.Dispose();
     }
 

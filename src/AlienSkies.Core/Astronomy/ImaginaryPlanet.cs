@@ -76,8 +76,12 @@ public sealed class ImaginaryPlanet
     public PlanetConfig? ToConfig(IEnumerable<Star> catalog, double latitudeDeg, double longitudeDeg)
     {
         if (ToSystem(catalog) is not { } system) return null;
-        double mass = system.HostMassSolar ?? 1.0;
+        // Around a black hole binary the planet circles star and hole together, so it needs both masses and an
+        // orbit wide enough to stay clear of the pair (Gaia BH1's star at 1.4 AU would otherwise sweep through it).
+        var blackHole = BlackHoles.For(system);
+        double mass = blackHole?.TotalMassSolar ?? system.HostMassSolar ?? 1.0;
         double a = OrbitalRadiusAu > 0 ? OrbitalRadiusAu : system.SemiMajorAxisAu ?? 1.0;
+        if (blackHole is not null) a = System.Math.Max(a, blackHole.StableOrbitAu);
         double period = OrbitalPeriodDays > 0 ? OrbitalPeriodDays : PlanetConfig.KeplerPeriodDays(a, mass);
         bool locked = RotationMode switch
         {
