@@ -43,6 +43,7 @@ What changed in each release is in the [Changelog](#changelog) at the bottom of 
 - **Labelled planets.** The planet lists note what makes each world interesting: *tidally locked*, *circumbinary*, *binary star*, *habitable zone*, *Earth-sized*, *gas giant* or *eccentric orbit*.
 - **Imaginary planets.** Put a planet of your own around any catalog star, with its own orbit and spin; by default it lands where it gets the same starlight Earth does.
 - **Two suns.** In a binary system the second star is a second sun that follows its real orbit: from a planet of α Cen A, Toliman swings from 36 AU out to 11 AU in 2035 over its 80-year orbit. Circumbinary worlds such as Kepler-16 b orbit both stars at once, see double sunsets every few weeks, and watch the suns eclipse each other.
+- **Black holes.** Planets around the star of a black hole binary (Gaia BH1, BH2 and BH3, Cygnus X-1, V616 Mon and four more X-ray binaries) see the hole as a dark shadow that bends the light of everything behind it: stars stretch into arcs, the Milky Way and the constellation figures curve round it, and a star right behind it becomes an Einstein ring. X-ray binaries add a glowing accretion disk whose far side is lifted over and under the shadow. The planet orbits star and hole together, far enough out to be stable. From there the real ring is only seconds of arc across, so it is drawn enlarged (*Black hole ring size*, 8° by default; 0 = true size) and the info line says by how much. The [black hole tour](tours/black-holes-tour.csv) visits them all.
 - **Day and night.** When the host star is up, the sky brightens. By default most stars and constellations stay visible over the daytime sky; turn *Stars in daylight* down to 0 for a realistic wash-out, or switch the atmosphere off for an airless world.
 - **The ecliptic.** A faint dashed line marks the planet's orbital plane, where its sun and sibling planets travel, and the info overlay shows the local solar time where you stand.
 - **Ground and horizon.** You're standing somewhere: pick your latitude, longitude and the direction you're facing.
@@ -293,6 +294,7 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | | Milky Way style | Soft tint (default, fast) or detailed (dust lanes and star clouds; several times the drawing cost) |
 | | Orbital plane (ecliptic) | A faint dashed line along the planet's orbit, where its sun and sibling planets travel |
 | | Sibling planets | The system's other planets as wandering points |
+| | Black hole ring size | Around a black hole, how wide its Einstein ring is drawn: 8° by default; 0 = true size (seconds of arc, invisible) |
 | | Earth's constellations, constellation names, star labels, mark our Sun, info overlay | The overlay includes the local solar time where you stand |
 | | Drift info overlay | Slowly moves the overlay along the bottom of the screen to prevent burn-in (on by default) |
 | **Time** | Time scale, start time | 600× = one Earth day every 2.4 minutes |

@@ -57,11 +57,12 @@ public sealed record ExoplanetSystem(
         HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs) : Units.SunAbsoluteV;
 
     /// <summary>
-    /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), otherwise the
+    /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), star and black hole for one
+    /// around a black hole binary (<see cref="BlackHoles"/>), otherwise the
     /// host's archive mass, or the Sun's when the archive has none.
     /// </summary>
     public double CentralMassSolar =>
-        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? HostMassSolar ?? 1.0;
+        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? BlackHoles.For(this)?.TotalMassSolar ?? HostMassSolar ?? 1.0;
 
     /// <summary>
     /// The host's catalog B−V when known (imaginary planets around catalog stars). The exoplanet archive has

@@ -11,6 +11,9 @@ public sealed record BinaryMember(string Name, double MassSolar, double RadiusSo
 public sealed record CircumbinaryHost(string HostName, BinaryMember Primary, BinaryMember Secondary, BinaryOrbit Orbit)
 {
     public double TotalMassSolar => Primary.MassSolar + Secondary.MassSolar;
+
+    /// <summary>Set when the secondary is a black hole (<see cref="BlackHoles"/>): it gives no light and is never a sun.</summary>
+    public BlackHoleBinary? BlackHole { get; init; }
 }
 
 /// <summary>
