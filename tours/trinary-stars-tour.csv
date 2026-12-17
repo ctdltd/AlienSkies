@@ -1,0 +1,25 @@
+#
+# Alien Skies tour: triple stars
+# ==============================
+#
+# Worlds with three suns. Every row is an imaginary planet in a real triple
+# star system, and Alien Skies shows the other two stars as suns. Their
+# companions come from double-star measurements, since the star catalog
+# misses them or blends a close pair into one star.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+# Alpha Centauri: Proxima is 13,000 AU from A and B, too far to be a sun.
+# From A it is a faint red star; from Proxima, A and B outshine Venus.
+Rigil Kentaurus,Alpha Centauri A (imaginary)
+# 40 Eridani: an orange dwarf with a white dwarf and a red dwarf 400 AU away
+HIP 19849,40 Eridani A (imaginary)
+# 36 Ophiuchi: two orange dwarfs 30 AU apart and a third 4,300 AU out
+HIP 84405,36 Ophiuchi A (imaginary)
+HIP 84478,36 Ophiuchi C (imaginary)
+# GJ 667: a close orange pair and a red dwarf with real planets
+HIP 84709,GJ 667 A (imaginary)
+GJ 667 C,GJ 667 C c (imaginary),0.125,28.14,0.02,,,,,259.7511,-34.9978,23.6,M1.5V
