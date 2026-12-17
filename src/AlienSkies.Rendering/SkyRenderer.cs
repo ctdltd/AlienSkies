@@ -236,8 +236,9 @@ public sealed partial class SkyRenderer : IDisposable
         };
         if (scene.Sky.IsSparse)
             lines.Add("Far from Earth: our star catalogs miss many of the stars near here, so this sky looks emptier than it is");
-        foreach (var sun in suns.Skip(1))
-            lines.Add($"Second sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
+        string[] ordinals = ["Second", "Third", "Fourth", "Fifth"];
+        foreach (var (sun, i) in suns.Skip(1).Select((s, i) => (s, i)))
+            lines.Add($"{(i < ordinals.Length ? ordinals[i] : "Another")} sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
         if (SiblingSummary() is string siblings) lines.Add(siblings);
 
         // Where to look for home, even when it is off-screen or below the horizon.

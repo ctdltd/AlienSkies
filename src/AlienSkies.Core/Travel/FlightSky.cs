@@ -58,6 +58,7 @@ public sealed class FlightSky
         foreach (var s in catalog)
         {
             if ((s.Position - a).Length < ra || (s.Position - b).Length < rb) continue;
+            if (from.HiddenCatalogIds.Contains(s.Id) || to.HiddenCatalogIds.Contains(s.Id)) continue;
             stars.Add(new FlightStar(s.Id, s.Name, s.Position, s.AbsoluteMagnitude, s.ColorBV));
         }
         stars.Add(new FlightStar(AlienSky.SolId, "Sun (Sol)", Vector3d.Zero, Units.SunAbsoluteV, 0.65));
