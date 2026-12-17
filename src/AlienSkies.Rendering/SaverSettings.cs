@@ -219,6 +219,7 @@ public sealed class SaverSettings
     public string TourListFile { get; set; } = "";
 
     [Category("6. Tour"), DisplayName("Tour interval (minutes)")]
+    [Description("How long to stay on each planet. 0 = stay until the sky has turned once all the way round (one sidereal day at the current time speed; a tidally locked planet turns once per orbit), then move on. Never longer than an hour, and 5 minutes if time is stopped.")]
     public double TourIntervalMinutes { get; set; } = 5;
 
     [Category("6. Tour"), DisplayName("Fly between stars")]

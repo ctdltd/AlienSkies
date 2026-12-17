@@ -123,8 +123,8 @@ public sealed partial class SkyScene
             return;
         }
 
-        if (!_settings.TourMode || _settings.TourIntervalMinutes <= 0) return;
-        if (_clock.Elapsed - _lastHop < TimeSpan.FromMinutes(_settings.TourIntervalMinutes)) return;
+        if (!_settings.TourMode || _settings.TourIntervalMinutes < 0) return;
+        if (_clock.Elapsed - _lastHop < TourStay) return;
 
         _lastHop = _clock.Elapsed;
         // Uniform on the sphere, not uniform in latitude.
@@ -150,6 +150,31 @@ public sealed partial class SkyScene
         }
         if (_settings.TourFlights && _settings.FlightSeconds > 0) BeginFlight(config, _settings.FlightSeconds);
         else Load(config);
+    }
+
+    /// <summary>The longest a tour interval of 0 waits for the sky to turn, and the wait when time is stopped.</summary>
+    public static readonly TimeSpan LongestFullTurnStay = TimeSpan.FromHours(1), StoppedTimeStay = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// How long the tour stays on the current planet: the tour interval, or with an interval of 0, the real time the sky
+    /// takes to turn once at the current time scale (see <see cref="FullTurnStay"/>).
+    /// </summary>
+    public TimeSpan TourStay => _settings.TourIntervalMinutes > 0
+        ? TimeSpan.FromMinutes(_settings.TourIntervalMinutes)
+        : FullTurnStay(Frame.SiderealDayDays, _settings.TimeScale);
+
+    /// <summary>
+    /// Real time for one full turn of the sky: a sidereal day of <paramref name="siderealDayDays"/> at
+    /// <paramref name="timeScale"/> simulated seconds per real second, capped at <see cref="LongestFullTurnStay"/> so a
+    /// slow spinner (or a tidally locked planet on a long orbit) can't hold the tour for days. With time stopped the
+    /// sky never turns, so the stay is <see cref="StoppedTimeStay"/>.
+    /// </summary>
+    public static TimeSpan FullTurnStay(double siderealDayDays, double timeScale)
+    {
+        double scale = Math.Abs(timeScale);
+        if (scale < 1e-9 || !double.IsFinite(siderealDayDays) || siderealDayDays <= 0) return StoppedTimeStay;
+        double seconds = siderealDayDays * 86_400.0 / scale;
+        return seconds >= LongestFullTurnStay.TotalSeconds ? LongestFullTurnStay : TimeSpan.FromSeconds(seconds);
     }
 
     /// <summary>

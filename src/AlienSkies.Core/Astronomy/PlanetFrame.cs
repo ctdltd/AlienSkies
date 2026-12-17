@@ -35,6 +35,12 @@ public sealed class PlanetFrame
     public Vector3d OrbitNormal => _orbitNormal;
     public Vector3d SpinPole => _pole;
 
+    /// <summary>
+    /// How many days the stars take to turn once round this sky: the sidereal rotation period, or the orbital period
+    /// for a tidally locked planet (it still turns once per orbit against the stars). Always positive.
+    /// </summary>
+    public double SiderealDayDays => System.Math.Abs(_rotationPeriodDays);
+
     public PlanetFrame(PlanetConfig config)
     {
         _c = config;

@@ -1,6 +1,6 @@
 # Tour list files
 
-A tour list is a CSV file of imaginary planets for tour mode to visit, in file order, looping back to the top when it reaches the end. Set it as **Tour list file** in the Tour settings (or `TourListFile` in `settings.json`) and turn **Tour mode** on. The tour interval, flights and the random spot on each planet's surface work as usual. While a tour list is set, the tour visits only its planets, and **Include imaginary planets** is not used.
+A tour list is a CSV file of imaginary planets for tour mode to visit, in file order, looping back to the top when it reaches the end. Set it as **Tour list file** in the Tour settings (or `TourListFile` in `settings.json`) and turn **Tour mode** on. The tour interval, flights and the random spot on each planet's surface work as usual; a tour interval of 0 stays on each planet until its sky has turned once (capped at an hour), so a `day_hours` column sets how long each stop lasts. While a tour list is set, the tour visits only its planets, and **Include imaginary planets** is not used.
 
 ## Format
 
