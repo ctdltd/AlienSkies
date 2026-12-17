@@ -109,6 +109,34 @@ public sealed class AlienSky
     /// <summary>The pair a circumbinary planet orbits, or null when the planet orbits a single host star.</summary>
     public CircumbinaryHost? Circumbinary { get; }
 
+    /// <summary>The black hole the host star orbits, or null for an ordinary system.</summary>
+    public BlackHoleBinary? BlackHole => Circumbinary?.BlackHole;
+
+    /// <summary>
+    /// Where the black hole is seen from the planet at time t, and how far away it is (AU); null when there is none.
+    /// It swings around the pair's barycentre opposite the star, by the star's share of the total mass.
+    /// </summary>
+    public (Vector3d Direction, double DistanceAu)? BlackHoleFromPlanet(Vector3d planetOffsetAu, double tDays)
+    {
+        if (Circumbinary is not { BlackHole: { } bh } cb) return null;
+        var rel = cb.Orbit.OffsetAu(tDays, _los, _north, _east) * (cb.Primary.MassSolar / cb.TotalMassSolar) - planetOffsetAu;
+        double d = rel.Length;
+        return (rel / d, d);
+    }
+
+    /// <summary>The black hole's orbit plane as a unit normal (ICRS-aligned), for its accretion disk; zero when there is none.</summary>
+    public Vector3d BlackHoleOrbitNormal
+    {
+        get
+        {
+            if (Circumbinary is not { BlackHole: not null } cb) return Vector3d.Zero;
+            var o = cb.Orbit;
+            var a = o.OffsetAu(0, _los, _north, _east);
+            var b = o.OffsetAu(o.PeriodDays / 4, _los, _north, _east);
+            return Vector3d.Cross(a, b).Normalized();
+        }
+    }
+
     /// <summary>The host star's name as shown in the sky: the primary's own name for a circumbinary pair.</summary>
     public string HostName => Circumbinary?.Primary.Name ?? Planet.HostName;
 
@@ -263,8 +291,10 @@ public sealed class AlienSky
         stars.Sort((a, b) => b.ApparentMagnitude.CompareTo(a.ApparentMagnitude)); // faint first, bright drawn on top
         // A circumbinary pair comes from the binary table: its stars are too faint and too close together for the
         // star catalog, and any catalog entries at the host position are the pair itself.
-        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName);
-        var companions = circumbinary is { } cb
+        // A star with a black hole for a partner is treated the same way; the hole is no sun, so it is no companion either.
+        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName) ?? BlackHoles.For(system)?.AsPair(system.HostName);
+        var companions = circumbinary is { BlackHole: not null } ? []
+            : circumbinary is { } cb
             ? [new CompanionStar(cb.Secondary.Name, cb.Secondary.Name, cb.Orbit, orbitIsMeasured: true, system.RaDeg, system.DecDeg,
                    system.HostAbsoluteV - 2.5 * System.Math.Log10(cb.Secondary.LightFractionV), cb.Secondary.ColorBV,
                    scale: cb.Primary.MassSolar / cb.TotalMassSolar, radiusSolar: cb.Secondary.RadiusSolar)]

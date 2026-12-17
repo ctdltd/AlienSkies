@@ -2,15 +2,19 @@
 # Alien Skies tour: black hole companions
 # ========================================
 #
-# Stars that orbit a black hole. Alien Skies can't draw a black hole, so you
-# see the companion star and imagine the dark partner: Gaia BH1, for one, is
-# a Sun-like star circling a black hole ten times the Sun's mass. None of
-# these stars are bright enough for the star catalog, so each row gives its
-# position, published distance and spectral type. Ordered by distance.
+# Stars that orbit a black hole. Each planet circles star and black hole
+# together, and the hole shows as a dark shadow that bends the starlight
+# behind it into arcs and rings; the X-ray binaries (V616 Mon, XTE J1118+480,
+# Cygnus X-1, V404 Cyg, GRO J1655-40, GRS 1915+105) add a glowing accretion
+# disk. Gaia BH1, for one, is a Sun-like star circling a black hole ten times
+# the Sun's mass. None of these stars are bright enough for the star
+# catalog, so each row gives its position, published distance and spectral
+# type. Ordered by distance.
 #
-# Planets are imaginary and sit where they get Earth's sunlight unless an
-# orbit is given. Rows with ra/dec/distance/type are stars the catalog
-# doesn't have. See docs/TOUR-LIST.md for the format.
+# Planets are imaginary and sit where they get Earth's sunlight, or farther
+# out where that would be inside the pair's unstable zone. Rows with
+# ra/dec/distance/type are stars the catalog doesn't have. See
+# docs/TOUR-LIST.md for the format.
 #
 star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
 Gaia BH1,Gaia BH1 (imaginary),,,,,,,,262.1711,-0.5809,1565.5,G2V

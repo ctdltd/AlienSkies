@@ -179,6 +179,10 @@ public sealed class SaverSettings
     [Description("Show the other planets of the same system as bright wandering points, with their phases when they are close enough to show a disc.")]
     public bool ShowSiblingPlanets { get; set; } = true;
 
+    [Category("4. View"), DisplayName("Black hole ring size (°)")]
+    [Description("Planets around a black hole (Gaia BH1, Cygnus X-1 and others) see it bend starlight into an Einstein ring. From a safe orbit the real ring is a few arcseconds across, too small to see, so it is drawn this many degrees wide. 0 = true size.")]
+    public double BlackHoleRingDeg { get; set; } = 8;
+
     [Category("4. View"), DisplayName("Label stars brighter than")]
     [Description("Magnitude threshold for name labels. Set below -30 to turn labels off.")]
     public double LabelMagnitudeLimit { get; set; } = 1.5;
