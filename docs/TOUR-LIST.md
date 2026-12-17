@@ -74,6 +74,7 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `wolf-rayet-tour.csv` | Wolf-Rayet stars (drawn from catalog colour; no Wolf-Rayet model) |
 | `variable-stars-tour.csv` | Cepheids, Mira stars, eclipsing binaries (drawn at catalog brightness) |
 | `binary-stars-tour.csv` | Worlds with two suns, including circumbinary Kepler-16, Kepler-47 and TOI-1338 |
+| `trinary-stars-tour.csv` | Worlds with three suns: 40 Eridani, 36 Ophiuchi and GJ 667 (companions from `KnownMultiples`) |
 | `exoplanet-hosts-tour.csv` | Famous exoplanet systems, each copying a real planet's orbit |
 | `black-holes-tour.csv` | Stars that orbit a black hole |
 
