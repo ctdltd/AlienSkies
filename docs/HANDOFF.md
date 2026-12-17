@@ -1,6 +1,6 @@
 # Handoff notes
 
-Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 14 December 2026, after release **26347.2006**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 17 December 2026, after release **26351.0831**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
 
 For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
 
@@ -34,21 +34,24 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 5. **APK.** `gh release upload v<number> AlienSkies-<number>.apk` from the PC. **Every GitHub release must carry the APK, the three installers and the bare `.scr`** (Michael's rule); eight assets in all.
 6. **Changelog.** Push a `release/<number>` branch at the same commit. The Changelog workflow (also triggered by the tag) adds the release's entry to the bottom of README.md from the PRs merged since the previous release and commits it to `main`. Don't hand-edit the `<!-- release: … -->` markers.
 
-## Current status (14 December 2026)
+## Current status (17 December 2026)
 
-- **Latest release: 26347.2006** (tour list files: tour mode follows a CSV of imaginary planets in order, with invented stars; PR #28).
-  - GitHub release [v26347.2006](https://github.com/ctdltd/AlienSkies/releases/tag/v26347.2006) is published with all eight assets.
-  - Google Play: uploaded to production (versionCode 263472006), in Google's review as of 14 Dec. It goes live automatically on approval.
-  - Changelog entry committed to `main`; `release/26347.2006` branch pushed.
+- **Latest release: 26351.0831** (black holes with lensing and accretion disks, PR #34; third suns in triple-star systems, PR #33; 18 sample tour lists in `tours/`, PR #31; tour interval 0 = one full turn of the sky, PR #32).
+  - Google Play: uploaded to production (versionCode 263510831) on 17 Dec, in Google's review. It goes live automatically on approval.
+  - GitHub release [v26351.0831](https://github.com/ctdltd/AlienSkies/releases/tag/v26351.0831) published on 17 Dec with 6 of 8 assets (Windows setup, .scr, Linux .deb/.rpm/.tar.gz, APK), on Michael's choice. **The macOS .pkg and .zip are missing**: GitHub's macOS arm64 runners were unavailable all day (the job was dropped 5 times as "not acquired by Runner"). Re-run the failed jobs of Installers run 50065272444; its publish step then adds the Mac files to the existing release. Afterwards remove the "added shortly" line from the release notes. Tag `v26351.0831` and branch `release/26351.0831` pushed.
+- Previous release: 26347.2006 (tour list files, PR #28), on GitHub with all eight assets and on Play.
 - Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
 - `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
 
 ## Open items
 
+- **macOS files for v26351.0831.** See *Current status*: re-run the Installers macOS job until GitHub has a runner, then check the release has all eight assets.
 - **Tour list pickers untested on devices.** The Android **Choose file** picker and the Windows **Browse** button for *Tour list file* (PR #28) have only been built, not tried by hand. Format: [TOUR-LIST.md](TOUR-LIST.md).
 - **PR #27** (these handoff notes) landed in `main` through PR #28 and can be closed.
 - **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
 - **Windows code signing.** The installer is unsigned, so SmartScreen warns on first run. Signing switches on in `installers.yml` once a certificate exists; no certificate has been chosen.
+- **Black hole view on phones.** The lens and disk (PR #34) add about 2.5 ms (lens) to 6 ms (lens and disk) per 1080p frame on a desktop CPU, only while a black hole is on screen; untested on a real phone. Its ring is drawn enlarged (8° by default, `BlackHoleRingDeg`); Michael hasn't weighed in on that default.
+- **macOS CI runners.** GitHub's hosted macOS arm64 runners were short on 17 Dec; `macos-saver` and installer jobs were cancelled before starting. Re-run the failed jobs once; it isn't a code failure.
 - **Real-device performance.** The Milky Way band (Tint style by default, about 3 ms per 1080p frame on a desktop CPU) and the full catalogs have not been measured on a low-end phone.
 - **β Phe and 6 other figure stars** have no usable Hipparcos parallax and are skipped in the constellation figures; a manual distance override would restore them.
 - **Gaia licensing.** Gaia DR3 is CC BY-NC 3.0 IGO. The shipped catalog uses Gaia parallaxes for about 3,200 stars but adds no Gaia-only stars. Don't add Gaia-only stars (`--gaia-limit`) to shipped catalogs without Michael's OK; a code/data licence split was discussed but not decided.
