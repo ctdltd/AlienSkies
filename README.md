@@ -48,7 +48,7 @@ What changed in each release is in the [Changelog](#changelog) at the bottom of 
 - **The ecliptic.** A faint dashed line marks the planet's orbital plane, where its sun and sibling planets travel, and the info overlay shows the local solar time where you stand.
 - **Ground and horizon.** You're standing somewhere: pick your latitude, longitude and the direction you're facing.
 - **Multi-monitor panorama.** Each extra screen continues the view to the right instead of repeating it.
-- **Tour mode.** Visit a random planet and a random spot on its surface at a fixed interval. By default it flies there: the ground fades away, the view turns toward the destination star, and every star is re-projected from the moving viewpoint, so Earth's constellations stretch and reshape as you cross the gap before landing on the new world. The destination star is named above it whenever it is on screen.
+- **Tour mode.** Visit a random planet and a random spot on its surface at a fixed interval. By default it flies there: the ground fades away, the view turns toward the destination star, and every star is re-projected from the moving viewpoint, so Earth's constellations stretch and reshape as you cross the gap before landing on the new world. The destination star is named above it whenever it is on screen. Set the tour interval to 0 to stay on each planet until its sky has turned once all the way round (one sidereal day at the current time speed, or one orbit for a tidally locked world, capped at an hour) before moving on.
 - **A passing starship.** Every 10 to 20 minutes a small ship, the *Wayfarer*, cruises across the sky and jumps to warp.
 - **Every platform.** The same sky, from one shared renderer, as a Windows `.scr`, a macOS `.saver`, a Linux XScreenSaver hack or full-screen program, an Android screen saver (while charging or docked) and an Android live wallpaper, where swiping between home-screen pages pans across the horizon.
 
@@ -298,7 +298,7 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | | Earth's constellations, constellation names, star labels, mark our Sun, info overlay | The overlay includes the local solar time where you stand |
 | | Drift info overlay | Slowly moves the overlay along the bottom of the screen to prevent burn-in (on by default) |
 | **Time** | Time scale, start time | 600× = one Earth day every 2.4 minutes |
-| **Tour** | Tour mode, interval | Random planet and random spot on its surface |
+| **Tour** | Tour mode, interval | Random planet and random spot on its surface; interval 0 stays until the sky has turned once |
 | | Include imaginary planets | Lets the tour visit your imaginary planets too |
 | | Tour list file | A CSV list of imaginary planets to visit in order instead, looping; see [Tour lists](#tour-lists) |
 | | Fly between stars, flight length | Fly to each new planet (30 s by default) instead of cutting to it |
