@@ -1,0 +1,23 @@
+#
+# Alien Skies tour: carbon stars
+# ===============================
+#
+# Cool giants with more carbon than oxygen in their atmospheres, which soot
+# their light a deep red. Their B-V colour runs off the end of Alien Skies'
+# colour scale, so they are drawn as the reddest stars it can show.
+# Distances are the star catalog's. Ordered by distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 117245,TX Piscium (imaginary)
+HIP 62223,La Superba (imaginary)
+HIP 43811,X Cancri (imaginary)
+HIP 23680,W Orionis (imaginary)
+HIP 106583,S Cephei (imaginary)
+HIP 23203,Hind's Crimson Star (imaginary)
+HIP 63152,RY Draconis (imaginary)
+HIP 53085,V Hydrae (imaginary)
+HIP 90883,T Lyrae (imaginary)

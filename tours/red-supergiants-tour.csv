@@ -1,0 +1,23 @@
+#
+# Alien Skies tour: red supergiants
+# ==================================
+#
+# The biggest stars there are: cool supergiants hundreds to over a thousand
+# times the Sun's width, near the end of their lives. Planets orbit tens to
+# hundreds of AU out. Distances are the star catalog's, which are rough for
+# stars this far; VY Canis Majoris isn't in it and uses a published distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 84345,Rasalgethi (imaginary)
+Betelgeuse,Betelgeuse (imaginary)
+Suhail,Suhail (imaginary)
+Antares,Antares (imaginary)
+Enif,Enif (imaginary)
+HIP 25945,119 Tauri (imaginary)
+HIP 108317,VV Cephei (imaginary)
+VY Canis Majoris,VY Canis Majoris (imaginary),,,,,,,,110.743,-25.7675,3816.0,M5Ia
+HIP 107259,Mu Cephei (imaginary)

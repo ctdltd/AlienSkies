@@ -1,0 +1,33 @@
+#
+# Alien Skies tour: white dwarfs
+# ===============================
+#
+# The cooling cores of dead Sun-like stars, about the size of Earth. Their
+# planets would huddle a few million km away and be tidally locked. Sirius B
+# and 40 Eridani B aren't in the star catalog (they're lost in their bright
+# companions' glare), so these are white dwarfs Hipparcos measured on their
+# own. Rows named by HIP number are white dwarfs without a common name.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 3829,Van Maanen's Star (imaginary)
+HIP 57367,L 145-141 (imaginary)
+HIP 14754,HIP 14754 (imaginary)
+HIP 82257,HIP 82257 (imaginary)
+HIP 95071,HIP 95071 (imaginary)
+HIP 80300,HIP 80300 (imaginary)
+HIP 8709,HIP 8709 (imaginary)
+HIP 101516,HIP 101516 (imaginary)
+HIP 32560,HIP 32560 (imaginary)
+HIP 56662,GD 140 (imaginary)
+HIP 99438,HIP 99438 (imaginary)
+HIP 65877,Wolf 485 A (imaginary)
+HIP 102207,HIP 102207 (imaginary)
+HIP 66578,HIP 66578 (imaginary)
+HIP 11650,HIP 11650 (imaginary)
+HIP 107968,HIP 107968 (imaginary)
+HIP 64766,HZ 43 (imaginary)
+HIP 23692,G191-B2B (imaginary)

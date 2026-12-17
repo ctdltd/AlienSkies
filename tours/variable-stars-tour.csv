@@ -1,0 +1,30 @@
+#
+# Alien Skies tour: variable stars
+# =================================
+#
+# Famous stars whose light changes: pulsating Cepheids and Mira stars,
+# eclipsing binaries and eruptive stars. Alien Skies draws each at its
+# catalog brightness, so they don't vary on screen. Grouped by kind.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+# Algol: eclipsing binary, dims every 2.87 days
+Algol,Algol (imaginary)
+# Mira: the original long-period pulsating variable
+Mira,Mira (imaginary)
+HIP 21479,R Doradus (imaginary)
+HIP 97629,Chi Cygni (imaginary)
+# Cepheids: the standard candles that measure the universe
+Polaris,Polaris (imaginary)
+HIP 110991,Delta Cephei (imaginary)
+HIP 97804,Eta Aquilae (imaginary)
+Mekbuda,Zeta Geminorum (imaginary)
+# Others
+HIP 95497,RR Lyrae (imaginary)
+Sheliak,Beta Lyrae (imaginary)
+Cih,Gamma Cassiopeiae (imaginary)
+Betelgeuse,Betelgeuse (imaginary)
+HIP 23416,Epsilon Aurigae (imaginary)

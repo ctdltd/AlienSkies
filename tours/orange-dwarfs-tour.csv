@@ -1,0 +1,28 @@
+#
+# Alien Skies tour: orange K dwarfs
+# ==================================
+#
+# Main-sequence K stars: a little smaller, cooler and longer-lived than the
+# Sun, and often called the best bets for life. Ordered by distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Toliman,Alpha Centauri B (imaginary)
+Epsilon Eridani,Epsilon Eridani (imaginary)
+HIP 104214,61 Cygni A (imaginary)
+HIP 104217,61 Cygni B (imaginary)
+HIP 108870,Epsilon Indi (imaginary)
+HIP 49908,Groombridge 1618 (imaginary)
+HIP 19849,40 Eridani A (imaginary)
+HIP 88601,70 Ophiuchi A (imaginary)
+HIP 96100,Sigma Draconis (imaginary)
+HIP 73184,Gliese 570 A (imaginary)
+HIP 114622,HD 219134 (imaginary)
+HIP 7981,107 Piscium (imaginary)
+HIP 3093,54 Piscium (imaginary)
+HIP 43587,55 Cancri (imaginary)
+HIP 27887,HD 40307 (imaginary)
+HIP 98505,HD 189733 (imaginary)

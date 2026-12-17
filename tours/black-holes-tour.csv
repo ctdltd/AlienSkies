@@ -1,0 +1,24 @@
+#
+# Alien Skies tour: black hole companions
+# ========================================
+#
+# Stars that orbit a black hole. Alien Skies can't draw a black hole, so you
+# see the companion star and imagine the dark partner: Gaia BH1, for one, is
+# a Sun-like star circling a black hole ten times the Sun's mass. None of
+# these stars are bright enough for the star catalog, so each row gives its
+# position, published distance and spectral type. Ordered by distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Gaia BH1,Gaia BH1 (imaginary),,,,,,,,262.1711,-0.5809,1565.5,G2V
+Gaia BH3,Gaia BH3 (imaginary),,,,,,,,294.828,14.9317,1924.3,G8III
+V616 Monocerotis,V616 Monocerotis (imaginary),,,,,,,,95.6855,-0.3458,3457.3,K4V
+Gaia BH2,Gaia BH2 (imaginary),,,,,,,,207.5696,-59.239,3783.4,K1III
+XTE J1118+480,XTE J1118+480 (imaginary),,,,,,,,169.545,48.0369,5544.7,K7V
+Cygnus X-1,Cygnus X-1 (imaginary),,,,,,,,299.5903,35.2016,7240.7,O9.7Iab
+V404 Cygni,V404 Cygni (imaginary),,,,,,,,306.0159,33.8672,7795.1,K3III
+GRO J1655-40,GRO J1655-40 (imaginary),,,,,,,,253.5004,-39.8458,10437.0,F6IV
+GRS 1915+105,GRS 1915+105 (imaginary),,,,,,,,288.7983,10.9458,28049.4,K3III

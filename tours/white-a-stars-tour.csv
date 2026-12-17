@@ -1,0 +1,26 @@
+#
+# Alien Skies tour: white A-type stars
+# =====================================
+#
+# Main-sequence A stars: white, twice the Sun's mass or more and up to tens
+# of times as bright. Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Sirius,Sirius (imaginary)
+Altair,Altair (imaginary)
+Vega,Vega (imaginary)
+Fomalhaut,Fomalhaut (imaginary)
+Denebola,Denebola (imaginary)
+Talitha,Talitha (imaginary)
+Alderamin,Alderamin (imaginary)
+Castor,Castor (imaginary)
+Zosma,Zosma (imaginary)
+Sheratan,Sheratan (imaginary)
+Heze,Heze (imaginary)
+Merak,Merak (imaginary)
+Megrez,Megrez (imaginary)
+Phecda,Phecda (imaginary)

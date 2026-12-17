@@ -1,0 +1,27 @@
+#
+# Alien Skies tour: blue main-sequence stars
+# ===========================================
+#
+# Hot, massive O and B stars still burning hydrogen in their cores (class V
+# and IV). They live only tens of millions of years. Ordered by distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Alkaid,Alkaid (imaginary)
+Achernar,Achernar (imaginary)
+Peacock,Peacock (imaginary)
+Nunki,Nunki (imaginary)
+HIP 23767,Eta Aurigae (imaginary)
+HIP 61585,Alpha Muscae (imaginary)
+Imai,Imai (imaginary)
+Furud,Furud (imaginary)
+HIP 81377,Zeta Ophiuchi (imaginary)
+Acrab,Acrab (imaginary)
+HIP 52419,Theta Carinae (imaginary)
+Paikauhale,Tau Scorpii (imaginary)
+Dschubba,Dschubba (imaginary)
+Xamidimura,Xamidimura (imaginary)
+Fang,Fang (imaginary)

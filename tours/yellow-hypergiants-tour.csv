@@ -1,0 +1,20 @@
+#
+# Alien Skies tour: yellow hypergiants
+# =====================================
+#
+# Some of the rarest and brightest stars in the galaxy: only about a dozen
+# yellow hypergiants are known. Their planets orbit hundreds of AU out to get
+# Earth's sunlight. Distances for catalog stars are the catalog's own;
+# HR 5171 A and IRC+10420 aren't in it and use published distances.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 113561,V509 Cassiopeiae (imaginary)
+HIP 54463,V382 Carinae (imaginary)
+HIP 117863,Rho Cassiopeiae (imaginary)
+HR 5171 A,HR 5171 A (imaginary),,,,,,,,206.7954,-62.5897,11741.6,G8Ia
+IRC+10420,IRC+10420 (imaginary),,,,,,,,291.7004,11.3547,16307.8,F8Ia
+HIP 94496,V1427 Aquilae (imaginary)

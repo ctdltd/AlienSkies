@@ -1,0 +1,39 @@
+#
+# Alien Skies tour: famous exoplanet systems
+# ===========================================
+#
+# Stars with famous real planets. Each row copies the orbit of one real
+# planet there (from the NASA Exoplanet Archive), so you stand roughly where
+# it does. Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Proxima Centauri,Proxima Centauri b (imaginary),0.04848,11.18465,0,,,,,,,,
+Barnard's Star,Barnard's Star b (imaginary),0.0229,3.1542,0.03,,,,,,,,
+Epsilon Eridani,Epsilon Eridani b (imaginary),3.53,2680.0,0.06,40,,,,,,,
+HIP 57548,Ross 128 b (imaginary),0.0496,9.8658,0.116,,,,,,,,
+Tau Ceti,Tau Ceti f (imaginary),1.334,636.13,0.16,,,,,,,,
+Teegarden's Star,Teegarden's Star b (imaginary),0.0259,4.90634,0.03,,,,,43.2691,16.8649,12.5,M7V
+HIP 80824,Wolf 1061 c (imaginary),0.089,17.8719,0.11,,,,,,,,
+HIP 113020,Gliese 876 b (imaginary),0.208317,61.1166,0.0324,59,,,,,,,
+HIP 74995,Gliese 581 c (imaginary),0.0718,12.9211,0.032,47,,,,,,,
+GJ 667 C,Gliese 667 C c (imaginary),0.125,28.14,0.02,,,,,259.7511,-34.9978,23.6,M1.5V
+HIP 57087,Gliese 436 b (imaginary),0.0291,2.64388312,0.13827,86.44,,,,,,,
+HIP 43587,55 Cancri e (imaginary),0.01544,0.7365474,0.05,83.59,,,,,,,
+TRAPPIST-1,TRAPPIST-1 e (imaginary),0.02925,6.101013,0.0051,89.793,,,,346.6264,-5.0435,40.5,M8V
+HIP 7513,Upsilon Andromedae d (imaginary),2.51329,1276.46,0.2987,,,,,,,,
+HIP 53721,47 Ursae Majoris b (imaginary),2.1,1078.0,0.032,,,,,,,,
+LHS 1140,LHS 1140 b (imaginary),0.0946,24.73723,0.043,89.86,,,,11.2486,-15.2741,48.9,M4.5V
+HIP 113357,51 Pegasi b (imaginary),0.052,4.2307966,0.0063,49.8,,,,,,,
+HIP 27321,Beta Pictoris b (imaginary),10.07,8682,0.105,88.993,,,,,,,
+HIP 98505,HD 189733 b (imaginary),0.03126,2.21857567,0,85.71,,,,,,,
+TOI-700,TOI-700 d (imaginary),0.1642,37.423457,0.042,89.83,,,,97.0957,-65.5786,101.5,M2V
+K2-18,K2-18 b (imaginary),0.1429,32.939623,0.2,89.5785,,,,172.5601,7.5878,124.0,M2.5V
+HIP 114189,HR 8799 e (imaginary),16.4,20815.6,0.15,25,,,,,,,
+HIP 108859,HD 209458 b (imaginary),0.04707,3.52474859,0,86.71,,,,,,,
+Kepler-186,Kepler-186 f (imaginary),0.432,129.9441,0.04,89.96,,,,298.6527,43.955,579.2,M1V
+Kepler-22,Kepler-22 b (imaginary),0.812,289.863876,,89.764,,,,289.2172,47.8841,634.8,G5V
+Kepler-452,Kepler-452 b (imaginary),1.046,384.843,0,89.806,,,,296.0038,44.2776,1799.5,G2V
