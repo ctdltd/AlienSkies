@@ -1,0 +1,25 @@
+#
+# Alien Skies tour: Wolf-Rayet stars
+# ===================================
+#
+# Massive stars that have blown away their hydrogen envelopes in fierce
+# winds, months or millennia from going supernova. Alien Skies has no
+# Wolf-Rayet model, so each is drawn from its catalog colour and brightness
+# (dust reddens many of them), and catalog distances for these are rough.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 39953,Gamma-2 Velorum (imaginary)
+HIP 99546,WR 136 (imaginary)
+HIP 82706,WR 79 (imaginary)
+HIP 52488,WR 24 (imaginary)
+HIP 84757,WR 90 (imaginary)
+HIP 33165,WR 6 (imaginary)
+HIP 82543,WR 78 (imaginary)
+HIP 99002,WR 133 (imaginary)
+HIP 88287,WR 103 (imaginary)
+HIP 64094,Theta Muscae (imaginary)
+HIP 100287,WR 140 (imaginary)

@@ -1,0 +1,27 @@
+#
+# Alien Skies tour: red giants
+# =============================
+#
+# Old stars that have left the main sequence and swollen up: orange K giants
+# and red M giants. Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Arcturus,Arcturus (imaginary)
+Aldebaran,Aldebaran (imaginary)
+Gacrux,Gacrux (imaginary)
+Kochab,Kochab (imaginary)
+Eltanin,Eltanin (imaginary)
+Yed Prior,Yed Prior (imaginary)
+Tiaki,Tiaki (imaginary)
+Alphard,Alphard (imaginary)
+Scheat,Scheat (imaginary)
+Mirach,Mirach (imaginary)
+Minelauva,Minelauva (imaginary)
+Tejat,Tejat (imaginary)
+Menkar,Menkar (imaginary)
+Brachium,Brachium (imaginary)
+Propus,Propus (imaginary)

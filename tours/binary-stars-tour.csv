@@ -1,0 +1,38 @@
+#
+# Alien Skies tour: binary stars
+# ==============================
+#
+# Worlds with two suns. Every row is an imaginary planet around a real star
+# whose companion is in the Alien Skies star catalog (or, for the three
+# circumbinary systems, in its table of measured binaries), so the second
+# sun really shows up in the sky. Ordered by distance from the Sun.
+#
+# Planets are placed where they get Earth's sunlight unless an orbit is
+# given. The Kepler-16, Kepler-47 and TOI-1338 rows copy the orbit of a real
+# planet there and need ra/dec/distance/type because those stars are too
+# faint for the star catalog. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+# Alpha Centauri A and B: 11 to 36 AU apart on a measured 80-year orbit
+Rigil Kentaurus,Alpha Centauri A (imaginary)
+Toliman,Alpha Centauri B (imaginary)
+# 61 Cygni: two orange dwarfs about 85 AU apart
+HIP 104214,61 Cygni A (imaginary)
+HIP 104217,61 Cygni B (imaginary)
+# Zeta Doradus: an F dwarf with a K dwarf companion
+HIP 23693,Zeta Doradus A (imaginary)
+# Zeta Reticuli: two Sun-like stars about 3,700 AU apart
+HIP 15330,Zeta-1 Reticuli (imaginary)
+HIP 15371,Zeta-2 Reticuli (imaginary)
+# Less famous pairs, a few hundred to a few thousand AU apart
+HIP 75718,HIP 75718 (imaginary)
+HIP 108456,HIP 108456 (imaginary)
+HIP 81592,HIP 81592 (imaginary)
+HIP 23530,HIP 23530 (imaginary)
+HIP 48785,HIP 48785 (imaginary)
+# Zeta Lyrae: two A/F stars near Vega
+HIP 91971,Zeta-1 Lyrae (imaginary)
+# Circumbinary worlds that orbit both stars of a close pair
+Kepler-16,Kepler-16 (imaginary),0.7048,228.776,0.0069,90.03,,,,289.0758307,51.757229,244.9,K7V
+TOI-1338,TOI-1338 (imaginary),0.4607,95.4001,0.0331,90.49,,,,92.1330955,-59.5409853,1301.4,F8V
+Kepler-47,Kepler-47 (imaginary),0.9638,303.227,0.044,90.19,,,,295.2978883,46.9204303,3343.2,G6V

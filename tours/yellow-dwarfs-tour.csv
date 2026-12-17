@@ -1,0 +1,28 @@
+#
+# Alien Skies tour: yellow dwarfs like the Sun
+# =============================================
+#
+# Main-sequence G stars (class G V), the same kind of star as the Sun.
+# Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Rigil Kentaurus,Alpha Centauri A (imaginary)
+Tau Ceti,Tau Ceti (imaginary)
+HIP 3821,Eta Cassiopeiae A (imaginary)
+82 G. Eri,82 Eridani (imaginary)
+Chara,Chara (imaginary)
+HIP 64924,61 Virginis (imaginary)
+HIP 64394,Beta Comae Berenices (imaginary)
+HIP 15457,Kappa-1 Ceti (imaginary)
+HIP 15330,Zeta-1 Reticuli (imaginary)
+HIP 7918,HR 483 (imaginary)
+HIP 79672,18 Scorpii (imaginary)
+HIP 53721,47 Ursae Majoris (imaginary)
+HIP 86796,Mu Arae (imaginary)
+HIP 113357,51 Pegasi (imaginary)
+HIP 12653,Iota Horologii (imaginary)
+HIP 96895,16 Cygni A (imaginary)

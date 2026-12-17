@@ -1,0 +1,19 @@
+#
+# Alien Skies tour: blue dwarfs (stand-ins)
+# ==========================================
+#
+# True blue dwarfs don't exist yet: they are what red dwarfs are predicted to
+# become trillions of years from now, long after every one alive today. The
+# nearest real thing is the hot subdwarf: a small, very hot blue star that
+# lost its outer layers. These are hot subdwarfs Hipparcos measured, plus
+# G191-B2B, a young white dwarf hot enough to glow blue-white.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 23692,G191-B2B (imaginary)
+HIP 81145,HD 149382 (imaginary)
+HIP 107864,BD+28 4211 (imaginary)
+HIP 115195,Feige 110 (imaginary)

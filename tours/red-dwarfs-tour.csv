@@ -1,0 +1,32 @@
+#
+# Alien Skies tour: red dwarfs
+# =============================
+#
+# Small, cool main-sequence M stars, the most common stars in the galaxy.
+# Their habitable zones are so close in that most of these planets are
+# tidally locked. Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Proxima Centauri,Proxima Centauri (imaginary)
+Barnard's Star,Barnard's Star (imaginary)
+Wolf 359,Wolf 359 (imaginary),,,,,,,,164.1204,7.0147,7.86,M6V
+HIP 54035,Lalande 21185 (imaginary)
+HIP 92403,Ross 154 (imaginary)
+HIP 114046,Lacaille 9352 (imaginary)
+HIP 57548,Ross 128 (imaginary)
+HIP 91768,Struve 2398 A (imaginary)
+HIP 1475,Groombridge 34 A (imaginary)
+HIP 36208,Luyten's Star (imaginary)
+HIP 24186,Kapteyn's Star (imaginary)
+HIP 105090,Lacaille 8760 (imaginary)
+HIP 80824,Wolf 1061 (imaginary)
+HIP 439,Gliese 1 (imaginary)
+HIP 113020,Gliese 876 (imaginary)
+HIP 106440,Gliese 832 (imaginary)
+HIP 112460,EV Lacertae (imaginary)
+HIP 74995,Gliese 581 (imaginary)
+TRAPPIST-1,TRAPPIST-1 (imaginary),,,,,,,,346.6264,-5.0435,40.5,M8V

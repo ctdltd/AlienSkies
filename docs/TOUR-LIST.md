@@ -51,3 +51,30 @@ Red Lantern,Ember,,,,,,,yes,200,10,30,M4V
 Rows that can't be used (an unknown star without position and type, a number that doesn't parse, an unknown `locked` value) are skipped, and the rest of the list still loads. The reasons are written to `tour-list-problems.txt` next to `settings.json` (`%APPDATA%\AlienSkies` on Windows, `~/.config/AlienSkies` on Linux and macOS). On Android, choosing the file shows how many planets it holds and any problems. The Preview tool prints them too (`--tour-list file.csv`).
 
 On Android the chosen file is copied into the app, so choose it again after editing it.
+
+## Sample tours
+
+The [tours](../tours) folder has ready-made lists. Every row in them loads against the shipped star catalog.
+
+| File | Tour |
+|---|---|
+| `TrekPlanets.csv` | Star Trek planets whose host star is real |
+| `yellow-dwarfs-tour.csv` | Sun-like G dwarfs |
+| `orange-dwarfs-tour.csv` | K dwarfs |
+| `red-dwarfs-tour.csv` | M dwarfs, from Proxima Centauri to TRAPPIST-1 |
+| `white-a-stars-tour.csv` | White A-type main-sequence stars (Sirius, Vega, Altair…) |
+| `blue-main-sequence-tour.csv` | O and B main-sequence stars |
+| `blue-dwarfs-tour.csv` | Hot subdwarfs, the nearest real thing to the hypothetical blue dwarfs |
+| `white-dwarfs-tour.csv` | White dwarfs Hipparcos measured |
+| `red-giants-tour.csv` | K and M giants |
+| `red-supergiants-tour.csv` | Betelgeuse, Antares, VY Canis Majoris and more |
+| `blue-giants-tour.csv` | O and B giants and supergiants |
+| `yellow-hypergiants-tour.csv` | Rho Cassiopeiae and the other yellow hypergiants |
+| `carbon-stars-tour.csv` | Carbon stars such as La Superba |
+| `wolf-rayet-tour.csv` | Wolf-Rayet stars (drawn from catalog colour; no Wolf-Rayet model) |
+| `variable-stars-tour.csv` | Cepheids, Mira stars, eclipsing binaries (drawn at catalog brightness) |
+| `binary-stars-tour.csv` | Worlds with two suns, including circumbinary Kepler-16, Kepler-47 and TOI-1338 |
+| `exoplanet-hosts-tour.csv` | Famous exoplanet systems, each copying a real planet's orbit |
+| `black-holes-tour.csv` | Stars that orbit a black hole |
+
+Brown dwarfs and neutron stars have no tour: invented stars must have an O–M spectral type, and the catalog has none of them.

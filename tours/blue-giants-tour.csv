@@ -1,0 +1,27 @@
+#
+# Alien Skies tour: blue giants and supergiants
+# ==============================================
+#
+# Hot, massive O and B stars that have swollen into giants and supergiants:
+# the brightest stars of Orion and the Southern Cross among them.
+# Ordered by distance from the Sun.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Spica,Spica (imaginary)
+Bellatrix,Bellatrix (imaginary)
+Mimosa,Mimosa (imaginary)
+Hadar,Hadar (imaginary)
+Adhara,Adhara (imaginary)
+Mirzam,Mirzam (imaginary)
+Saiph,Saiph (imaginary)
+Mintaka,Mintaka (imaginary)
+Alnitak,Alnitak (imaginary)
+Rigel,Rigel (imaginary)
+Naos,Naos (imaginary)
+Meissa,Meissa (imaginary)
+Alnilam,Alnilam (imaginary)
+Aludra,Aludra (imaginary)
