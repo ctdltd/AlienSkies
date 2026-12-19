@@ -65,7 +65,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 | Android upload keystore | `D:\development\isc2\signing\alienskies.keystore`, alias `alienskies` (Michael's; password in `AS_UPLOAD_PASS`) |
 | macOS Developer ID certificates | `D:\Development\ISC2\Signing\AlienSkies-macOS\`; copies are in the repository secrets |
 | Play listing | https://play.google.com/store/apps/details?id=com.certificationtoolanddie.alienskies |
-| Privacy policy | https://www.certificationtoolanddie.com/alien-skies/privacy-policy (the app has no internet permission and collects nothing) |
+| Privacy policy | https://www.certificationtoolanddie.com/alien-skies/privacy-policy (the app collects nothing; since the GitHub tour download it has the internet permission, used only by the settings screen, so the policy needs the matching wording) |
 | Open-work dashboard | `d:\development\claude\@Dashboard\AlienSkies.md` on the PC, rows `AS-n` |
 | Public contact | alienskies@CertificationToolAndDie.com |
 

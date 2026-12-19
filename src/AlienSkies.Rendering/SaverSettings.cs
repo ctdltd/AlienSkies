@@ -216,10 +216,11 @@ public sealed class SaverSettings
     [Description("Let the tour visit your imaginary planets as well as catalog ones. Not used while a tour list file is set.")]
     public bool TourIncludesImaginary { get; set; } = true;
 
-    // Windows: a Browse… button (FileNameEditor, named by string so Rendering needs no WinForms reference).
-    [Editor("System.Windows.Forms.Design.FileNameEditor, System.Windows.Forms.Design", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
+    // Windows: a drop-down of the tours on GitHub plus "Browse for a file…" (TourListEditor, named by string so
+    // Rendering needs no WinForms reference). Android has its own picker in SettingsActivity.
+    [Editor("AlienSkies.Screensaver.Settings.TourListEditor, AlienSkies", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
     [Category("6. Tour"), DisplayName("Tour list file")]
-    [Description("A CSV file of imaginary planets for the tour to visit in order, looping back to the top: a header row such as star,planet and then one planet per line. Blank = tour the catalog as usual. See docs/TOUR-LIST.md for the optional columns (orbit, day length, invented stars).")]
+    [Description("A CSV file of imaginary planets for the tour to visit in order, looping back to the top: a header row such as star,planet and then one planet per line. Blank = tour the catalog as usual. On Windows and Android you can also pick one of the ready-made tours from GitHub; it is downloaded and kept. See docs/TOUR-LIST.md for the optional columns (orbit, day length, invented stars).")]
     public string TourListFile { get; set; } = "";
 
     [Category("6. Tour"), DisplayName("Tour interval (minutes)")]

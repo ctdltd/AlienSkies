@@ -52,6 +52,15 @@ Rows that can't be used (an unknown star without position and type, a number tha
 
 On Android the chosen file is copied into the app, so choose it again after editing it.
 
+## Downloading the sample tours
+
+The settings screens can fetch the ready-made tours below straight from this repository's [tours](../tours) folder on GitHub, so new tours added there show up without a new release:
+
+- **Windows:** open the **Tour list file** drop-down. It lists *None*, *Browse for a file…* and every tour on GitHub. Choosing a tour downloads it to `%APPDATA%\AlienSkies\tours\` and sets the setting to that copy.
+- **Android:** press **Get from GitHub** under *Tour list file* and tap a tour. It is downloaded into the app and checked like a chosen file.
+
+Choosing a tour again downloads the latest copy. Tours downloaded before are marked *(downloaded)* and still listed, and still usable, when GitHub can't be reached. Only the settings screens go online, only when you open the list, and they send nothing but the requests for the public folder listing and the file. macOS and Linux don't have this yet: download a file from the folder and set its path.
+
 ## Sample tours
 
 The [tours](../tours) folder has ready-made lists. Every row in them loads against the shipped star catalog.

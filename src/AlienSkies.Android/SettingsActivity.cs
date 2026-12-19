@@ -340,9 +340,10 @@ public sealed class SettingsActivity : Activity
     private string _tourListPath = "";
 
     /// <summary>
-    /// The tour list file: a "Choose file" button that opens the system file picker, and "Clear". The chosen file is
-    /// copied into the app's own storage (tour-list.csv), because the screen saver and wallpaper can't open the
-    /// picker's content:// link later. Choose it again after editing the original.
+    /// The tour list file: "Get from GitHub" (a list of the ready-made tours in the repository's tours folder;
+    /// the chosen one is downloaded into the app's tours folder and kept), "Choose file" (the system file picker),
+    /// and "Clear". A chosen file is copied into the app's own storage (tour-list.csv), because the screen saver and
+    /// wallpaper can't open the picker's content:// link later. Choose it again after editing the original.
     /// </summary>
     private View TourListPicker(PropertyInfo property, object target)
     {
@@ -353,6 +354,13 @@ public sealed class SettingsActivity : Activity
         column.AddView(_tourListName);
 
         var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        var github = new Button(this) { Text = "Get from GitHub" };
+        github.Click += async (_, _) =>
+        {
+            github.Enabled = false;
+            try { await PickOnlineTour(); }
+            finally { github.Enabled = true; }
+        };
         var choose = new Button(this) { Text = "Choose file" };
         choose.Click += (_, _) =>
         {
@@ -364,6 +372,7 @@ public sealed class SettingsActivity : Activity
         };
         var clear = new Button(this) { Text = "Clear" };
         clear.Click += (_, _) => { _tourListPath = ""; ShowTourListName(); };
+        row.AddView(github);
         row.AddView(choose);
         row.AddView(clear);
         column.AddView(row);
@@ -372,8 +381,77 @@ public sealed class SettingsActivity : Activity
         return column;
     }
 
-    private void ShowTourListName() =>
-        _tourListName!.Text = _tourListPath.Length == 0 ? "None: the tour visits the whole catalog." : "Using the chosen tour list.";
+    /// <summary>Downloaded tours live here, one file per tour, so they can be picked again offline.</summary>
+    private string OnlineTourFolder => System.IO.Path.Combine(FilesDir!.AbsolutePath, "tours");
+
+    private void ShowTourListName()
+    {
+        string text;
+        if (_tourListPath.Length == 0) text = "None: the tour visits the whole catalog.";
+        else if (string.Equals(System.IO.Path.GetDirectoryName(_tourListPath), OnlineTourFolder, StringComparison.Ordinal))
+            text = "Using: " + OnlineTours.TitleOf(System.IO.Path.GetFileName(_tourListPath));
+        else text = "Using the chosen tour list.";
+        _tourListName!.Text = text;
+    }
+
+    /// <summary>Lists the tours on GitHub (and any downloaded before), downloads the one tapped and uses it.</summary>
+    private async Task PickOnlineTour()
+    {
+        Toast.MakeText(this, "Looking for tours on GitHub…", ToastLength.Short)!.Show();
+        var (tours, error) = await OnlineTours.ListAsync(OnlineTourFolder);
+        if (IsFinishing || IsDestroyed) return;
+        if (tours.Count == 0)
+        {
+            new AlertDialog.Builder(this).SetTitle("Tours on GitHub")!
+                .SetMessage(error ?? "There are no tours in the GitHub folder.")!
+                .SetPositiveButton("OK", (_, _) => { })!.Show();
+            return;
+        }
+
+        var titles = tours.Select(t => t.IsDownloaded ? t.Title + " (downloaded)" : t.Title).ToArray();
+        int current = tours.ToList().FindIndex(t => t.LocalPath == _tourListPath);
+        var chosen = new TaskCompletionSource<int>();
+        var builder = new AlertDialog.Builder(this).SetTitle(error is null ? "Tours on GitHub" : "Downloaded tours (GitHub unreachable)")!
+            .SetSingleChoiceItems(titles, current, (sender, e) => { chosen.TrySetResult(e.Which); (sender as IDialogInterface)?.Dismiss(); })!
+            .SetNegativeButton("Cancel", (_, _) => chosen.TrySetResult(-1))!;
+        var dialog = builder.Create()!;
+        dialog.CancelEvent += (_, _) => chosen.TrySetResult(-1);
+        dialog.Show();
+        int which = await chosen.Task;
+        if (which < 0 || IsFinishing || IsDestroyed) return;
+
+        var tour = tours[which];
+        string path;
+        try
+        {
+            Toast.MakeText(this, $"Downloading {tour.Title}…", ToastLength.Short)!.Show();
+            path = await OnlineTours.DownloadAsync(tour, OnlineTourFolder);
+        }
+        catch (Exception e) when (tour.LocalPath is not null)
+        {
+            // Offline but downloaded before: use the copy we have.
+            Toast.MakeText(this, "Couldn't update it, so using the copy downloaded before: " + e.Message, ToastLength.Long)!.Show();
+            path = tour.LocalPath;
+        }
+        catch (Exception e)
+        {
+            Toast.MakeText(this, $"Couldn't download {tour.Title}: {e.Message}", ToastLength.Long)!.Show();
+            return;
+        }
+        if (IsFinishing || IsDestroyed) return;
+        UseTourList(path, tour.Title);
+    }
+
+    /// <summary>Sets the tour list to <paramref name="path"/> and says how many planets it has and any problems.</summary>
+    private void UseTourList(string path, string title)
+    {
+        var check = TourList.Load(path, CatalogLoader.LoadStars());
+        _tourListPath = path;
+        ShowTourListName();
+        string message = $"{check.Planets.Count} planet{(check.Planets.Count == 1 ? "" : "s")} in the tour list.";
+        if (check.Problems.Count > 0) message += $"\n\n{check.Problems.Count} problem(s):\n" + string.Join("\n", check.Problems.Take(10));
+        new AlertDialog.Builder(this).SetTitle(title)!.SetMessage(message)!.SetPositiveButton("OK", (_, _) => { })!.Show();
+    }
 
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
@@ -385,13 +463,7 @@ public sealed class SettingsActivity : Activity
             using (var input = ContentResolver!.OpenInputStream(uri)!)
             using (var output = System.IO.File.Create(copy))
                 input.CopyTo(output);
-
-            var check = TourList.Load(copy, CatalogLoader.LoadStars());
-            _tourListPath = copy;
-            ShowTourListName();
-            string message = $"{check.Planets.Count} planet{(check.Planets.Count == 1 ? "" : "s")} in the tour list.";
-            if (check.Problems.Count > 0) message += $"\n\n{check.Problems.Count} problem(s):\n" + string.Join("\n", check.Problems.Take(10));
-            new AlertDialog.Builder(this).SetTitle("Tour list")!.SetMessage(message)!.SetPositiveButton("OK", (_, _) => { })!.Show();
+            UseTourList(copy, "Tour list");
         }
         catch (Exception e)
         {

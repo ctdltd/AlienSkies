@@ -313,7 +313,7 @@ Leave the orbital radius and period at 0 and they're worked out from the star: i
 
 ### Tour lists
 
-To tour a set of worlds of your own, write them in a CSV file and choose it as **Tour list file** (the **…** button on Windows, **Choose file** on Android; on macOS and Linux type the path, or set `TourListFile` in settings.json). With tour mode on, the saver starts at the first planet and visits them in file order, looping back to the top. A header row and a star per line are enough:
+To tour a set of worlds of your own, write them in a CSV file and choose it as **Tour list file** (the drop-down's **Browse for a file…** on Windows, **Choose file** on Android; on macOS and Linux type the path, or set `TourListFile` in settings.json). On Windows and Android you can also pick one of the ready-made tours in [tours](tours) straight from GitHub: open the drop-down on Windows, or press **Get from GitHub** on Android, and the tour is downloaded and kept. With tour mode on, the saver starts at the first planet and visits them in file order, looping back to the top. A header row and a star per line are enough:
 
 ```csv
 star,planet
