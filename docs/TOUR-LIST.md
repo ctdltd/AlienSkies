@@ -24,11 +24,13 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 | `ra` | Invented star only: right ascension in degrees (0 to 360) | |
 | `dec` | Invented star only: declination in degrees (−90 to 90) | |
 | `distance_ly` | Invented star only: distance from the Sun in light-years | |
-| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V` | |
+| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, or `pulsar` / `neutron star` | |
 
 ## Invented stars
 
 A star that isn't in the catalog needs all four of `ra`, `dec`, `distance_ly` and `spectral_type`; without them the row is skipped. Its brightness and colour come from typical values for the spectral type (main sequence by default; classes IV, III, II and I are accepted too). White dwarfs and brown dwarfs aren't supported. These columns are ignored for stars the catalog already knows.
+
+A `spectral_type` of `pulsar` or `neutron star` makes the host a neutron star. One that Alien Skies lists (PSR B1257+12, the Crab, Vela, Geminga and others; matched by name or position) brings its own brightness, mass and spin; any other is a typical 1.4 M☉ neutron star with no known pulses. With no `orbit_au` the planet circles it at 1 AU, since its light is far too faint to set a comfortable distance by. For an X-ray binary such as Vela X-1 or Scorpius X-1, name the ordinary star and give its spectral type: the neutron star partner is added by itself.
 
 An invented star is the sun of its own planets and is shown during flights to it, but it doesn't appear in the sky seen from other planets.
 
@@ -77,5 +79,7 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `trinary-stars-tour.csv` | Worlds with three suns: 40 Eridani, 36 Ophiuchi and GJ 667 (companions from `KnownMultiples`) |
 | `exoplanet-hosts-tour.csv` | Famous exoplanet systems, each copying a real planet's orbit |
 | `black-holes-tour.csv` | Stars that orbit a black hole |
+| `pulsars-tour.csv` | The real pulsar planets (PSR B1257+12's three, the diamond planet, Methuselah…) and imaginary planets round the Crab, Vela and Geminga pulsars |
+| `neutron-stars-tour.csv` | Neutron stars with a partner star (Vela X-1, Scorpius X-1, Hercules X-1, Gaia NS1…) and the lone RX J1856.5−3754 |
 
-Brown dwarfs and neutron stars have no tour: invented stars must have an O–M spectral type, and the catalog has none of them.
+Brown dwarfs have no tour: invented stars must have an O–M spectral type (or be a neutron star), and the catalog has none of them.

@@ -183,6 +183,10 @@ public sealed class SaverSettings
     [Description("Planets around a black hole (Gaia BH1, Cygnus X-1 and others) see it bend starlight into an Einstein ring. From a safe orbit the real ring is a few arcseconds across, too small to see, so it is drawn this many degrees wide. 0 = true size.")]
     public double BlackHoleRingDeg { get; set; } = 8;
 
+    [Category("4. View"), DisplayName("Pulsar beam turn (seconds)")]
+    [Description("Pulsars (PSR B1257+12, the Crab, Vela X-1 and others) sweep two beams round like a lighthouse. The beams are radio waves and X-rays, invisible to the eye, and most turn many times a second, so they are drawn as faint light turning once every this many seconds (or at their real speed if that is slower). 0 = don't draw them.")]
+    public double PulsarBeamSeconds { get; set; } = 4;
+
     [Category("4. View"), DisplayName("Label stars brighter than")]
     [Description("Magnitude threshold for name labels. Set below -30 to turn labels off.")]
     public double LabelMagnitudeLimit { get; set; } = 1.5;

@@ -78,10 +78,12 @@ public sealed class ImaginaryPlanet
         if (ToSystem(catalog) is not { } system) return null;
         // Around a black hole binary the planet circles star and hole together, so it needs both masses and an
         // orbit wide enough to stay clear of the pair (Gaia BH1's star at 1.4 AU would otherwise sweep through it).
+        // The same goes for a neutron star with an ordinary partner (an X-ray binary such as Vela X-1).
         var blackHole = BlackHoles.For(system);
-        double mass = blackHole?.TotalMassSolar ?? system.HostMassSolar ?? 1.0;
+        var neutronStar = blackHole is null ? NeutronStars.BinaryFor(system) : null;
+        double mass = blackHole?.TotalMassSolar ?? neutronStar?.TotalMassSolar ?? system.HostMassSolar ?? 1.0;
         double a = OrbitalRadiusAu > 0 ? OrbitalRadiusAu : system.SemiMajorAxisAu ?? 1.0;
-        if (blackHole is not null) a = System.Math.Max(a, blackHole.StableOrbitAu);
+        a = System.Math.Max(a, blackHole?.StableOrbitAu ?? neutronStar?.StableOrbitAu ?? 0);
         double period = OrbitalPeriodDays > 0 ? OrbitalPeriodDays : PlanetConfig.KeplerPeriodDays(a, mass);
         bool locked = RotationMode switch
         {

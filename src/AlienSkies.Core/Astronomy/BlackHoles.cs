@@ -32,14 +32,7 @@ public sealed record BlackHoleBinary(
     /// The black hole's own Roche lobe (Eggleton 1983), the most room an accretion disk could have. Real disks fill
     /// about 70% of it.
     /// </summary>
-    public double RocheLobeAu
-    {
-        get
-        {
-            double q = System.Math.Cbrt(MassSolar / Star.MassSolar);
-            return Orbit.SemiMajorAxisAu * 0.49 * q * q / (0.6 * q * q + System.Math.Log(1 + q));
-        }
-    }
+    public double RocheLobeAu => Orbit.RocheLobeAu(MassSolar, Star.MassSolar);
 
     /// <summary>Outer edge of the accretion disk in AU (0 when there is none).</summary>
     public double DiskRadiusAu => DiskGlow > 0 ? 0.7 * RocheLobeAu : 0;
@@ -49,16 +42,7 @@ public sealed record BlackHoleBinary(
     /// circumbinary orbits, with 20% to spare. Gaia BH1's is about 6 AU; Gaia BH3's, on a 16 AU orbit with e = 0.73,
     /// over 90 AU.
     /// </summary>
-    public double StableOrbitAu
-    {
-        get
-        {
-            double e = Orbit.Eccentricity;
-            double mu = System.Math.Min(Star.MassSolar, MassSolar) / TotalMassSolar;
-            double ratio = 1.60 + 5.10 * e - 2.22 * e * e + 4.12 * mu - 4.27 * e * mu - 5.09 * mu * mu + 4.61 * e * e * mu * mu;
-            return 1.2 * ratio * Orbit.SemiMajorAxisAu;
-        }
-    }
+    public double StableOrbitAu => Orbit.StableCircumbinaryRadiusAu(Star.MassSolar, MassSolar);
 
     /// <summary>The pair as a circumbinary host, with the star called <paramref name="hostName"/> as the planet's system names it.</summary>
     public CircumbinaryHost AsPair(string hostName) =>

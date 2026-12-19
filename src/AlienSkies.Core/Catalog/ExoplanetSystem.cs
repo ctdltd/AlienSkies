@@ -25,6 +25,13 @@ public sealed record ExoplanetSystem(
     double? PlanetRadiusEarth = null)
 {
     /// <summary>
+    /// Set for an imaginary planet whose invented host is a neutron star of no listed kind (a tour list's
+    /// <c>spectral_type</c> "neutron star" or "pulsar"); listed ones and "PSR ..." hosts are recognised anyway
+    /// (<see cref="NeutronStars"/>).
+    /// </summary>
+    public bool HostIsNeutronStar { get; init; }
+
+    /// <summary>
     /// A made-up planet around any catalog star. The host's mass, radius and luminosity are estimated from its
     /// magnitude and colour (<see cref="StellarEstimates"/>), and the planet is placed where it gets Earth's
     /// sunlight, on a circular orbit whose period follows from Kepler's third law.
@@ -33,12 +40,17 @@ public sealed record ExoplanetSystem(
     {
         var (ra, dec, d) = Equatorial.FromCartesian(host.Position);
         string hostName = host.Name ?? $"HIP {host.Id}";
+        if (host.Id.StartsWith(NeutronStarIdPrefix, StringComparison.Ordinal)) return ImaginaryAroundNeutronStar(host, hostName, planetName);
         // Where the catalog blends the host with a close companion, use the host's own light.
         var multiple = KnownMultiples.For(hostName);
         double absV = multiple?.HostAbsoluteV ?? host.AbsoluteMagnitude, bv = multiple?.HostColorBV ?? host.ColorBV;
         var est = StellarEstimates.Estimate(absV, bv);
         double mass = est.MassSolar;
-        double a = StellarEstimates.EarthEquivalentDistanceAu(est.LuminositySolar);
+        double lum = est.LuminositySolar;
+        // An X-ray binary's disk can outshine its star (Scorpius X-1's, fifty times over): count its light too.
+        if (NeutronStars.Known.FirstOrDefault(n => n.IsBinary && n.Matches(hostName, ra, dec)) is { } ns)
+            lum += System.Math.Pow(10, -0.4 * (ns.AbsoluteV - Units.SunAbsoluteV));
+        double a = StellarEstimates.EarthEquivalentDistanceAu(lum);
         return new ExoplanetSystem(
             string.IsNullOrWhiteSpace(planetName) ? $"{hostName} (imaginary)" : planetName.Trim(),
             hostName, ra, dec, d,
@@ -53,19 +65,52 @@ public sealed record ExoplanetSystem(
             IsImaginary: true);
     }
 
+    /// <summary>Id prefix of a tour list's invented neutron star (<see cref="Star.Id"/>).</summary>
+    public const string NeutronStarIdPrefix = "neutron:";
+
+    /// <summary>
+    /// A made-up planet round a neutron star. Its light is far too faint to set a comfortable distance by, so the planet
+    /// circles at 1 AU unless the tour list says otherwise.
+    /// </summary>
+    private static ExoplanetSystem ImaginaryAroundNeutronStar(Star host, string hostName, string? planetName)
+    {
+        var (ra, dec, d) = Equatorial.FromCartesian(host.Position);
+        var probe = new ExoplanetSystem("", hostName, ra, dec, d, null, null, null, null, null, null, null) { HostIsNeutronStar = true };
+        var ns = NeutronStars.For(probe)!;
+        const double a = 1.0;
+        double mass = ns.MassSolar;
+        return probe with
+        {
+            PlanetName = string.IsNullOrWhiteSpace(planetName) ? $"{hostName} (imaginary)" : planetName.Trim(),
+            HostApparentV = Units.ApparentMagnitude(ns.AbsoluteV, d),
+            HostRadiusSolar = ns.RadiusSolar,
+            HostMassSolar = mass,
+            SemiMajorAxisAu = a,
+            OrbitalPeriodDays = PlanetConfig.KeplerPeriodDays(a, mass),
+            Eccentricity = 0,
+            HostColorBV = ns.ColorBV,
+            IsImaginary = true,
+        };
+    }
+
     public Vector3d HostPosition => Equatorial.ToCartesian(RaDeg, DecDeg, DistanceParsecs);
 
-    /// <summary>Absolute V of the host; falls back to solar if the archive has no V magnitude.</summary>
+    /// <summary>
+    /// Absolute V of the host: a neutron star's own (<see cref="NeutronStars"/>; the archive's magnitudes for pulsar
+    /// hosts belong to other stars nearby), else from the archive's V magnitude, else solar.
+    /// </summary>
     public double HostAbsoluteV =>
-        HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs) : Units.SunAbsoluteV;
+        NeutronStars.HostFor(this)?.AbsoluteV
+        ?? (HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs) : Units.SunAbsoluteV);
 
     /// <summary>
     /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), star and black hole for one
-    /// around a black hole binary (<see cref="BlackHoles"/>), otherwise the
+    /// around a black hole binary (<see cref="BlackHoles"/>) or a neutron star one (<see cref="NeutronStars"/>), otherwise the
     /// host's archive mass, or the Sun's when the archive has none.
     /// </summary>
     public double CentralMassSolar =>
-        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? BlackHoles.For(this)?.TotalMassSolar ?? HostMassSolar ?? 1.0;
+        KnownBinaries.CircumbinaryFor(HostName)?.TotalMassSolar ?? BlackHoles.For(this)?.TotalMassSolar
+        ?? NeutronStars.BinaryFor(this)?.TotalMassSolar ?? HostMassSolar ?? NeutronStars.HostFor(this)?.MassSolar ?? 1.0;
 
     /// <summary>
     /// The host's catalog B−V when known (imaginary planets around catalog stars). The exoplanet archive has

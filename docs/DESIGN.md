@@ -95,6 +95,20 @@ From any stable orbit θE is a few arcseconds (Gaia BH1 from 6 AU: 0.86′), so 
 
 **Accretion disk.** X-ray binaries get a disk in the binary's orbit plane, its real outer size 0.7 of the hole's Roche lobe (Eggleton 1983) unless the enlarged drawing is larger (2 θE), opened to at least 8° from edge-on. It is a Gouraud-shaded triangle mesh, white-hot inside and orange at the rim, brighter on the side moving towards the viewer. The near half is drawn as is, over the shadow. The far half is drawn through the lens point by point, with θE scaled by √(depth behind the hole / half the disk size) so the bending vanishes where the disk passes level with the hole; both images are drawn, which lifts the far side into a halo over and under the shadow, as in renderings seen from close by.
 
+## Neutron stars and pulsars
+
+`NeutronStars` (Core) lists pulsars with planets (PSR B1257+12, J1719−1438, J2322−2650, B0329+54, B1620−26), famous lone neutron stars given imaginary planets (Crab, Vela, Geminga, RX J1856.5−3754) and X-ray binaries with a measured orbit (Gaia NS1, PSR B1259−63, Vela X-1, X Persei, Cen X-3, Her X-1, PSR J1023+0038, Sco X-1, Cyg X-2). They are matched by name or alias, or by position within 0.02° (tighter than black holes, so a catalog star near a lone pulsar isn't taken for one). Any other host named "PSR …", and a tour list's invented star of type `pulsar` or `neutron star`, is a typical one (1.4 M☉, 12 km, 300 000 K, no known spin).
+
+**Light.** A neutron star's own light is a black body of radius R at temperature T, scaled from the Sun at 550 nm: M_V = 4.83 − 5 log₁₀(R/R☉) − 2.5 log₁₀(B(T)/B(5772 K)). 12 km at 120 000 K (old millisecond pulsars, after PSR J0437−4715's ultraviolet glow) gives M_V ≈ 22; RX J1856.5−3754 at 600 000 K, ≈ 20 (measured 20.2). The Crab (M_V 3.7, magnetospheric), Vela and Geminga use their measured magnitudes, and disk-fed X-ray binaries the light of their disk (Sco X-1 about −0.7). B−V is −0.4, the bluest the colour scale has. So PSR B1257+12 seen from planet c is a point of magnitude −11.6, about the full Moon: no daylight. The archive's V magnitudes for pulsar hosts belong to other stars and are ignored.
+
+**Pulsar hosts** are drawn as a sun of the neutron star's size (a few pixels, the minimum) and colour. Imaginary planets default to 1 AU.
+
+**X-ray binaries** work like black hole binaries: the ordinary star is the sun and the planet circles both, at least 1.2× the Holman & Wiegert critical radius out; the neutron star is a companion sun of its own tiny size and brightness, on the measured orbit. An imaginary planet's Earth-equivalent distance counts the disk's light too (Sco X-1's planet sits at 13 AU rather than 2.6).
+
+**Beams.** Radio and X-ray beams are invisible and a millisecond pulsar turns hundreds of times a second, so they are drawn as faint additive light turning once every `PulsarBeamSeconds` (4 s; the real period if slower; 0 = off), and the overlay states the slow-down. The spin axis leans 20° from the orbit's axis (the planet's own, or the binary's) and each beam sits 70° from it, so a beam passes close to the planet as it turns; within 15° of pointing at it the star flashes. Each beam is a cone 5° in half-width out to four times the planet's distance, drawn as a three-vertex-wide Gouraud strip (dark edges, bright middle) fading outwards. About 3 ms per 1080p frame on a desktop CPU when a beam crosses much of the screen.
+
+**Disks** reuse the black hole's disk mesh, in the binary's orbit plane, added as light (so they brighten a day sky), at least 5° in radius (the real ones are a few tenths of a degree from a stable orbit; the overlay states the factor) and opened at least 25° from edge-on.
+
 ## Known simplifications (TODO)
 
 * Proper motion and radial velocity are not yet propagated. That matters for nearby systems and for a "simultaneous" sky.

@@ -11,6 +11,7 @@ using SkiaSharp;
 //        [--to "Proxima Cen b" [--progress 0.5 | --frames 12] [--warp true]]
 //        [--tour-list planets.csv] starts on the list's first planet (or --planet one of its planets) and reports skipped rows
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
+//        [--look-at-neutron-star 1] turns the view to a neutron star or pulsar; [--beam-turn 4] seconds per pulsar beam turn, [--beam-clock 1.3] seconds on the beam clock
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -49,6 +50,7 @@ var settings = new SaverSettings
     NightDaylightBrightness = D("night-daylight", 0.35),
     ShowOrbitPlane = D("orbit-plane", 1) != 0,
     BlackHoleRingDeg = D("ring", 8),
+    PulsarBeamSeconds = D("beam-turn", 4),
 };
 if (opts.TryGetValue("planet", out var planet)) settings.PlanetName = planet;
 if (opts.TryGetValue("star", out var star))   // imaginary planet around any catalog star
@@ -81,11 +83,25 @@ if (D("look-at-black-hole", 0) != 0)
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"Black hole at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {hole.DistanceAu:0.##} AU away");
 }
+if (D("look-at-neutron-star", 0) != 0)
+{
+    double t = scene.TimeDays;
+    if (scene.Sky.NeutronStarFromPlanet(scene.Frame.PlanetOffsetAu(t), t) is not { } ns)
+    {
+        Console.Error.WriteLine($"{scene.Sky.Planet.PlanetName} has no neutron star.");
+        return 1;
+    }
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(ns.Direction);
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"Neutron star at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {ns.DistanceAu:0.###} AU away");
+}
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer
 {
     OverlayClockOffset = TimeSpan.FromMinutes(D("drift-minutes", 0)),
     LocalTimeOfDay = () => TimeSpan.Parse(Get("clock", "12:00"), CultureInfo.InvariantCulture),
+    PulsarClockSeconds = () => D("beam-clock", 1.3),
 };
 string outPath = Get("out", "sky.png");
 

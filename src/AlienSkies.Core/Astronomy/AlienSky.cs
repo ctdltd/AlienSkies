@@ -125,11 +125,33 @@ public sealed class AlienSky
     }
 
     /// <summary>The black hole's orbit plane as a unit normal (ICRS-aligned), for its accretion disk; zero when there is none.</summary>
-    public Vector3d BlackHoleOrbitNormal
+    public Vector3d BlackHoleOrbitNormal => BlackHole is null ? Vector3d.Zero : PairOrbitNormal;
+
+    /// <summary>
+    /// The neutron star in this system: the host itself (a pulsar with planets, or a lone neutron star given an imaginary
+    /// one), or the partner of the host star in an X-ray binary. Null for an ordinary system.
+    /// </summary>
+    public NeutronStar? NeutronStar { get; }
+
+    /// <summary>True when the neutron star is the host itself rather than the partner of an ordinary star.</summary>
+    public bool HostIsNeutronStar => NeutronStar is { IsBinary: false };
+
+    /// <summary>Where the neutron star is seen from the planet at time t, and how far away it is (AU); null when there is none.</summary>
+    public (Vector3d Direction, double DistanceAu)? NeutronStarFromPlanet(Vector3d planetOffsetAu, double tDays)
+    {
+        if (NeutronStar is null) return null;
+        var at = Circumbinary is { NeutronStar: not null } && Companions.Count > 0 ? Companions[0].OffsetAu(tDays) : HostOffsetAu(tDays);
+        var rel = at - planetOffsetAu;
+        double d = rel.Length;
+        return (rel / d, d);
+    }
+
+    /// <summary>The orbit plane of a circumbinary pair as a unit normal (ICRS-aligned); zero when the host is single.</summary>
+    public Vector3d PairOrbitNormal
     {
         get
         {
-            if (Circumbinary is not { BlackHole: not null } cb) return Vector3d.Zero;
+            if (Circumbinary is not { } cb) return Vector3d.Zero;
             var o = cb.Orbit;
             var a = o.OffsetAu(0, _los, _north, _east);
             var b = o.OffsetAu(o.PeriodDays / 4, _los, _north, _east);
@@ -143,13 +165,15 @@ public sealed class AlienSky
     /// <summary>Absolute V of the host star alone (for a circumbinary pair, without its partner's light).</summary>
     public double HostAbsoluteV { get; }
 
-    public double HostRadiusSolar => Circumbinary?.Primary.RadiusSolar ?? Planet.HostRadiusSolar ?? 1.0;
+    public double HostRadiusSolar => Circumbinary?.Primary.RadiusSolar
+        ?? (HostIsNeutronStar ? NeutronStar!.RadiusSolar : (double?)null) ?? Planet.HostRadiusSolar ?? 1.0;
 
     /// <summary>
     /// Host B−V: the circumbinary primary's, the planet definition's, else the measured colour of the catalog star at the
     /// host position, else an estimate from the host's brightness (<see cref="ExoplanetSystem.HostColorBVOrEstimate"/>).
     /// </summary>
-    public double HostColorBV => Circumbinary?.Primary.ColorBV ?? Planet.HostColorBV ?? CatalogHostColorBV ?? Planet.HostColorBVOrEstimate;
+    public double HostColorBV => Circumbinary?.Primary.ColorBV
+        ?? (HostIsNeutronStar ? NeutronStar!.ColorBV : (double?)null) ?? Planet.HostColorBV ?? CatalogHostColorBV ?? Planet.HostColorBVOrEstimate;
 
     /// <summary>
     /// Beyond this distance from Earth the sky is noticeably incomplete: the star catalog only holds stars that look
@@ -173,6 +197,7 @@ public sealed class AlienSky
         Stars = stars;
         Companions = companions;
         Circumbinary = circumbinary;
+        NeutronStar = circumbinary is null ? NeutronStars.HostFor(system) : circumbinary.NeutronStar;
         HostAbsoluteV = circumbinary is null
             ? system.HostAbsoluteV
             : system.HostAbsoluteV - 2.5 * System.Math.Log10(circumbinary.Primary.LightFractionV);
@@ -292,8 +317,14 @@ public sealed class AlienSky
         // A circumbinary pair comes from the binary table: its stars are too faint and too close together for the
         // star catalog, and any catalog entries at the host position are the pair itself.
         // A star with a black hole for a partner is treated the same way; the hole is no sun, so it is no companion either.
-        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName) ?? BlackHoles.For(system)?.AsPair(system.HostName);
+        // So is a star with a neutron star for a partner; that one does give a little light, as a tiny companion.
+        var circumbinary = KnownBinaries.CircumbinaryFor(system.HostName) ?? BlackHoles.For(system)?.AsPair(system.HostName)
+            ?? NeutronStars.BinaryFor(system)?.AsPair(system.HostName);
         var companions = circumbinary is { BlackHole: not null } ? []
+            : circumbinary is { NeutronStar: { } ns } nsPair
+            ? [new CompanionStar(ExoplanetSystem.NeutronStarIdPrefix + ns.Name, nsPair.Secondary.Name, nsPair.Orbit, orbitIsMeasured: true,
+                   system.RaDeg, system.DecDeg, ns.AbsoluteV, ns.ColorBV, scale: nsPair.Primary.MassSolar / nsPair.TotalMassSolar,
+                   radiusSolar: ns.RadiusSolar)]
             : circumbinary is { } cb
             ? [new CompanionStar(cb.Secondary.Name, cb.Secondary.Name, cb.Orbit, orbitIsMeasured: true, system.RaDeg, system.DecDeg,
                    system.HostAbsoluteV - 2.5 * System.Math.Log10(cb.Secondary.LightFractionV), cb.Secondary.ColorBV,
