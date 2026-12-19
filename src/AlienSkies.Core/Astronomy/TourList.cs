@@ -15,7 +15,7 @@ namespace AlienSkies.Core.Astronomy;
 /// The header row is required and columns may come in any order; only <c>star</c> is required, and a blank cell means
 /// the same default an imaginary planet gets in settings. A star the catalog knows (by name or "HIP n") is used as is;
 /// any other star is invented from <c>ra</c>, <c>dec</c> (degrees), <c>distance_ly</c> and <c>spectral_type</c>, which
-/// are ignored for catalog stars. A <c>spectral_type</c> of "pulsar" or "neutron star" makes the host a neutron star. Blank lines and lines starting with # are skipped. Rows that can't be used are left
+/// are ignored for catalog stars. A <c>spectral_type</c> of "pulsar", "magnetar" or "neutron star" makes the host a neutron star. Blank lines and lines starting with # are skipped. Rows that can't be used are left
 /// out and reported in <see cref="Result.Problems"/>; the rest of the file still loads.
 /// </summary>
 public static class TourList
@@ -155,7 +155,7 @@ public static class TourList
 
     /// <summary>spectral_type values that make the invented host a neutron star.</summary>
     private static bool IsNeutronStarType(string type) =>
-        type.Trim().ToLowerInvariant() is "pulsar" or "psr" or "neutron star" or "neutron_star" or "ns";
+        type.Trim().ToLowerInvariant() is "pulsar" or "psr" or "neutron star" or "neutron_star" or "ns" or "magnetar";
 
     /// <summary>
     /// A whole line wrapped in one pair of double quotes, as spreadsheets write a line they saw as a single cell

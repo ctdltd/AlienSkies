@@ -1,0 +1,48 @@
+#
+# Alien Skies tour: weird exoplanets
+# ==================================
+#
+# Real planets stranger than fiction. Each row copies the orbit of one (from
+# the NASA Exoplanet Archive), so you stand roughly where it does:
+#
+# - Lava worlds a few hours' orbit from their stars: GJ 367 b (a year of 7.7
+#   hours), 55 Cancri e, K2-141 b, TOI-561 b, Kepler-78 b and CoRoT-7 b.
+# - Ultra-hot giants: KELT-9 b (4,300 C, hotter than many stars), WASP-76 b
+#   and WASP-121 b (iron rain), HD 189733 b (glass rain sideways in 8,000
+#   km/h winds), and WASP-12 b, stretched into an egg and spiralling in.
+# - Super-puffs as light as candy floss: WASP-107 b, WASP-193 b, Kepler-51 d.
+# - Wild orbits: HD 80606 b and HD 20782 b swing from scorching to cold on
+#   orbits more stretched than any comet's (eccentricity 0.93 and 0.95);
+#   HAT-P-7 b and WASP-17 b go round their stars backwards; HD 106906 b
+#   circles a pair of stars 650 AU out.
+# - Oddities: LTT 9779 b, an ultra-hot Neptune shiny as a mirror; TOI-849 b,
+#   the bare core of a giant planet; GJ 1214 b, wrapped in steam.
+#
+# Ordered by distance. Stars not in the star catalog use the archive's
+# position and distance.
+#
+# See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 47780,GJ 367 b (imaginary),0.0071,0.3219226,0,78.6,,,,,,,
+HIP 43587,55 Cancri e (imaginary),0.01544,0.7365474,0.05,83.59,,,,,,,
+GJ 1214,GJ 1214 b (imaginary),0.01505,1.580404531,0.0062,88.98,,,,258.8314,4.9607,47.8,M4.5V
+HIP 98505,HD 189733 b (imaginary),0.03126,2.21857567,0,85.71,,,,,,,
+HIP 15527,HD 20782 b (imaginary),1.3649,597.0643,0.95,,,,,,,,
+K2-141,K2-141 b (imaginary),0.00747,0.2803244,0,86.3,,,,350.9170,-1.1892,201.8,K7V
+WASP-107,WASP-107 b (imaginary),0.055,5.7214875,0.052,89.57,,,,188.3864,-10.1462,211.2,K6V
+HD 80606,HD 80606 b (imaginary),0.4603,111.436765,0.93183,89.24,,,,140.6570,50.6038,216.8,G5V
+HIP 117883,LTT 9779 b (imaginary),0.01679,0.792052,0,76.39,,,,,,,
+TOI-561,TOI-561 b (imaginary),0.01064,0.4465697,0,87.0,,,,148.1852,6.2161,279.8,G9V
+HIP 59960,HD 106906 b (imaginary),650.0,,,,,,,,,,
+Kepler-78,Kepler-78 b (imaginary),0.00901,0.35500745,0,75.2,,,,293.7420,44.4483,405.7,G9V
+CoRoT-7,CoRoT-7 b (imaginary),0.017016,0.85359163,0,80.1,,,,100.9562,-1.0630,521.5,G9V
+HIP 101252,KELT-9 b (imaginary),0.03368,1.4811235,0,86.79,,,,,,,
+WASP-76,WASP-76 b (imaginary),0.033,1.80988198,0,89.623,,,,26.6329,2.7004,634.2,F7V
+TOI-849,TOI-849 b (imaginary),0.0155,0.765548,0,86.8,,,,28.7158,-29.4217,736.2,G5V
+WASP-121,WASP-121 b (imaginary),0.02571,1.27492504,0.0085,88.49,,,,107.6002,-39.0973,880.3,F6V
+HAT-P-7,HAT-P-7 b (imaginary),0.03809,2.20474,0,83.11,,,,292.2472,47.9695,1112.4,F6IV
+WASP-193,WASP-193 b (imaginary),0.0668,6.2463475,0.081,89.25,,,,164.3491,-29.9971,1181.0,F9V
+WASP-17,WASP-17 b (imaginary),0.0515,3.73543,0,86.63,,,,239.9622,-28.0618,1323.9,F6V
+WASP-12,WASP-12 b (imaginary),0.0234,1.091418901,0.0447,81.8,,,,97.6366,29.6723,1393.5,G0V
+Kepler-51,Kepler-51 d (imaginary),0.509,130.194,0.008,89.91,,,,296.4798,49.9376,2556.5,G0V

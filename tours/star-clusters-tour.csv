@@ -1,0 +1,33 @@
+#
+# Alien Skies tour: inside star clusters
+# ======================================
+#
+# Stand among the sisters of a star cluster, where dozens of stars that
+# formed together shine as bright as Sirius or brighter. The Ursa Major
+# group, five stars of the Big Dipper with Sirius on its fringe, is the
+# nearest cluster; then the Hyades, the V of Taurus; the Pleiades, the Seven
+# Sisters, from three of its brightest stars; the Beehive (Praesepe); the
+# Alpha Persei cluster round Mirfak; and IC 2602, the Southern Pleiades.
+# Ordered by distance.
+#
+# Only cluster stars bright enough for the star catalog are drawn (down to
+# about the 9th magnitude from Earth), so the hundreds of faint red dwarfs a
+# cluster also holds are missing, and skies more than about 500 light-years
+# out look emptier than they really are. Huge globular clusters such as
+# Omega Centauri aren't in the catalog at all, so they aren't in this tour.
+#
+# Planets are imaginary and sit where they get Earth's sunlight. See
+# docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Mizar,Mizar (imaginary)
+HIP 53910,Merak (imaginary)
+HIP 20894,Theta-2 Tauri (imaginary)
+Ain,Ain (imaginary)
+Prima Hyadum,Prima Hyadum (imaginary)
+HIP 17847,Atlas (imaginary)
+HIP 17702,Alcyone (imaginary)
+HIP 17608,Merope (imaginary)
+HIP 52419,Theta Carinae (imaginary)
+Mirfak,Mirfak (imaginary)
+HIP 42556,Epsilon Cancri (imaginary)

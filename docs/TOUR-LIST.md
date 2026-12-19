@@ -24,13 +24,13 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 | `ra` | Invented star only: right ascension in degrees (0 to 360) | |
 | `dec` | Invented star only: declination in degrees (−90 to 90) | |
 | `distance_ly` | Invented star only: distance from the Sun in light-years | |
-| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, or `pulsar` / `neutron star` | |
+| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, or `pulsar` / `magnetar` / `neutron star` | |
 
 ## Invented stars
 
 A star that isn't in the catalog needs all four of `ra`, `dec`, `distance_ly` and `spectral_type`; without them the row is skipped. Its brightness and colour come from typical values for the spectral type (main sequence by default; classes IV, III, II and I are accepted too). White dwarfs and brown dwarfs aren't supported. These columns are ignored for stars the catalog already knows.
 
-A `spectral_type` of `pulsar` or `neutron star` makes the host a neutron star. One that Alien Skies lists (PSR B1257+12, the Crab, Vela, Geminga and others; matched by name or position) brings its own brightness, mass and spin; any other is a typical 1.4 M☉ neutron star with no known pulses. With no `orbit_au` the planet circles it at 1 AU, since its light is far too faint to set a comfortable distance by. For an X-ray binary such as Vela X-1 or Scorpius X-1, name the ordinary star and give its spectral type: the neutron star partner is added by itself.
+A `spectral_type` of `pulsar`, `magnetar` or `neutron star` makes the host a neutron star. One that Alien Skies lists (PSR B1257+12, the Crab, Vela, Geminga, a dozen magnetars and others; matched by name or position) brings its own brightness, mass and spin; any other is a typical 1.4 M☉ neutron star with no known pulses. With no `orbit_au` the planet circles it at 1 AU, since its light is far too faint to set a comfortable distance by. For an X-ray binary such as Vela X-1 or Scorpius X-1, name the ordinary star and give its spectral type: the neutron star partner is added by itself.
 
 An invented star is the sun of its own planets and is shown during flights to it, but it doesn't appear in the sky seen from other planets.
 
@@ -81,5 +81,13 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `black-holes-tour.csv` | Stars that orbit a black hole |
 | `pulsars-tour.csv` | The real pulsar planets (PSR B1257+12's three, the diamond planet, Methuselah…) and imaginary planets round the Crab, Vela and Geminga pulsars |
 | `neutron-stars-tour.csv` | Neutron stars with a partner star (Vela X-1, Scorpius X-1, Hercules X-1, Gaia NS1…) and the lone RX J1856.5−3754 |
+| `magnetars-tour.csv` | Twelve magnetars, the most magnetic objects known, with their slow beams turning at real speed |
+| `strange-stars-tour.csv` | Tabby's Star, Przybylski's Star, Eta Carinae, V838 Monocerotis, R Coronae Borealis and other oddities (drawn as normal stars of their type) |
+| `supernova-candidates-tour.csv` | Stars that may explode: Betelgeuse, Antares, Rigel, Spica, Eta Carinae, and white dwarf pairs such as IK Pegasi and T Coronae Borealis |
+| `runaway-stars-tour.csv` | Stars flung out of their birthplaces (Zeta Ophiuchi, AE Aurigae, Mu Columbae…), halo visitors and the hypervelocity star S5-HVS1 |
+| `oldest-stars-tour.csv` | Ancient metal-poor stars: HD 140283 "Methuselah", SMSS J0313−6708, HE 1523−0901, Kepler-444… |
+| `star-clusters-tour.csv` | From inside the Ursa Major group, the Hyades, the Pleiades, the Beehive, the Alpha Persei cluster and IC 2602 (only the cluster stars the catalog has) |
+| `weird-exoplanets-tour.csv` | Lava worlds, ultra-hot Jupiters, super-puffs and wild orbits (HD 80606 b, HD 20782 b), each copying the real planet's orbit |
+| `long-eclipses-tour.csv` | Eclipsing pairs with long eclipses: Epsilon Aurigae, VV Cephei, Zeta Aurigae, 31 Cygni, Gamma Persei; the planet circles both stars in their orbit plane |
 
 Brown dwarfs have no tour: invented stars must have an O–M spectral type (or be a neutron star), and the catalog has none of them.

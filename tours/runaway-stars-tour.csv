@@ -1,0 +1,35 @@
+#
+# Alien Skies tour: runaway and high-velocity stars
+# =================================================
+#
+# Stars on the move. Zeta Ophiuchi, Xi Persei and Alpha Camelopardalis were
+# flung out when a partner went supernova; AE Aurigae and Mu Columbae were
+# kicked out of the Orion Nebula cluster together 2.5 million years ago, in
+# opposite directions, and 53 Arietis left the same region. Naos and Lambda
+# Cephei are runaway blue supergiants. Barnard's Star crosses our sky faster
+# than any other star; Kapteyn's Star and Groombridge 1830 are visitors from
+# the galaxy's halo on steep, plunging orbits, and Kapteyn's goes round the
+# galaxy backwards. S5-HVS1 was thrown out of the galaxy's centre by its
+# black hole at 1,700 km/s and will leave the Milky Way for good. Ordered by
+# distance.
+#
+# Stars are drawn where they are now; nobody's motion is shown. S5-HVS1 uses
+# a published distance, the others the star catalog's.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Barnard's Star,Barnard's Star (imaginary)
+HIP 24186,Kapteyn's Star (imaginary)
+HIP 57939,Groombridge 1830 (imaginary)
+HIP 81377,Zeta Ophiuchi (imaginary)
+HIP 14514,53 Arietis (imaginary)
+Naos,Naos (imaginary)
+HIP 18614,Xi Persei (imaginary)
+HIP 27204,Mu Columbae (imaginary)
+HIP 24575,AE Aurigae (imaginary)
+HIP 109556,Lambda Cephei (imaginary)
+HIP 22783,Alpha Camelopardalis (imaginary)
+S5-HVS1,S5-HVS1 (imaginary),,,,,,,,343.7153,-51.1956,28700,A2V
