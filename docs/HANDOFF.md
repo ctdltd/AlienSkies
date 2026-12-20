@@ -45,6 +45,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 
 ## Open items
 
+- **GitHub tour downloads (PR #37) need the new privacy policy live before the next Play release.** Android now has the internet permission (used only by **Get from GitHub** in settings). The updated policy text is in the project files (`play-store/alien-skies-privacy-policy.md`, effective 20 Dec 2026); publish it on the company site first. Play Data safety stays "no data collected". The Android settings code was not compiled in the cloud, so build it on Legion9i and try the button on a phone.
 - **Tour list pickers untested on devices.** The Android **Choose file** picker and the Windows **Browse** button for *Tour list file* (PR #28) have only been built, not tried by hand. Format: [TOUR-LIST.md](TOUR-LIST.md).
 - **PR #27** (these handoff notes) landed in `main` through PR #28 and can be closed.
 - **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
