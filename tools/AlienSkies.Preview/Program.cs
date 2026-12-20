@@ -13,6 +13,7 @@ using SkiaSharp;
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
 //        [--look-at-neutron-star 1] turns the view to a neutron star or pulsar; [--beam-turn 4] seconds per pulsar beam turn, [--beam-clock 1.3] seconds on the beam clock
 //        [--look-at-sun 1] turns the view to the planet's sun (the host star), e.g. to watch an eclipse
+//        [--look-at-cluster 1] turns the view to the centre of the globular cluster the planet is inside (Omega Centauri)
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -105,6 +106,19 @@ if (D("look-at-neutron-star", 0) != 0)
     settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"Neutron star at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {ns.DistanceAu:0.###} AU away");
+}
+if (D("look-at-cluster", 0) != 0)
+{
+    double t = scene.TimeDays;
+    if (scene.Sky.Cluster is not { } cluster || cluster.Offset.Length < 1e-6)
+    {
+        Console.Error.WriteLine($"{scene.Sky.Planet.PlanetName} isn't inside a globular cluster, away from its centre.");
+        return 1;
+    }
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(-cluster.Offset.Normalized());
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"{cluster.Cluster.Name}'s centre at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {cluster.Offset.Length:0.#} pc away");
 }
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer

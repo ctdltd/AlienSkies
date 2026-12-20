@@ -34,6 +34,8 @@ A `spectral_type` of `pulsar`, `magnetar` or `neutron star` makes the host a neu
 
 An invented star is the sun of its own planets and is shown during flights to it, but it doesn't appear in the sky seen from other planets.
 
+An invented star placed inside Omega Centauri (within about 76 parsecs, 250 light-years, of its centre at RA 201.697°, Dec −47.480°, 17,711 light-years) sees the cluster around it: Alien Skies fills the sky with stars made up from a model of the cluster, and its glow. One arcminute on the sky there is about 5 light-years; at that declination a degree of RA is only 0.68° on the sky, so the tour's stop at RA 201.845° is 6′ (30 light-years) east of the centre.
+
 ## Example
 
 ```csv
@@ -86,7 +88,7 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `supernova-candidates-tour.csv` | Stars that may explode: Betelgeuse, Antares, Rigel, Spica, Eta Carinae, and white dwarf pairs such as IK Pegasi and T Coronae Borealis |
 | `runaway-stars-tour.csv` | Stars flung out of their birthplaces (Zeta Ophiuchi, AE Aurigae, Mu Columbae…), halo visitors and the hypervelocity star S5-HVS1 |
 | `oldest-stars-tour.csv` | Ancient metal-poor stars: HD 140283 "Methuselah", SMSS J0313−6708, HE 1523−0901, Kepler-444… |
-| `star-clusters-tour.csv` | From inside the Ursa Major group, the Hyades, the Pleiades, the Beehive, the Alpha Persei cluster and IC 2602 (only the cluster stars the catalog has) |
+| `star-clusters-tour.csv` | From inside the Ursa Major group, the Hyades, the Pleiades, the Beehive, the Alpha Persei cluster and IC 2602 (only the cluster stars the catalog has), then three stops inside the globular cluster Omega Centauri, whose stars are made up from a model of the cluster |
 | `weird-exoplanets-tour.csv` | Lava worlds, ultra-hot Jupiters, super-puffs and wild orbits (HD 80606 b, HD 20782 b), each copying the real planet's orbit |
 | `long-eclipses-tour.csv` | Eclipsing pairs with long eclipses: Epsilon Aurigae, VV Cephei, Zeta Aurigae, 31 Cygni, Gamma Persei; the planet circles both stars in their orbit plane |
 

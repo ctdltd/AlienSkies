@@ -62,6 +62,9 @@ public sealed class FlightSky
             stars.Add(new FlightStar(s.Id, s.Name, s.Position, s.AbsoluteMagnitude, s.ColorBV));
         }
         stars.Add(new FlightStar(AlienSky.SolId, "Sun (Sol)", Vector3d.Zero, Units.SunAbsoluteV, 0.65));
+        // A globular cluster's made-up stars, as each end's sky has them, so arriving in one matches the planet view.
+        AddClusterStars(stars, from);
+        if (to.Cluster is not null && !ReferenceEquals(to.Cluster, from.Cluster)) AddClusterStars(stars, to);
 
         FromHostIndex = stars.Count;
         AddSystem(stars, from);
@@ -82,6 +85,15 @@ public sealed class FlightSky
         _index = new Dictionary<string, int>(_stars.Length);
         for (int i = 0; i < _stars.Length; i++) _index.TryAdd(_stars[i].Id, i);
         MoveSuns(0, 0);
+    }
+
+    private static void AddClusterStars(List<FlightStar> stars, AlienSky sky)
+    {
+        if (sky.Cluster is not { } cluster) return;
+        var at = sky.Planet.HostPosition;
+        foreach (var c in cluster.Stars)
+            stars.Add(new FlightStar($"{c.Id}@{sky.Planet.HostName}", null, at + c.Direction * c.DistanceParsecs,
+                Units.AbsoluteMagnitude(c.ApparentMagnitude, c.DistanceParsecs), c.ColorBV));
     }
 
     /// <summary>The host first, then its companions; their positions are filled in by <see cref="MoveSuns"/>.</summary>

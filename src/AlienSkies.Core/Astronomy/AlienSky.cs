@@ -182,6 +182,12 @@ public sealed class AlienSky
     /// </summary>
     public const double SparseBeyondParsecs = 150;
 
+    /// <summary>
+    /// The globular cluster the host is inside, with its made-up stars (already in <see cref="Stars"/>) and its glow;
+    /// null for an ordinary system.
+    /// </summary>
+    public ClusterSky? Cluster { get; private init; }
+
     /// <summary>True when this sky is missing many of the stars a real observer there would see.</summary>
     public bool IsSparse => Planet.DistanceParsecs > SparseBeyondParsecs;
 
@@ -313,6 +319,10 @@ public sealed class AlienSky
             stars.Add(new VisibleStar(SolId, "Sun (Sol)", rel / d, d, m, 0.65));
         }
 
+        // Inside a globular cluster, its made-up stars join the catalog's (none of the real ones are in it).
+        var cluster = GlobularCluster.For(system) is { } gc ? ClusterSky.Build(gc, host, limitingMagnitude) : null;
+        if (cluster is not null) stars.AddRange(cluster.Stars);
+
         stars.Sort((a, b) => b.ApparentMagnitude.CompareTo(a.ApparentMagnitude)); // faint first, bright drawn on top
         // A circumbinary pair comes from the binary table: its stars are too faint and too close together for the
         // star catalog, and any catalog entries at the host position are the pair itself.
@@ -334,6 +344,7 @@ public sealed class AlienSky
         return new AlienSky(system, stars, companions, circumbinary)
         {
             HiddenCatalogIds = hidden ?? (IReadOnlySet<string>)EmptyIds,
+            Cluster = cluster,
             // Only trust the match when its brightness agrees with the archive's host (a giant 2 pc off isn't it).
             CatalogHostColorBV = near.Where(n => System.Math.Abs(n.Star.AbsoluteMagnitude - system.HostAbsoluteV) < 1)
                 .OrderBy(n => n.D).Select(n => (double?)n.Star.ColorBV).FirstOrDefault(),

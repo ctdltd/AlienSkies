@@ -30,6 +30,7 @@ public sealed partial class SkyRenderer
         double space = 1 - FlightTimeline.SurfaceOpacity(u);
 
         canvas.Clear(NightSky);
+        limit -= DrawFlightClusterGlow(canvas, size, flight, view, s);
         _placedNames.Clear();
         bool names = s.ShowConstellations && s.ShowConstellationNames;
         if (s.ShowConstellations)
@@ -93,7 +94,7 @@ public sealed partial class SkyRenderer
             if (look.ApparentMagnitude <= limit)
             {
                 var color = BvToColor(look.ColorBV, s.ColorBoost);
-                if (look.ApparentMagnitude < -2)
+                if (look.ApparentMagnitude < -2 && !star.Id.StartsWith(ClusterSky.IdPrefix, StringComparison.Ordinal))
                 {
                     // A star you are close to: a glow that shrinks as you leave it, or grows as you arrive.
                     float glowR = (float)Math.Min(60, (-2 - look.ApparentMagnitude) * 3) * density;
