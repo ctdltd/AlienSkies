@@ -21,9 +21,37 @@ public sealed partial class SkyRenderer
         return $"{planets} in this system. Up now: {string.Join(", ", shown)}{more}";
     }
 
-    /// <summary>When our Sun is out of view, an arrow at the screen edge shows which way to turn to find it.</summary>
+    private AlienSky? _solFactsSky;
+    private (string? Figure, int Rank, double Magnitude) _solFacts;
+
+    /// <summary>Which figure our Sun sits among and how it ranks in brightness; worked out once per planet.</summary>
+    private (string? Figure, int Rank, double Magnitude) SolFactsFor(SkyScene scene)
+    {
+        if (ReferenceEquals(_solFactsSky, scene.Sky)) return _solFacts;
+        _solFactsSky = scene.Sky;
+        _solFacts = scene.StarsById.TryGetValue(AlienSky.SolId, out var sol)
+            ? (SolGuide.NearestFigure(sol.Direction, scene.ConstellationLines, scene.StarsById),
+               SolGuide.BrightnessRank(scene.Sky.Stars, sol), sol.ApparentMagnitude)
+            : (null, 0, double.NaN);
+        return _solFacts;
+    }
+
+    /// <summary>", in Cassiopeia, the 4th brightest star in the night sky" or ", too faint to see without a telescope".</summary>
+    private string SolDescription(SkyScene scene)
+    {
+        var (figure, rank, mag) = SolFactsFor(scene);
+        string inFigure = figure is null ? "" : $", in {figure}";
+        if (mag > SolGuide.NakedEyeMagnitude) return $"{inFigure}, too faint to see without a telescope";
+        if (rank == 1) return $"{inFigure}, the brightest star in the night sky";
+        return $"{inFigure}, the {SolGuide.Ordinal(rank)} brightest star in the night sky";
+    }
+
+    /// <summary>
+    /// When our Sun is out of view, an arrow at the screen edge shows which way to turn to find it. When it is in view
+    /// but under the ground, a dashed ring marks the spot through the ground.
+    /// </summary>
     private void DrawSolPointer(SKCanvas canvas, SKSizeI size, SkyScene scene, HorizonBasis horizon, Camera cam,
-                                float infoTop, float density)
+                                float infoTop, bool ground, float density)
     {
         if (!scene.StarsById.TryGetValue(AlienSky.SolId, out var sol)) return;
         var local = horizon.ToLocal(sol.Direction);
@@ -33,7 +61,11 @@ public sealed partial class SkyRenderer
         float left = margin, right = size.Width - margin, top = margin;
         float bottom = System.Math.Max(top + 20 * density, System.Math.Min(size.Height - margin, infoTop - 14 * density));
         if (cam.Project(local) is SKPoint onScreen &&
-            onScreen.X > left && onScreen.X < right && onScreen.Y > top && onScreen.Y < bottom) return; // in view: the Sol marker does the job
+            onScreen.X > left && onScreen.X < right && onScreen.Y > top && onScreen.Y < bottom)
+        {
+            if (ground && local.Z < 0) DrawSolUnderGround(canvas, onScreen, density);
+            return; // otherwise in view: the Sol marker does the job
+        }
 
         var d = cam.ScreenDirection(local);
         float len = d.Length;
@@ -69,5 +101,20 @@ public sealed partial class SkyRenderer
         float y = System.Math.Clamp(d.Y > 0.3f ? at.Y - 4 * density : d.Y < -0.3f ? at.Y + font.Size : at.Y + font.Size / 3,
                                     font.Size, bottom);
         canvas.DrawText(label, x, y, SKTextAlign.Left, font, _fill);
+    }
+
+    /// <summary>Our Sun's place seen through the ground: a dashed ring, labelled, so you know it will rise there.</summary>
+    private void DrawSolUnderGround(SKCanvas canvas, SKPoint p, float density)
+    {
+        using var dash = SKPathEffect.CreateDash([4 * density, 3 * density], 0);
+        _stroke.Color = SolGold.WithAlpha(150);
+        _stroke.StrokeWidth = 1.2f * density;
+        _stroke.PathEffect = dash;
+        canvas.DrawCircle(p, 9 * density, _stroke);
+        _stroke.PathEffect = null;
+
+        using var font = new SKFont(_typeface, 12 * density);
+        _fill.Color = SolGold.WithAlpha(170);
+        canvas.DrawText("Sun (below horizon)", p.X + 12 * density, p.Y + 4 * density, SKTextAlign.Left, font, _fill);
     }
 }
