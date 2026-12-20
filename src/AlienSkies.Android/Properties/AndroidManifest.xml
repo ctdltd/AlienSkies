@@ -2,5 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- Live wallpapers are only offered on devices that declare support. -->
   <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+  <!-- Only the settings screen's "Get from GitHub" button uses the network, to list and download the ready-made tour
+       lists from the repository's tours folder. The screen saver and wallpaper never go online, and nothing is sent. -->
+  <uses-permission android:name="android.permission.INTERNET" />
   <application android:label="Alien Skies" android:icon="@drawable/ic_launcher" android:allowBackup="true" />
 </manifest>

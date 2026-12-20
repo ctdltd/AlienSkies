@@ -179,19 +179,32 @@ public sealed class SaverSettings
     [Description("Show the other planets of the same system as bright wandering points, with their phases when they are close enough to show a disc.")]
     public bool ShowSiblingPlanets { get; set; } = true;
 
+    [Category("4. View"), DisplayName("Show moons")]
+    [Description("Show the moons of the planet you stand on, with their phases: the candidate exomoons of Kepler-1625 b and Kepler-1708 b, and any imaginary moons you give a planet. Standing on a moon, its planet always shows, filling a good part of the sky.")]
+    public bool ShowMoons { get; set; } = true;
+
     [Category("4. View"), DisplayName("Black hole ring size (°)")]
     [Description("Planets around a black hole (Gaia BH1, Cygnus X-1 and others) see it bend starlight into an Einstein ring. From a safe orbit the real ring is a few arcseconds across, too small to see, so it is drawn this many degrees wide. 0 = true size.")]
     public double BlackHoleRingDeg { get; set; } = 8;
+
+    [Category("4. View"), DisplayName("Pulsar beam turn (seconds)")]
+    [Description("Pulsars (PSR B1257+12, the Crab, Vela X-1 and others) sweep two beams round like a lighthouse. The beams are radio waves and X-rays, invisible to the eye, and most turn many times a second, so they are drawn as faint light turning once every this many seconds (or at their real speed if that is slower). 0 = don't draw them.")]
+    public double PulsarBeamSeconds { get; set; } = 4;
+
+    [Category("4. View"), DisplayName("Variable stars change")]
+    [Description("Let variable stars change brightness, as suns and in the night sky: Algol's eclipses, Mira's and the Cepheids' pulses, Betelgeuse's slow swings, Tabby's Star's dips, R Coronae Borealis hiding in its soot, and the flares of red dwarfs such as Proxima Centauri. They follow the simulated clock, so at the time scale's normal speed a strong flare comes and goes in a few seconds. Off = every star shines steadily at its catalog brightness.")]
+    public bool ShowVariableStars { get; set; } = true;
 
     [Category("4. View"), DisplayName("Label stars brighter than")]
     [Description("Magnitude threshold for name labels. Set below -30 to turn labels off.")]
     public double LabelMagnitudeLimit { get; set; } = 1.5;
 
     [Category("4. View"), DisplayName("Mark our Sun")]
+    [Description("Ring and label our Sun wherever it is in the sky, with the constellation it sits in. When it is out of view an arrow at the screen edge shows which way to look, and when it is below the horizon a dashed ring marks where it is under the ground.")]
     public bool MarkSol { get; set; } = true;
 
     [Category("4. View"), DisplayName("Show info overlay")]
-    [Description("Planet name, distance from Earth, the suns, the sibling planets, and where our Sun is, with an arrow at the screen edge when it is out of view.")]
+    [Description("Planet name, distance from Earth, the suns, the sibling planets, and where our Sun is: its direction, the constellation it sits in and how it ranks among the night-sky stars.")]
     public bool ShowInfo { get; set; } = true;
 
     [Category("4. View"), DisplayName("Drift info overlay")]
@@ -216,10 +229,11 @@ public sealed class SaverSettings
     [Description("Let the tour visit your imaginary planets as well as catalog ones. Not used while a tour list file is set.")]
     public bool TourIncludesImaginary { get; set; } = true;
 
-    // Windows: a Browse… button (FileNameEditor, named by string so Rendering needs no WinForms reference).
-    [Editor("System.Windows.Forms.Design.FileNameEditor, System.Windows.Forms.Design", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
+    // Windows: a drop-down of the tours on GitHub plus "Browse for a file…" (TourListEditor, named by string so
+    // Rendering needs no WinForms reference). Android has its own picker in SettingsActivity.
+    [Editor("AlienSkies.Screensaver.Settings.TourListEditor, AlienSkies", "System.Drawing.Design.UITypeEditor, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a")]
     [Category("6. Tour"), DisplayName("Tour list file")]
-    [Description("A CSV file of imaginary planets for the tour to visit in order, looping back to the top: a header row such as star,planet and then one planet per line. Blank = tour the catalog as usual. See docs/TOUR-LIST.md for the optional columns (orbit, day length, invented stars).")]
+    [Description("A CSV file of imaginary planets for the tour to visit in order, looping back to the top: a header row such as star,planet and then one planet per line. Blank = tour the catalog as usual. On Windows and Android you can also pick one of the ready-made tours from GitHub; it is downloaded and kept. See docs/TOUR-LIST.md for the optional columns (orbit, day length, invented stars).")]
     public string TourListFile { get; set; } = "";
 
     [Category("6. Tour"), DisplayName("Tour interval (minutes)")]
@@ -300,8 +314,13 @@ internal sealed partial class SaverSettingsJsonContext : JsonSerializerContext;
 /// </summary>
 public sealed class PlanetNameConverter : StringConverter, IDescribesStandardValues
 {
+    // Catalog planets, and the candidate exomoons whose planets are in the catalog (so they can be stood on too).
     private static readonly Lazy<string[]> Names = new(() =>
-        CatalogLoader.LoadExoplanets().Select(p => p.PlanetName).Order(StringComparer.OrdinalIgnoreCase).ToArray());
+    {
+        var planets = CatalogLoader.LoadExoplanets().Select(p => p.PlanetName).ToList();
+        var moons = KnownMoons.All.Where(m => planets.Contains(m.ParentName, StringComparer.OrdinalIgnoreCase)).Select(m => m.Name);
+        return planets.Concat(moons).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+    });
 
     /// <summary>"Kepler-16 b" → "Kepler-16 b (circumbinary, gas giant)" for every catalog planet that has labels.</summary>
     private static readonly Lazy<Dictionary<string, string>> Described = new(() =>
@@ -309,6 +328,8 @@ public sealed class PlanetNameConverter : StringConverter, IDescribesStandardVal
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in CatalogLoader.LoadExoplanets())
             map.TryAdd(p.PlanetName, PlanetLabels.Decorate(p.PlanetName, PlanetLabels.For(p)));
+        foreach (var m in KnownMoons.All)
+            map.TryAdd(m.Name, PlanetLabels.Decorate(m.Name, [$"candidate moon of {m.ParentName}"]));
         return map;
     });
 

@@ -28,7 +28,8 @@ public static class PlanetLabels
             ?? (planet.OrbitalPeriodDays is double p ? PlanetConfig.KeplerSemiMajorAxisAu(p, planet.CentralMassSolar) : null);
         if (a is double close && close < 0.1) labels.Add("tidally locked");
 
-        double? luminosity = binary is not null
+        double? luminosity = BrownDwarfs.HostFor(planet) is { } dwarf ? dwarf.LuminositySolar // mass–luminosity stops at stars
+            : binary is not null
             ? MassLuminosity(binary.Primary.MassSolar) + MassLuminosity(binary.Secondary.MassSolar)
             : planet.HostMassSolar is double m && m > 0 ? MassLuminosity(m)
             : planet.HostApparentV is not null ? StellarEstimates.LuminositySolar(planet.HostAbsoluteV, planet.HostColorBVOrEstimate)
@@ -65,6 +66,11 @@ public static class PlanetLabels
     {
         var labels = new List<string>();
         if (!planet.DisplayName.Contains("imaginary", StringComparison.OrdinalIgnoreCase)) labels.Add("imaginary");
+        if (planet.IsMoon)
+        {
+            labels.Add($"moon of {planet.MoonOf.Trim()}");
+            return labels;
+        }
         bool locked = planet.RotationMode switch
         {
             RotationMode.TidallyLocked => true,

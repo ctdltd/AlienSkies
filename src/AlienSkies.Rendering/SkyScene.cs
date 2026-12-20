@@ -32,6 +32,12 @@ public sealed partial class SkyScene
     /// <summary>The other planets of the current system (catalog and imaginary), shown as wandering points.</summary>
     public IReadOnlyList<SiblingPlanet> Siblings { get; private set; } = [];
 
+    /// <summary>
+    /// Moons in this sky: those of the planet underfoot, or, standing on a moon, the other moons of its planet. Their
+    /// orbits are round <see cref="PlanetFrame.ParentOffsetAu"/>.
+    /// </summary>
+    public IReadOnlyList<MoonDefinition> Moons { get; private set; } = [];
+
     /// <summary>Why rows of the tour list file were skipped (or why it couldn't be read); empty when all is well.</summary>
     public IReadOnlyList<string> TourListProblems { get; } = [];
 
@@ -57,7 +63,7 @@ public sealed partial class SkyScene
 
         // A tour list starts at its first planet; otherwise start on the chosen one.
         var first = settings.TourMode && _tourList.Count > 0
-            ? _tourList[_tourNext++].ToConfig(Catalog.Value, settings.LatitudeDeg, settings.LongitudeDeg)
+            ? _tourList[_tourNext++].ToConfig(Catalog.Value, settings.LatitudeDeg, settings.LongitudeDeg, FindPlanet)
             : null;
         Load(first ?? ConfigFor(settings.PlanetName) ?? CatalogConfig(Planets.Value[0], settings.LatitudeDeg, settings.LongitudeDeg));
     }
@@ -100,9 +106,27 @@ public sealed partial class SkyScene
         var name = planetName?.Trim();
         var mine = _settings.ImaginaryPlanets.Concat(_tourList)
             .FirstOrDefault(p => p.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase));
-        if (mine?.ToConfig(Catalog.Value, lat, lon) is { } config) return config;
+        if (mine?.ToConfig(Catalog.Value, lat, lon, FindPlanet) is { } config) return config;
         var planet = Planets.Value.FirstOrDefault(p => p.PlanetName.Equals(name, StringComparison.OrdinalIgnoreCase));
-        return planet is null ? null : CatalogConfig(planet, lat, lon);
+        if (planet is not null) return CatalogConfig(planet, lat, lon);
+        // A candidate exomoon, standing on it.
+        if (KnownMoons.Named(name) is { } moon && FindPlanet(moon.ParentName) is { } parent)
+            return ImaginaryPlanet.MoonConfigFor(parent, moon, lat, lon, isImaginary: false);
+        return null;
+    }
+
+    /// <summary>
+    /// A planet's own orbit by name, for moons to circle: one of the user's or the tour list's imaginary planets (not
+    /// moons), else a catalog planet with its catalog orbit. Null when nothing has that name.
+    /// </summary>
+    private PlanetConfig? FindPlanet(string planetName)
+    {
+        var name = planetName.Trim();
+        var mine = _settings.ImaginaryPlanets.Concat(_tourList)
+            .FirstOrDefault(p => !p.IsMoon && p.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (mine?.ToConfig(Catalog.Value, 0, 0) is { } config) return config;
+        var planet = Planets.Value.FirstOrDefault(p => p.PlanetName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return planet is null ? null : PlanetConfig.FromCatalog(planet);
     }
 
     /// <summary>
@@ -135,7 +159,9 @@ public sealed partial class SkyScene
         if (_tourList.Count > 0)
         {
             // A tour list is visited in order, looping back to the top.
-            config = _tourList[_tourNext++ % _tourList.Count].ToConfig(Catalog.Value, lat, lon)!;
+            // A moon whose planet can't be found (a typo in the file) falls back to a catalog planet.
+            config = _tourList[_tourNext++ % _tourList.Count].ToConfig(Catalog.Value, lat, lon, FindPlanet)
+                     ?? CatalogConfig(Planets.Value[_random.Next(Planets.Value.Count)], lat, lon);
             _tourNext %= _tourList.Count;
         }
         else
@@ -145,7 +171,7 @@ public sealed partial class SkyScene
             int pick = _random.Next(Planets.Value.Count + mine.Count);
             config = pick < Planets.Value.Count
                 ? CatalogConfig(Planets.Value[pick], lat, lon)
-                : mine[pick - Planets.Value.Count].ToConfig(Catalog.Value, lat, lon)
+                : mine[pick - Planets.Value.Count].ToConfig(Catalog.Value, lat, lon, FindPlanet)
                   ?? CatalogConfig(Planets.Value[_random.Next(Planets.Value.Count)], lat, lon);
         }
         if (_settings.TourFlights && _settings.FlightSeconds > 0) BeginFlight(config, _settings.FlightSeconds);
@@ -200,7 +226,8 @@ public sealed partial class SkyScene
     /// <summary>The flight is over: this scene becomes the arrival planet, and the tour interval starts from now.</summary>
     private void Arrive(TourFlight flight)
     {
-        (Sky, Frame, StarsById, Siblings, _epochDays) = (flight.To.Sky, flight.To.Frame, flight.To.StarsById, flight.To.Siblings, flight.To._epochDays);
+        (Sky, Frame, StarsById, Siblings, Moons, _epochDays) =
+            (flight.To.Sky, flight.To.Frame, flight.To.StarsById, flight.To.Siblings, flight.To.Moons, flight.To._epochDays);
         Flight = null;
         _lastHop = _clock.Elapsed;
     }
@@ -247,6 +274,7 @@ public sealed partial class SkyScene
         Sky = AlienSky.Build(config.Planet, Catalog.Value, s.LimitingMagnitude);
         StarsById = Sky.Stars.GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First());
         Siblings = SiblingPlanet.FindSiblings(config, SiblingCandidates(config.Planet.HostName));
+        Moons = MoonsFor(config);
         _epochDays = s.StartDays - _clock.Elapsed.TotalSeconds * s.TimeScale / 86_400.0;
     }
 
@@ -258,6 +286,29 @@ public sealed partial class SkyScene
                 yield return PlanetConfig.FromCatalog(p);
         foreach (var mine in _settings.ImaginaryPlanets.Concat(_tourList))
             if (mine.ToConfig(Catalog.Value, 0, 0) is { } c) yield return c;
+    }
+
+    /// <summary>
+    /// The moons of the planet underfoot, or standing on a moon, the other moons of the same planet: the candidate
+    /// exomoons and the imaginary moons from settings and the tour list.
+    /// </summary>
+    private IReadOnlyList<MoonDefinition> MoonsFor(PlanetConfig config)
+    {
+        string planetName = config.MoonOf?.ParentName ?? config.Planet.PlanetName;
+        // The planet's own orbit, which the imaginary moons' distances and periods are worked out from.
+        var parent = config.MoonOf is null ? config : FindPlanet(planetName);
+        var moons = new List<MoonDefinition>(KnownMoons.Of(planetName));
+        if (parent is not null)
+        {
+            foreach (var mine in _settings.ImaginaryPlanets.Concat(_tourList))
+                if (mine.IsMoon && mine.MoonOf.Trim().Equals(planetName, StringComparison.OrdinalIgnoreCase)
+                    && mine.MoonDefinitionFor(parent) is { } moon)
+                    moons.Add(moon);
+        }
+        return moons
+            .Where(m => !m.Name.Equals(config.Planet.PlanetName, StringComparison.OrdinalIgnoreCase))
+            .DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     public double DistanceFromEarthLy => Sky.Planet.DistanceParsecs * Units.LightYearsPerParsec;

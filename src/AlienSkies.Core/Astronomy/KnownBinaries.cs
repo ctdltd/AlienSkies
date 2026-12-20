@@ -12,8 +12,21 @@ public sealed record CircumbinaryHost(string HostName, BinaryMember Primary, Bin
 {
     public double TotalMassSolar => Primary.MassSolar + Secondary.MassSolar;
 
+    /// <summary>Other names the pair goes by, such as its star catalog id ("HIP 23416").</summary>
+    public string[] Aliases { get; init; } = [];
+
+    /// <summary>True when <paramref name="name"/> is the pair's name or one of its aliases (case aside).</summary>
+    public bool IsCalled(string name) =>
+        HostName.Equals(name, StringComparison.OrdinalIgnoreCase) || Aliases.Any(a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The closest a planet can circle the pair and stay put.</summary>
+    public double StableOrbitAu => Orbit.StableCircumbinaryRadiusAu(Primary.MassSolar, Secondary.MassSolar);
+
     /// <summary>Set when the secondary is a black hole (<see cref="BlackHoles"/>): it gives no light and is never a sun.</summary>
     public BlackHoleBinary? BlackHole { get; init; }
+
+    /// <summary>Set when the secondary is a neutron star (<see cref="NeutronStars"/>): a tiny, faint point rather than a sun.</summary>
+    public NeutronStar? NeutronStar { get; init; }
 }
 
 /// <summary>
@@ -57,6 +70,52 @@ public static class KnownBinaries
             new BinaryMember("TOI-1338 A", 1.127, 1.299, 0.9988, 0.55),
             new BinaryMember("TOI-1338 B", 0.3128, 0.3134, 0.0012, 1.55),
             new BinaryOrbit(14.608559, 0.1288, 0.15603, 89.696, 0, 2.08, PeriapsisDays: 0)),
+
+        // ---- long eclipses ----
+        // Wide eclipsing pairs whose eclipses last weeks to years, hosts for imaginary planets that circle both stars.
+        // Keyed by catalog id as well, so a tour row naming the catalog star picks the pair up with the catalog's light.
+        // Light fractions are V-band estimates. Times of periastron are set so the eclipse seen from Earth falls on its
+        // observed date; where the argument of periastron isn't measured it is taken as 90° (eclipse at periastron).
+        // ε Aurigae: every 27 years the F supergiant is half hidden for nearly two years by a dark, edge-on disk of
+        // dust 7.6 AU long and about 1 AU thick round an unseen B star (mid-eclipse mid 2010; next 2036-38).
+        // Stefanik et al. 2010, Hoard et al. 2010 (masses 2.2 + 5.9 M☉). The disk is drawn as a dark round disc about as
+        // wide as the real one is thick, which hides about half the F star, as the real eclipse does (0.75 mag).
+        new("Epsilon Aurigae",
+            new BinaryMember("Epsilon Aurigae A", 2.2, 135, 0.9995, 0.54),
+            new BinaryMember("Epsilon Aurigae B (in its dust disk)", 5.9, 90, 0.0005, 1.6),
+            new BinaryOrbit(9896, 18.117, 0.227, 89, 0, 219.2, PeriapsisDays: 2954.0)) { Aliases = ["HIP 23416", "Almaaz", "eps Aur"] },
+        // VV Cephei: one of the largest stars known, a red supergiant some 1000 Sun-widths across, hides its blue
+        // companion for well over a year every 20.3 years (2017-19). Wright 1977, Bennett 2010; masses approximate.
+        new("VV Cephei",
+            new BinaryMember("VV Cephei A", 18, 1050, 0.90, 1.8),
+            new BinaryMember("VV Cephei B", 13, 8, 0.10, -0.25),
+            new BinaryOrbit(7430.5, 23.41, 0.346, 80, 0, 90, PeriapsisDays: 6684.1)) { Aliases = ["HIP 108317", "VV Cep"] },
+        // 31 Cygni: an orange supergiant passes in front of its B companion for about two months every 10.4 years,
+        // and the blue star's light shines through the giant's outer atmosphere on the way in and out.
+        new("31 Cygni",
+            new BinaryMember("31 Cygni A", 6.7, 180, 0.94, 1.4),
+            new BinaryMember("31 Cygni B", 4.7, 3.3, 0.06, -0.15),
+            new BinaryOrbit(3784.3, 10.696, 0.22, 88, 0, 90, PeriapsisDays: 5186.6)) { Aliases = ["HIP 99675", "omicron1 Cygni", "o1 Cyg"] },
+        // ζ Aurigae: the prototype of these giant-and-dwarf eclipses: the B star vanishes behind the orange supergiant
+        // for about 38 days every 2.7 years. Griffin 2005, Eaton et al. 2008.
+        new("Zeta Aurigae",
+            new BinaryMember("Zeta Aurigae A", 5.8, 148, 0.87, 1.5),
+            new BinaryMember("Zeta Aurigae B", 4.8, 3.9, 0.13, -0.15),
+            new BinaryOrbit(972.16, 4.219, 0.40, 87, 0, 90, PeriapsisDays: 7250.2)) { Aliases = ["HIP 23453", "Saclateni", "zet Aur"] },
+        // Algol, the "Demon Star": a dim orange subgiant passes in front of the bright B star for about ten hours every
+        // 2.87 days, and the pair's light drops to a third. Baron et al. 2012 (interferometric orbit), Richards 1993 for the
+        // light share; primary eclipse JD 2445641.5135 (GCVS). Its third star, Algol C, circles the pair every 1.86 years at
+        // 2.7 AU and is left out.
+        new("Algol",
+            new BinaryMember("Algol A", 3.17, 2.73, 0.93, -0.07),
+            new BinaryMember("Algol B", 0.70, 3.48, 0.07, 0.90),
+            new BinaryOrbit(2.8673043, 0.0685, 0, 98.7, 0, 270, PeriapsisDays: 2445641.5135 - 2451545)) { Aliases = ["HIP 14576", "Beta Persei", "bet Per"] },
+        // γ Persei: a yellow giant and an A star on a very eccentric 14.6-year orbit; the eclipse of November 2019,
+        // predicted by Griffin (2007), lasted about ten days.
+        new("Gamma Persei",
+            new BinaryMember("Gamma Persei A", 2.6, 21, 0.87, 0.80),
+            new BinaryMember("Gamma Persei B", 2.5, 2.4, 0.13, 0.05),
+            new BinaryOrbit(5346.6, 10.3, 0.785, 89, 0, 90, PeriapsisDays: 7250.2)) { Aliases = ["HIP 14328", "gam Per"] },
     ];
 
     /// <summary>The measured orbit of <paramref name="secondaryId"/> around <paramref name="primaryId"/>, either way round.</summary>
@@ -75,7 +134,7 @@ public static class KnownBinaries
     {
         string name = hostName.Trim();
         if (name.EndsWith(" AB", StringComparison.OrdinalIgnoreCase)) name = name[..^3].TrimEnd();
-        return Circumbinary.FirstOrDefault(c => c.HostName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return Circumbinary.FirstOrDefault(c => c.IsCalled(name));
     }
 
     public static IReadOnlyList<CircumbinaryHost> CircumbinaryHosts => Circumbinary;

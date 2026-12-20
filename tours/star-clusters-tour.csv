@@ -1,0 +1,45 @@
+#
+# Alien Skies tour: inside star clusters
+# ======================================
+#
+# Stand among the sisters of a star cluster, where dozens of stars that
+# formed together shine as bright as Sirius or brighter. The Ursa Major
+# group, five stars of the Big Dipper with Sirius on its fringe, is the
+# nearest cluster; then the Hyades, the V of Taurus; the Pleiades, the Seven
+# Sisters, from three of its brightest stars; the Beehive (Praesepe); the
+# Alpha Persei cluster round Mirfak; and IC 2602, the Southern Pleiades.
+# Ordered by distance.
+#
+# The tour ends 17,700 light-years away inside Omega Centauri, the Milky
+# Way's biggest globular cluster: ten million stars in a ball about 150
+# light-years across. From its core thousands of stars outshine Sirius and the
+# whole sky glows as bright as a moonlit night; from the edge the cluster
+# fills half the sky. None of its stars are in the star catalog, so Alien
+# Skies makes them up from a model of the cluster: their places are invented,
+# but how many there are, how bright and what colour follow the real cluster.
+# Three stops: the core, the half-light radius (30 light-years out) and the
+# outskirts (145 light-years out).
+#
+# In the open clusters, only stars bright enough for the star catalog are
+# drawn (down to about the 9th magnitude from Earth), so the hundreds of faint
+# red dwarfs a cluster also holds are missing, and skies more than about 500
+# light-years out look emptier than they really are.
+#
+# Planets are imaginary and sit where they get Earth's sunlight. See
+# docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Mizar,Mizar (imaginary)
+HIP 53910,Merak (imaginary)
+HIP 20894,Theta-2 Tauri (imaginary)
+Ain,Ain (imaginary)
+Prima Hyadum,Prima Hyadum (imaginary)
+HIP 17847,Atlas (imaginary)
+HIP 17702,Alcyone (imaginary)
+HIP 17608,Merope (imaginary)
+HIP 52419,Theta Carinae (imaginary)
+Mirfak,Mirfak (imaginary)
+HIP 42556,Epsilon Cancri (imaginary)
+Omega Centauri core,Omega Centauri (core),,,,,,,,201.69683,-47.47958,17711,K0V
+Omega Centauri halfway,Omega Centauri (half-light radius),,,,,,,,201.845,-47.47958,17711,G8V
+Omega Centauri outskirts,Omega Centauri (outskirts),,,,,,,,202.39,-47.47958,17711,K3V

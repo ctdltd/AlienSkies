@@ -21,6 +21,22 @@ public sealed class ImaginaryPlanet
     [Description("Shown in the Planet list and the info overlay. Blank = \"<star> (imaginary)\".")]
     public string Name { get; set; } = "";
 
+    [Category("Planet"), DisplayName("Size (Earth radii)")]
+    [Description("How big it is, which sets how bright it looks from its neighbours. 0 = Earth's size.")]
+    public double RadiusEarth { get; set; }
+
+    [Category("Moon"), DisplayName("Moon of")]
+    [Description("Blank = an ordinary planet round its Host star. A planet's name instead (from the catalog, such as eps Eri b, or another of your imaginary planets) makes this a moon of that planet: the planet hangs huge in the sky with its phases, passes in front of the sun, and Host star and the Orbit settings are ignored.")]
+    public string MoonOf { get; set; } = "";
+
+    [Category("Moon"), DisplayName("Moon distance (planet radii)")]
+    [Description("How far the moon circles from its planet's centre. 0 = 15 radii, Ganymede's distance from Jupiter, or closer when the star would pull a moon that far out away.")]
+    public double MoonDistancePlanetRadii { get; set; }
+
+    [Category("Moon"), DisplayName("Moon orbit tilt (°)")]
+    [Description("Tilt of the moon's orbit to its planet's orbit. 0 = the planet passes in front of the sun every moon orbit; a few degrees makes those eclipses seasonal.")]
+    public double MoonInclinationDeg { get; set; }
+
     [Category("Orbit"), DisplayName("Orbital radius (AU)")]
     [Description("0 = where it gets the same starlight Earth gets from the Sun.")]
     public double OrbitalRadiusAu { get; set; }
@@ -49,7 +65,12 @@ public sealed class ImaginaryPlanet
 
     /// <summary>The name used in the Planet list, the overlay and lookups.</summary>
     [Browsable(false), JsonIgnore]
-    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? $"{HostStar.Trim()} (imaginary)" : Name.Trim();
+    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name.Trim()
+        : IsMoon ? $"{MoonOf.Trim()} moon (imaginary)" : $"{HostStar.Trim()} (imaginary)";
+
+    /// <summary>True when this is a moon of another planet rather than a planet of its own.</summary>
+    [Browsable(false), JsonIgnore]
+    public bool IsMoon => !string.IsNullOrWhiteSpace(MoonOf);
 
     public override string ToString() => DisplayName;
 
@@ -72,16 +93,26 @@ public sealed class ImaginaryPlanet
     public ExoplanetSystem? ToSystem(IEnumerable<Star> catalog) =>
         (InventedStar ?? Star.Find(catalog, HostStar)) is { } host ? ExoplanetSystem.Imaginary(host, DisplayName) : null;
 
-    /// <summary>Full orbit and spin for an observer at the given spot, or null when the host star isn't in the catalog.</summary>
-    public PlanetConfig? ToConfig(IEnumerable<Star> catalog, double latitudeDeg, double longitudeDeg)
+    /// <summary>
+    /// Full orbit and spin for an observer at the given spot, or null when the host star isn't in the catalog. A moon
+    /// needs <paramref name="findPlanet"/> to look its planet up (by name, catalog or imaginary, returning that planet's
+    /// own config), and is null without it or when the planet isn't found.
+    /// </summary>
+    public PlanetConfig? ToConfig(IEnumerable<Star> catalog, double latitudeDeg, double longitudeDeg,
+                                  Func<string, PlanetConfig?>? findPlanet = null)
     {
+        if (IsMoon) return MoonConfig(findPlanet, latitudeDeg, longitudeDeg);
         if (ToSystem(catalog) is not { } system) return null;
         // Around a black hole binary the planet circles star and hole together, so it needs both masses and an
         // orbit wide enough to stay clear of the pair (Gaia BH1's star at 1.4 AU would otherwise sweep through it).
+        // The same goes for a neutron star with an ordinary partner (an X-ray binary such as Vela X-1).
         var blackHole = BlackHoles.For(system);
-        double mass = blackHole?.TotalMassSolar ?? system.HostMassSolar ?? 1.0;
+        // So does a known pair of ordinary stars (KnownBinaries), such as the long-eclipse binary ε Aurigae.
+        var neutronStar = blackHole is null ? NeutronStars.BinaryFor(system) : null;
+        var pair = KnownBinaries.CircumbinaryFor(system.HostName);
+        double mass = pair?.TotalMassSolar ?? blackHole?.TotalMassSolar ?? neutronStar?.TotalMassSolar ?? system.HostMassSolar ?? 1.0;
         double a = OrbitalRadiusAu > 0 ? OrbitalRadiusAu : system.SemiMajorAxisAu ?? 1.0;
-        if (blackHole is not null) a = System.Math.Max(a, blackHole.StableOrbitAu);
+        a = System.Math.Max(a, pair?.StableOrbitAu ?? blackHole?.StableOrbitAu ?? neutronStar?.StableOrbitAu ?? 0);
         double period = OrbitalPeriodDays > 0 ? OrbitalPeriodDays : PlanetConfig.KeplerPeriodDays(a, mass);
         bool locked = RotationMode switch
         {
@@ -91,7 +122,7 @@ public sealed class ImaginaryPlanet
         };
         return new PlanetConfig
         {
-            Planet = system with { SemiMajorAxisAu = a, OrbitalPeriodDays = period },
+            Planet = system with { SemiMajorAxisAu = a, OrbitalPeriodDays = period, PlanetRadiusEarth = SizeOrNull },
             SemiMajorAxisAu = a,
             OrbitalPeriodDays = period,
             Eccentricity = System.Math.Clamp(Eccentricity, 0, 0.99),
@@ -103,4 +134,60 @@ public sealed class ImaginaryPlanet
             LongitudeDeg = longitudeDeg,
         };
     }
+
+    private double? SizeOrNull => RadiusEarth > 0 ? RadiusEarth : null;
+
+    /// <summary>
+    /// This moon's orbit round <paramref name="parent"/> (the planet's own config, orbiting its star), or null when it
+    /// isn't a moon.
+    /// </summary>
+    public MoonDefinition? MoonDefinitionFor(PlanetConfig parent)
+    {
+        if (!IsMoon) return null;
+        // Where a candidate exomoon's paper fitted the planet's size, use that, so both moons see the same planet.
+        double parentRadius = KnownMoons.Of(parent.Planet.PlanetName).FirstOrDefault()?.ParentRadiusEarth
+                              ?? (parent.Planet.PlanetRadiusEarth is > 0 and var r ? r : 1.0);
+        double parentMass = MoonDefinition.EstimateMassEarth(parentRadius);
+        double distance = MoonDistancePlanetRadii > 0
+            ? MoonDistancePlanetRadii * parentRadius * MoonDefinition.EarthRadiusKm / MoonDefinition.KmPerAu
+            : MoonDefinition.DefaultDistanceAu(parentRadius,
+                MoonDefinition.HillRadiusAu(parent.SemiMajorAxisAu, parent.Eccentricity, parentMass, parent.Planet.CentralMassSolar));
+        return new MoonDefinition(DisplayName, parent.Planet.PlanetName, parentRadius, RadiusEarth > 0 ? RadiusEarth : 1.0,
+                                  distance, MoonDefinition.PeriodFor(distance, parentMass),
+                                  System.Math.Clamp(MoonInclinationDeg, -90, 90));
+    }
+
+    private PlanetConfig? MoonConfig(Func<string, PlanetConfig?>? findPlanet, double latitudeDeg, double longitudeDeg)
+    {
+        // Moons of moons aren't supported: the planet must circle a star.
+        if (findPlanet?.Invoke(MoonOf.Trim()) is not { MoonOf: null } parent) return null;
+        var moon = MoonDefinitionFor(parent)!;
+        bool locked = RotationMode != RotationMode.Free; // big moons are locked to their planets, as all of ours are
+        return MoonConfigFor(parent, moon, latitudeDeg, longitudeDeg, isImaginary: true, locked,
+                             RotationPeriodHours == 0 ? 24 : RotationPeriodHours, ObliquityDeg);
+    }
+
+    /// <summary>
+    /// Standing on <paramref name="moon"/> of <paramref name="parent"/>: the parent's orbit round the star, the moon's
+    /// round the planet. A locked moon gets no axial tilt (real ones have almost none, and a tilt would swing the planet
+    /// up and down its sky every orbit).
+    /// </summary>
+    public static PlanetConfig MoonConfigFor(PlanetConfig parent, MoonDefinition moon, double latitudeDeg, double longitudeDeg,
+                                             bool isImaginary, bool locked = true, double rotationHours = 24, double obliquityDeg = 0) =>
+        new()
+        {
+            Planet = parent.Planet with { PlanetName = moon.Name, PlanetRadiusEarth = moon.RadiusEarth, IsImaginary = isImaginary },
+            SemiMajorAxisAu = parent.SemiMajorAxisAu,
+            OrbitalPeriodDays = parent.OrbitalPeriodDays,
+            Eccentricity = parent.Eccentricity,
+            InclinationDeg = parent.InclinationDeg,
+            AscendingNodeDeg = parent.AscendingNodeDeg,
+            ArgumentOfPeriapsisDeg = parent.ArgumentOfPeriapsisDeg,
+            ObliquityDeg = locked ? 0 : obliquityDeg,
+            TidallyLocked = locked,
+            RotationPeriodHours = rotationHours,
+            LatitudeDeg = latitudeDeg,
+            LongitudeDeg = longitudeDeg,
+            MoonOf = moon,
+        };
 }

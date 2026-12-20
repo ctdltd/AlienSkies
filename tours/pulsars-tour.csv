@@ -1,0 +1,34 @@
+#
+# Alien Skies tour: pulsars
+# =========================
+#
+# Planets round pulsars, the spinning neutron stars left by supernovae. The
+# first planets ever found beyond the Sun circle PSR B1257+12 (1992), and
+# their sun is no sun at all: a ball 24 km across, far too small to show a
+# disc, that shines as one blue-white point as bright as our full Moon. The
+# sky stays dark all day. The pulsar's radio beams sweep round hundreds of
+# times a second; Alien Skies draws them as faint light, slowed down (see
+# "Pulsar beam turn" in settings), and the star flashes when a beam points
+# your way. The last three rows give imaginary planets to famous lone
+# pulsars: the Crab, which also flashes in visible light, Vela and Geminga.
+# Ordered by distance.
+#
+# The real planets copy their published orbits and keep the planet
+# catalog's names: PSR B1257+12 b, c and d are Draugr, Poltergeist and
+# Phobetor; PSR J1719-1438 b is the "diamond planet", the stripped core of a
+# white dwarf; PSR B0329+54 b is disputed; Methuselah, 13 billion years old,
+# circles the pulsar and a white dwarf (not drawn) in the globular cluster M4. None of these stars are in
+# the star catalog, so each row gives the position, distance and
+# spectral_type "pulsar". See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+PSR J2322-2650,PSR J2322-2650 b,0.0102,0.322964,0.0017,,,,,350.6443,-26.8495,750.2,pulsar
+Geminga,Geminga (imaginary),,,,,,,,98.4756,17.7702,815.4,pulsar
+Vela Pulsar,Vela Pulsar (imaginary),,,,,,,,128.8359,-45.1764,936.1,pulsar
+PSR B0329+54,PSR B0329+54 b,10.26,10140,0.236,,,,,53.2473,54.5792,1646.8,pulsar
+PSR B1257+12,PSR B1257+12 b,0.19,25.262,0,50,,,,195.0149,12.6824,1956.9,pulsar
+PSR B1257+12,PSR B1257+12 c,0.36,66.5419,0.0186,53,,,,195.0149,12.6824,1956.9,pulsar
+PSR B1257+12,PSR B1257+12 d,0.46,98.2114,0.0264,47,,,,195.0149,12.6824,1956.9,pulsar
+PSR J1719-1438,PSR J1719-1438 b,0.0044,0.090706,0.06,,,,,259.7920,-14.6336,3913.9,pulsar
+PSR B1620-26,Methuselah (PSR B1620-26 b),23,36525,,55,,,,245.9093,-26.5316,6030,pulsar
+Crab Pulsar,Crab Pulsar (imaginary),,,,,,,,83.6331,22.0145,6197,pulsar

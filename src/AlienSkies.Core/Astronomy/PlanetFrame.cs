@@ -33,6 +33,10 @@ public sealed class PlanetFrame
 
     public PlanetConfig Config => _c;
     public Vector3d OrbitNormal => _orbitNormal;
+    /// <summary>Unit vector toward the orbit's ascending node on Earth's sky plane.</summary>
+    public Vector3d OrbitNode => _node;
+    /// <summary>Unit vector in the orbit plane, 90° ahead of <see cref="OrbitNode"/>.</summary>
+    public Vector3d OrbitInPlane => _inPlane;
     public Vector3d SpinPole => _pole;
 
     /// <summary>
@@ -53,17 +57,25 @@ public sealed class PlanetFrame
         _orbitNormal = (-los * System.Math.Cos(inc) - perp * System.Math.Sin(inc)).Normalized();
         _inPlane = Vector3d.Cross(_orbitNormal, _node).Normalized();
 
+        // A moon spins about its own orbit round the planet, which may be tilted from the planet's orbit.
+        var (spinNode, spinInPlane, spinNormal) = config.MoonOf is { } moon ? moon.Basis(this) : (_node, _inPlane, _orbitNormal);
         double obl = config.ObliquityDeg * Units.Deg, oblAz = config.ObliquityAzimuthDeg * Units.Deg;
-        _pole = (_orbitNormal * System.Math.Cos(obl)
-               + (_node * System.Math.Cos(oblAz) + _inPlane * System.Math.Sin(oblAz)) * System.Math.Sin(obl)).Normalized();
+        _pole = (spinNormal * System.Math.Cos(obl)
+               + (spinNode * System.Math.Cos(oblAz) + spinInPlane * System.Math.Sin(oblAz)) * System.Math.Sin(obl)).Normalized();
 
         // Equatorial reference axis: the node direction projected onto the body's equator.
-        var e1 = _node - _pole * Vector3d.Dot(_node, _pole);
-        if (e1.Length < 1e-6) e1 = _inPlane - _pole * Vector3d.Dot(_inPlane, _pole);
+        var e1 = spinNode - _pole * Vector3d.Dot(spinNode, _pole);
+        if (e1.Length < 1e-6) e1 = spinInPlane - _pole * Vector3d.Dot(spinInPlane, _pole);
         _eq1 = e1.Normalized();
         _eq2 = Vector3d.Cross(_pole, _eq1).Normalized();
 
-        if (config.TidallyLocked)
+        if (config.TidallyLocked && config.MoonOf is { } lockedMoon)
+        {
+            // Locked to the planet: longitude 0 faces it, so the zenith there points back along the moon's offset.
+            _rotationPeriodDays = lockedMoon.PeriodDays;
+            _rotationPhase0 = System.Math.PI + lockedMoon.OrbitAngle(0);
+        }
+        else if (config.TidallyLocked)
         {
             _rotationPeriodDays = config.OrbitalPeriodDays;
             _rotationPhase0 = System.Math.PI + config.ArgumentOfPeriapsisDeg * Units.Deg; // longitude 0 faces the star
@@ -75,8 +87,18 @@ public sealed class PlanetFrame
         }
     }
 
-    /// <summary>Planet position relative to its host star, in AU (Keplerian, no perturbations).</summary>
-    public Vector3d PlanetOffsetAu(double tDays)
+    /// <summary>
+    /// The viewer's world relative to its host star, in AU: the planet, or for a moon, the planet plus the moon's offset
+    /// from it.
+    /// </summary>
+    public Vector3d PlanetOffsetAu(double tDays) =>
+        _c.MoonOf is { } moon ? ParentOffsetAu(tDays) + moon.OffsetAu(tDays, this) : ParentOffsetAu(tDays);
+
+    /// <summary>
+    /// The planet on the orbit round the star, relative to the star, in AU (Keplerian, no perturbations): the viewer's
+    /// own planet, or the planet a moon circles.
+    /// </summary>
+    public Vector3d ParentOffsetAu(double tDays)
     {
         double e = _c.Eccentricity, a = _c.SemiMajorAxisAu;
         double meanAnomaly = 2 * System.Math.PI * tDays / _c.OrbitalPeriodDays;

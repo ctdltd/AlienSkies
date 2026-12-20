@@ -1,0 +1,44 @@
+#
+# Alien Skies tour: moons of giant planets
+# ========================================
+#
+# Stand on an imaginary moon of a real giant planet and watch the planet
+# hang in the sky: it waxes and wanes as the moon goes round, and passes in
+# front of the sun once every moon orbit, darkening the sky. Each moon is
+# locked facing its planet, like our Moon and Jupiter's big moons, so the
+# planet stays put while the sun and stars wheel past. Tour mode puts you at
+# a random spot, so on some stops the planet is below the horizon: try the
+# planet-facing side (longitude 0) in settings to see it overhead.
+#
+# Rows need no star: moon_of names the planet, which brings its star along.
+# moon_distance is in planet radii (blank = 15, Ganymede's distance from
+# Jupiter, or closer when the star would pull a moon that far away),
+# moon_tilt tilts the moon's orbit (0 = an eclipse every orbit) and radius
+# is the moon's size in Earth radii. See docs/TOUR-LIST.md for the format.
+#
+star,planet,moon_of,moon_distance,moon_tilt,radius
+# Epsilon Eridani b: the nearest giant planet to us, 10.5 light-years away
+,Eridani Ia,eps Eri b,,,
+# 47 Ursae Majoris b: a Jupiter round a Sun-like star, a little farther out than Mars is from the Sun
+,Ursa Ia,47 UMa b,,,0.9
+# Upsilon Andromedae d: in its star's habitable zone, on an eccentric orbit
+,Andromeda Ia,ups And d,10,,1.1
+# HD 28185 b: a giant on a near-circular orbit in the habitable zone of a Sun-like star
+,Eridanus Pandora,HD 28185 b,,,1.0
+# 55 Cancri f: in the habitable zone of a star with five known planets
+,Cancri Fa,55 Cnc f,,,
+# Kepler-16 b: a Saturn round two suns, the real Tatooine
+,Kepler-16 b I,Kepler-16 b,,,0.7
+# TOI-1338 b: another circumbinary giant
+,TOI-1338 b I,TOI-1338 b,,,
+# Gamma Cephei b: a giant in a binary star system
+,Errai Ia,gam Cep b,,,
+# Beta Pictoris b: a young, still-glowing giant 10 AU from a bright white star
+,Pictoris Ia,bet Pic b,25,,
+# 51 Pegasi b: the first planet found round a Sun-like star, a hot Jupiter filling a third of the sky
+,Pegasus Ia,51 Peg b,,,0.5
+# Tau Bootis b: a hot Jupiter round a bright F star
+,Bootis Ia,tau Boo b,,,0.5
+# Kepler-1625 b and Kepler-1708 b: the two best candidate exomoons share these skies
+,Kepler-1625 b II,Kepler-1625 b,15,,0.6
+,Kepler-1708 b II,Kepler-1708 b,25,,0.6

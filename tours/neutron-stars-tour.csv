@@ -1,0 +1,32 @@
+#
+# Alien Skies tour: neutron stars
+# ===============================
+#
+# Neutron stars with a partner. In most of these systems an ordinary star
+# circles a neutron star, and each imaginary planet circles the two
+# together: the star is its sun, and the neutron star a tiny, intensely
+# hot point beside it. Where the star spills gas onto it (Scorpius X-1,
+# Hercules X-1, Cygnus X-2) a glowing accretion disk surrounds the point;
+# where it pulses (Vela X-1, Centaurus X-3, PSR B1259-63) its beams are
+# drawn sweeping round. Gaia NS1 is a quiet one, found in 2024 by the wobble
+# of its Sun-like star. The first row is RX J1856.5-3754, the nearest
+# neutron star ever seen in visible light, on its own. Ordered by distance.
+#
+# Planets are imaginary and sit where they get Earth's sunlight, or farther
+# out where that would be inside the pair's unstable zone. None of these
+# stars are named in the star catalog, so each row gives its position,
+# distance and spectral type (X Persei's and Vela X-1's distances are the
+# star catalog's, so it doesn't show the same star twice). See
+# docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+RX J1856.5-3754,RX J1856.5-3754 (imaginary),,,,,,,,284.1463,-37.9085,401.2,neutron star
+X Persei,X Persei (imaginary),,,,,,,,58.8462,31.0458,1393.8,O9.5III
+Gaia NS1,Gaia NS1 (imaginary),,,,,,,,218.0862,-10.3664,2397.4,G0IV
+Vela X-1,Vela X-1 (imaginary),,,,,,,,135.5286,-40.5547,3469.8,B0.5Ia
+PSR J1023+0038,PSR J1023+0038 (imaginary),,,,,,,,155.9487,0.6447,4461.8,G5V
+PSR B1259-63,PSR B1259-63 (imaginary),,,,,,,,195.6985,-63.8357,8480.1,O9.5V
+Scorpius X-1,Scorpius X-1 (imaginary),,,,,,,,244.9795,-15.6402,9132.4,K4IV
+Hercules X-1,Hercules X-1 (imaginary),,,,,,,,254.4575,35.3424,19895.5,A7IV
+Centaurus X-3,Centaurus X-3 (imaginary),,,,,,,,170.3129,-60.6238,20874.0,O6.5II
+Cygnus X-2,Cygnus X-2 (imaginary),,,,,,,,326.1715,38.3214,23484.3,A9III

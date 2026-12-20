@@ -7,6 +7,7 @@ public static class Units
     public const double ParsecsPerAu = 1.0 / AuPerParsec;
     public const double LightYearsPerParsec = 3.261_563_78;
     public const double SolarRadiusAu = 0.004_650_47;
+    public const double EarthMassesPerSolarMass = 332_946.0;
 
     /// <summary>Absolute visual magnitude of the Sun.</summary>
     public const double SunAbsoluteV = 4.83;

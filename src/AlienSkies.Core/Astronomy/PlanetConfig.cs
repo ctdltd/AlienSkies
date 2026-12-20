@@ -40,6 +40,14 @@ public sealed class PlanetConfig
     /// <summary>Sidereal rotation period in hours (ignored when tidally locked). Negative = retrograde.</summary>
     public double RotationPeriodHours { get; init; } = 24.0;
 
+    // ---- Moon --------------------------------------------------------------
+    /// <summary>
+    /// Set when the viewer stands on a moon: the orbit above is then the parent planet's, round the star, and the viewer
+    /// circles the planet on this one. A tidally locked moon keeps its face to the planet, not the star, so the planet
+    /// hangs still in its sky while the sun crosses it once per moon orbit.
+    /// </summary>
+    public MoonDefinition? MoonOf { get; init; }
+
     // ---- Observer ----------------------------------------------------------
     public double LatitudeDeg { get; init; } = 30.0;
 
