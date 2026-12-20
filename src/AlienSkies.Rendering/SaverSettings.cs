@@ -188,10 +188,11 @@ public sealed class SaverSettings
     public double LabelMagnitudeLimit { get; set; } = 1.5;
 
     [Category("4. View"), DisplayName("Mark our Sun")]
+    [Description("Ring and label our Sun wherever it is in the sky, with the constellation it sits in. When it is out of view an arrow at the screen edge shows which way to look, and when it is below the horizon a dashed ring marks where it is under the ground.")]
     public bool MarkSol { get; set; } = true;
 
     [Category("4. View"), DisplayName("Show info overlay")]
-    [Description("Planet name, distance from Earth, the suns, the sibling planets, and where our Sun is, with an arrow at the screen edge when it is out of view.")]
+    [Description("Planet name, distance from Earth, the suns, the sibling planets, and where our Sun is: its direction, the constellation it sits in and how it ranks among the night-sky stars.")]
     public bool ShowInfo { get; set; } = true;
 
     [Category("4. View"), DisplayName("Drift info overlay")]

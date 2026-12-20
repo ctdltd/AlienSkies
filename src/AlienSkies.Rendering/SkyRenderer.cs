@@ -100,11 +100,8 @@ public sealed partial class SkyRenderer : IDisposable
         }
         if (scene.Starship is { } ship) DrawStarship(canvas, size, ship, cam, density);
         if (s.ShowGround) DrawGround(canvas, cam, size, day);
-        if (s.ShowInfo)
-        {
-            float infoTop = DrawInfo(canvas, size, scene, horizon, suns, s.MarkSol, s.DriftInfo, density);
-            if (s.MarkSol) DrawSolPointer(canvas, size, scene, horizon, cam, infoTop, density);
-        }
+        float infoTop = s.ShowInfo ? DrawInfo(canvas, size, scene, horizon, suns, s.MarkSol, s.DriftInfo, density) : size.Height;
+        if (s.MarkSol) DrawSolPointer(canvas, size, scene, horizon, cam, infoTop, s.ShowGround, density);
     }
 
     private void DrawStars(SKCanvas canvas, SkyScene scene, HorizonBasis horizon, Camera cam,
@@ -150,6 +147,7 @@ public sealed partial class SkyRenderer : IDisposable
                 _fill.Color = SolGold;
                 float x = p.X + 12 * density;
                 string detail = $"{ly:#,0.#} ly · mag {star.ApparentMagnitude:0.0}";
+                if (SolFactsFor(scene).Figure is string figure) detail += $" · in {figure}";
                 canvas.DrawText("Sun (Sol)", x, p.Y - 1 * density, SKTextAlign.Left, labelFont, _fill);
                 canvas.DrawText(detail, x, p.Y + labelFont.Spacing - 1 * density, SKTextAlign.Left, labelFont, _fill);
                 ReserveLabel("Sun (Sol)", x, p.Y - 1 * density, labelFont);
@@ -254,7 +252,7 @@ public sealed partial class SkyRenderer : IDisposable
         {
             var (alt, az) = horizon.ToHorizontal(sol.Direction);
             string where = alt < 0 ? "below the horizon" : $"azimuth {az / Units.Deg:0}°, altitude {alt / Units.Deg:0}°";
-            lines.Add($"Sun (Sol): {where}  ·  this light left it {sol.DistanceParsecs * Units.LightYearsPerParsec:#,0.#} years ago");
+            lines.Add($"Sun (Sol): {where}{SolDescription(scene)}  ·  this light left it {sol.DistanceParsecs * Units.LightYearsPerParsec:#,0.#} years ago");
         }
 
         using var font = new SKFont(_typeface, 13 * density);
