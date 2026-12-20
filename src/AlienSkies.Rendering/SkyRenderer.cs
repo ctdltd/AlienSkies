@@ -73,12 +73,15 @@ public sealed partial class SkyRenderer : IDisposable
         // Daylight washes stars out. "Stars in daylight" holds back part of that wash, for the stars only:
         // the sky itself still brightens, so the stars show over a blue sky.
         double starDay = day * (1 - Math.Clamp(s.StarsInDaylight, 0, 1));
-        double limit = s.LimitingMagnitude - starDay * (s.LimitingMagnitude + 3.5);
+        // Inside a globular cluster its glow brightens the whole sky, so the eye sees fewer faint stars.
+        double darkLimit = s.LimitingMagnitude - (scene.Sky.Cluster?.LeastLimitDrop ?? 0);
+        double limit = darkLimit - starDay * (darkLimit + 3.5);
 
         var cam = new Camera(size, s.ViewAzimuthDeg + azimuthOffsetDeg, s.ViewAltitudeDeg, s.FieldOfViewDeg);
         _placedNames.Clear();
 
         if (s.ShowMilkyWay) DrawMilkyWay(canvas, size, scene, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
+        if (scene.Sky.Cluster is { } cluster) DrawClusterGlow(canvas, size, cluster, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
         // Stars kept through daylight need to stand out against a blue sky, not blend into it.
         _daylightStarBoost = (float)Math.Max(0, day - starDay);
         if (s.ShowOrbitPlane) DrawOrbitPlane(canvas, scene, horizon, cam, starDay, density);
@@ -140,6 +143,16 @@ public sealed partial class SkyRenderer : IDisposable
                     _fill.Color = new SKColor(20, 30, 60, (byte)(70 * k));
                     canvas.DrawCircle(p, r + 1.2f * density, _fill);
                 }
+                if (star.ApparentMagnitude < BrightStarHalo)
+                {
+                    // Brighter than any star in Earth's sky (a giant a fraction of a light-year off, inside a globular
+                    // cluster): a soft halo, growing with brightness, so it doesn't stop at the size cap.
+                    float halo = r * (float)Math.Min(1.6 + 0.35 * (BrightStarHalo - star.ApparentMagnitude), 5);
+                    _fill.Color = color.WithAlpha((byte)(alpha * 0.16));
+                    canvas.DrawCircle(p, halo, _fill);
+                    _fill.Color = color.WithAlpha((byte)(alpha * 0.22));
+                    canvas.DrawCircle(p, (r + halo) * 0.5f, _fill);
+                }
                 _fill.Color = color.WithAlpha(alpha);
                 canvas.DrawCircle(p, r, _fill);
             }
@@ -169,6 +182,9 @@ public sealed partial class SkyRenderer : IDisposable
             }
         }
     }
+
+    /// <summary>Stars brighter than this magnitude get a halo (Sirius, the brightest from Earth, is −1.5).</summary>
+    private const double BrightStarHalo = -3;
 
     private float _daylightStarBoost;
     private SKColor _skyColor = NightSky;
@@ -258,7 +274,10 @@ public sealed partial class SkyRenderer : IDisposable
             $"Lat {c.LatitudeDeg:0.#}°  Lon {c.LongitudeDeg:0.#}°  ·  {orbit}  ·  {spin}  ·  " +
             $"{LocalTimeText(scene, horizon, suns[0])}  ·  {suns[0].Name} at {suns[0].Altitude / Units.Deg:0}° altitude, mag {suns[0].Magnitude:0.0}",
         };
-        if (scene.Sky.IsSparse)
+        if (scene.Sky.Cluster is { } inCluster)
+            lines.Add($"Inside {inCluster.Cluster.Name}: {inCluster.Stars.Count:#,0} of its brightest stars are drawn where a model of the cluster " +
+                      "puts them (made-up places, real numbers); the glow is the millions more");
+        else if (scene.Sky.IsSparse)
             lines.Add("Far from Earth: our star catalogs miss many of the stars near here, so this sky looks emptier than it is");
         string[] ordinals = ["Second", "Third", "Fourth", "Fifth"];
         foreach (var (sun, i) in suns.Skip(1).Select((s, i) => (s, i)))
@@ -371,6 +390,7 @@ public sealed partial class SkyRenderer : IDisposable
         _milkyWaySurface?.Dispose();
         DisposeBlackHole();
         DisposeNeutronStar();
+        DisposeClusterGlow();
         _typeface.Dispose();
     }
 
@@ -407,6 +427,10 @@ public sealed partial class SkyRenderer : IDisposable
         /// <summary>Which way to turn toward a direction on screen (+x right, +y down), even when it is behind the camera.</summary>
         public SKPoint ScreenDirection(Vector3d local) =>
             new((float)Vector3d.Dot(local, _right), -(float)Vector3d.Dot(local, _up));
+
+        /// <summary>The local direction seen at a pixel: the inverse of <see cref="Project"/>.</summary>
+        public Vector3d Unproject(float px, float py) =>
+            (_forward * Focal + _right * (px - _cx) + _up * (_cy - py)).Normalized();
 
         public SKPoint? Project(Vector3d local)
         {

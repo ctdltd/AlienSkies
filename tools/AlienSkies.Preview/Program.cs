@@ -15,6 +15,7 @@ using SkiaSharp;
 //        [--look-at-sun 1] turns the view to the planet's sun (the host star), e.g. to watch an eclipse
 //        [--moon-of "eps Eri b" [--name "Pandora"] [--moon-distance 15] [--moon-tilt 0] [--radius 1]] stands on an imaginary moon of a planet
 //        [--moons 1] [--look-at-parent 1] turns the view to the planet a moon circles (or with --planet, its first moon)
+//        [--look-at-cluster 1] turns the view to the centre of the globular cluster the planet is inside (Omega Centauri)
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -136,6 +137,19 @@ if (D("look-at-parent", 0) != 0)
     settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"Looking at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°");
+}
+if (D("look-at-cluster", 0) != 0)
+{
+    double t = scene.TimeDays;
+    if (scene.Sky.Cluster is not { } cluster || cluster.Offset.Length < 1e-6)
+    {
+        Console.Error.WriteLine($"{scene.Sky.Planet.PlanetName} isn't inside a globular cluster, away from its centre.");
+        return 1;
+    }
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(-cluster.Offset.Normalized());
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"{cluster.Cluster.Name}'s centre at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {cluster.Offset.Length:0.#} pc away");
 }
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer
