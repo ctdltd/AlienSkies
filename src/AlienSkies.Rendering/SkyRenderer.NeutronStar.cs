@@ -72,7 +72,7 @@ public sealed partial class SkyRenderer
         if (s.LabelMagnitudeLimit > -30 && (!s.ShowGround || local.Z > 0) && cam.Project(local) is SKPoint p)
         {
             using var font = new SKFont(_typeface, 12 * density);
-            string label = $"{ns.Name} {(ns.IsPulsar ? "pulsar" : "neutron star")}";
+            string label = $"{ns.Name} {ns.Kind}";
             float x = p.X + 10 * density, y = p.Y - 8 * density;
             _fill.Color = new SKColor(190, 200, 255, 190);
             canvas.DrawText(label, x, y, SKTextAlign.Left, font, _fill);
@@ -169,7 +169,7 @@ public sealed partial class SkyRenderer
     {
         if (_neutronSighting is not { } seen) return null;
         var (ns, dist, turn, enlarged) = seen;
-        string what = ns.IsPulsar ? "Pulsar" : "Neutron star";
+        string what = char.ToUpperInvariant(ns.Kind[0]) + ns.Kind[1..];
         string spin = ns.SpinPeriodSeconds is double p
             ? p < 1 ? $", spins {1 / p:#,0} times a second" : $", spins once every {p:0.##} s"
             : "";

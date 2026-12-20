@@ -12,6 +12,7 @@ using SkiaSharp;
 //        [--tour-list planets.csv] starts on the list's first planet (or --planet one of its planets) and reports skipped rows
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
 //        [--look-at-neutron-star 1] turns the view to a neutron star or pulsar; [--beam-turn 4] seconds per pulsar beam turn, [--beam-clock 1.3] seconds on the beam clock
+//        [--look-at-sun 1] turns the view to the planet's sun (the host star), e.g. to watch an eclipse
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -82,6 +83,15 @@ if (D("look-at-black-hole", 0) != 0)
     settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"Black hole at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {hole.DistanceAu:0.##} AU away");
+}
+if (D("look-at-sun", 0) != 0)
+{
+    double t = scene.TimeDays;
+    var sun = scene.Sky.SunsFromPlanet(scene.Frame.PlanetOffsetAu(t), t)[0];
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(sun.Direction);
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"{sun.Name} at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {sun.VisibleFraction:P0} of its disc showing");
 }
 if (D("look-at-neutron-star", 0) != 0)
 {

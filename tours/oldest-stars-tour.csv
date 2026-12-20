@@ -1,0 +1,35 @@
+#
+# Alien Skies tour: the oldest stars
+# ==================================
+#
+# Stars born when the universe was young, before many supernovae had made
+# heavy elements, so they hold a hundredth to a ten-millionth of the Sun's
+# iron. HD 140283, the "Methuselah star", is about 12 to 14.5 billion years
+# old; SMSS J0313-6708 has the least iron ever measured; HE 1523-0901 and
+# Sneden's Star were dated by their uranium and thorium, like rocks.
+# Kepler-444 has five rocky planets 11 billion years old. Many are halo
+# stars only passing through our part of the galaxy on long, tilted orbits,
+# so from nearby ones the sky looks much like ours today. Ordered by
+# distance.
+#
+# The farthest use published distances, since the star catalog doesn't
+# have them. Skies more than about 500 light-years out look emptier than
+# they really are, because the catalog only holds stars bright from Earth.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 24186,Kapteyn's Star (imaginary)
+HIP 5336,Mu Cassiopeiae (imaginary)
+HIP 57939,Groombridge 1830 (imaginary)
+HIP 94931,Kepler-444 (imaginary)
+HIP 76976,HD 140283 Methuselah (imaginary)
+HIP 48152,HD 84937 (imaginary)
+HIP 68594,HD 122563 (imaginary)
+HIP 85487,BD+17 3248 (imaginary)
+2MASS J18082002-5104378,2MASS J1808-5104 (imaginary),,,,,,,,272.0834,-51.0772,1950,G5IV
+SMSS J0313-6708,SMSS J0313-6708 (imaginary),,,,,,,,48.2515,-67.1443,6000,K1III
+HE 1523-0901,HE 1523-0901 (imaginary),,,,,,,,231.5046,-9.1939,7500,K0III
+Sneden's Star,Sneden's Star (imaginary),,,,,,,,334.2569,-16.6575,15300,K0III

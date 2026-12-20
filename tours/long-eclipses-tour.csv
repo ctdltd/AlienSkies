@@ -1,0 +1,26 @@
+#
+# Alien Skies tour: long eclipses
+# ===============================
+#
+# Pairs of stars that take turns hiding each other, for days to years at a
+# time. Epsilon Aurigae holds the record among bright stars: every 27 years
+# a dark disk of dust round an unseen companion covers half of it for
+# nearly two years (next in 2036-38). In VV Cephei, Zeta Aurigae and 31
+# Cygni a blue star disappears for months behind a supergiant hundreds or
+# a thousand times the Sun's width, and Gamma Persei's ten-day eclipse comes
+# only once in 14.6 years. Ordered by distance.
+#
+# Each planet circles both stars, far enough out to keep a stable orbit, and
+# in the plane of their orbit, so it sees the eclipses too; they come round
+# once each turn of the pair, at different dates from Earth's. Epsilon
+# Aurigae's disk is drawn as a dark round disc. Distances are the star
+# catalog's.
+#
+# See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 14328,Gamma Persei (imaginary),,,,89
+Saclateni,Zeta Aurigae (imaginary),,,,87
+HIP 99675,31 Cygni (imaginary),,,,88
+HIP 23416,Epsilon Aurigae (imaginary),,,,89
+HIP 108317,VV Cephei (imaginary),,,,80

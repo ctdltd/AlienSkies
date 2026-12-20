@@ -25,9 +25,12 @@ namespace AlienSkies.Core.Astronomy;
 /// <param name="Orbit">The neutron star's orbit around <paramref name="Star"/> (relative orbit, secondary = neutron star).</param>
 /// <param name="DiskGlow">How bright its accretion disk looks: 0 for none (wind-fed or dormant), 1 for a bright
 /// persistent X-ray source such as Sco X-1.</param>
+/// <param name="Magnetar">True for a magnetar: a young neutron star with a field of 10¹⁰ to 10¹¹ tesla, a thousand
+/// times a radio pulsar's, which powers its X-rays and giant flares.</param>
 public sealed record NeutronStar(
     string Name, string[] Aliases, double RaDeg, double DecDeg, double MassSolar, double RadiusKm, double AbsoluteV,
-    double ColorBV, double? SpinPeriodSeconds, BinaryMember? Star = null, BinaryOrbit? Orbit = null, double DiskGlow = 0)
+    double ColorBV, double? SpinPeriodSeconds, BinaryMember? Star = null, BinaryOrbit? Orbit = null, double DiskGlow = 0,
+    bool Magnetar = false)
 {
     public const double SolarRadiusKm = 695_700;
 
@@ -42,6 +45,9 @@ public sealed record NeutronStar(
 
     /// <summary>True for a neutron star seen to pulse: the overlay calls it a pulsar and its beams are drawn.</summary>
     public bool IsPulsar => SpinPeriodSeconds is > 0;
+
+    /// <summary>What to call it: "magnetar", "pulsar" or "neutron star".</summary>
+    public string Kind => Magnetar ? "magnetar" : IsPulsar ? "pulsar" : "neutron star";
 
     /// <summary>True when the neutron star has an ordinary star for a partner, and the planet circles them both.</summary>
     public bool IsBinary => Star is not null && Orbit is not null;
@@ -92,7 +98,7 @@ public sealed record NeutronStar(
 }
 
 /// <summary>
-/// Known neutron stars: pulsars with planets, a few famous lone pulsars, and X-ray binaries with a measured orbit.
+/// Known neutron stars: pulsars with planets, a few famous lone pulsars, magnetars, and X-ray binaries with a measured orbit.
 /// Surface temperatures are measured where they could be, otherwise typical for the star's age (old millisecond
 /// pulsars about 10⁵ K, after PSR J0437−4715's ultraviolet glow). Ascending nodes nobody has measured are 0, and
 /// periastron times that don't matter (near-circular orbits) are 0.
@@ -105,6 +111,9 @@ public static class NeutronStars
         new(periodDays, BlackHoleBinary.KeplerAu(periodDays, totalMass), 0, inclinationDeg, 0, 0, 0);
 
     private static readonly double OldMsp = NeutronStar.ThermalAbsoluteV(Km, 1.2e5);
+
+    /// <summary>A magnetar's surface, about 4 million K: M_V about 18.</summary>
+    private static readonly double Magnetic = NeutronStar.ThermalAbsoluteV(Km, 4e6);
 
     private static readonly NeutronStar[] All =
     [
@@ -131,6 +140,37 @@ public static class NeutronStars
         // RX J1856.5−3754, the nearest neutron star seen in visible light: 123 pc (Walter et al. 2010), V 25.7, a bare
         // 600 000 K surface. Its X-rays pulse every 7 s, but it is no radio pulsar.
         new("RX J1856.5-3754", ["RX J1856"], 284.1463, -37.9085, 1.4, Km, 20.2, NeutronStar.HotColorBV, null),
+
+        // ---- magnetars ----
+        // Neutron stars whose magnetic field, not their spin, powers them. All turn slowly (1 to 11 s) and are young.
+        // Their surfaces glow at about 0.35 keV (4 million K, Olausen & Kaspi 2014); seen from nearby that is all the
+        // visible light most of them give. Distances and spins from the McGill magnetar catalogue (Olausen & Kaspi 2014).
+        // SGR 1806−20: the giant flare of 27 December 2004, the brightest burst ever recorded from beyond the Sun,
+        // briefly lit Earth's upper atmosphere from 8.7 kpc away.
+        new("SGR 1806-20", ["SGR 1806−20"], 272.1638, -20.4110, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 7.55, Magnetar: true),
+        // SGR 1900+14: a giant flare in August 1998 that pushed instruments on several spacecraft off scale.
+        new("SGR 1900+14", [], 286.8085, 9.3222, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 5.20, Magnetar: true),
+        // SGR 1935+2154: in April 2020 it gave the first fast radio burst seen from inside our galaxy.
+        new("SGR 1935+2154", [], 293.7317, 21.8967, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 3.245, Magnetar: true),
+        // 4U 0142+61: one of the few seen in visible light, and pulsing there (Hulleman et al. 2000, Kern & Martin 2002):
+        // V 25.6 at 3.6 kpc behind about 5 magnitudes of dust, M_V about 7.7, far more than its surface heat gives.
+        new("4U 0142+61", [], 26.5933, 61.7509, 1.4, Km, 7.7, -0.1, 8.689, Magnetar: true),
+        // 1E 2259+586: at the centre of the supernova remnant CTB 109; it glitched in 2012 by spinning down, not up.
+        new("1E 2259+586", [], 345.2846, 58.8789, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 6.979, Magnetar: true),
+        // XTE J1810−197: the first magnetar found to pulse in radio as well (Camilo et al. 2006).
+        new("XTE J1810-197", ["XTE J1810−197"], 272.4629, -19.7311, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 5.540, Magnetar: true),
+        // Swift J1818.0−1607: found in 2020, a few hundred years old, the youngest neutron star known, and the fastest magnetar.
+        new("Swift J1818.0-1607", ["Swift J1818.0−1607"], 274.5008, -16.1314, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 1.364, Magnetar: true),
+        // CXOU J164710.2−455216: in the young star cluster Westerlund 1, so its parent star must have been over 40 M☉.
+        new("CXOU J164710.2-455216", ["Westerlund 1 magnetar"], 251.7925, -45.8711, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 10.611, Magnetar: true),
+        // 1E 1547.0−5408: the fastest-turning magnetar before Swift J1818, also a radio pulsar, with dust-scattered X-ray rings.
+        new("1E 1547.0-5408", ["1E 1547.0−5408", "SGR J1550-5418"], 237.7254, -54.3067, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 2.072, Magnetar: true),
+        // 1E 1048.1−5937, in Carina, one of the first anomalous X-ray pulsars.
+        new("1E 1048.1-5937", ["1E 1048.1−5937"], 162.5296, -59.8892, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 6.458, Magnetar: true),
+        // SGR 0501+4516, found by its bursts in 2008, one of the nearest at about 2 kpc.
+        new("SGR 0501+4516", [], 75.2783, 45.2761, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 5.762, Magnetar: true),
+        // SGR 0418+5729: bursts like a magnetar but has the weakest surface field of any (Rea et al. 2010); its strong field hides inside.
+        new("SGR 0418+5729", [], 64.6412, 57.5397, 1.4, Km, Magnetic, NeutronStar.HotColorBV, 9.078, Magnetar: true),
 
         // ---- neutron stars with an ordinary partner (X-ray binaries and one dormant pair) ----
         // El-Badry et al. 2024: Gaia NS1, a halo G star on a two-year orbit round a dormant 1.9 M☉ neutron star.

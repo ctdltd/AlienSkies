@@ -1,0 +1,32 @@
+#
+# Alien Skies tour: supernova candidates
+# ======================================
+#
+# Stars that will, or might, explode. IK Pegasi, T Coronae Borealis and RS
+# Ophiuchi are white dwarfs fed by a partner star; if one grows past 1.4
+# Suns it goes off as a Type Ia supernova. T Coronae Borealis and RS
+# Ophiuchi already flare up as novae every few decades. The rest are massive
+# stars near the end: red supergiants Betelgeuse, Antares and VY Canis
+# Majoris, blue and white supergiants Rigel and Deneb, Spica's heavy main
+# star, and Eta Carinae, which nearly blew apart in the 1840s. "Soon" means
+# within about 100,000 years. Ordered by distance.
+#
+# Only the visible star of each white dwarf pair is drawn. Eta Carinae, RS
+# Ophiuchi and VY Canis Majoris use published distances; the others use the
+# star catalog's, which are rough beyond a few hundred light-years.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+HIP 105860,IK Pegasi (imaginary)
+HIP 65474,Spica (imaginary)
+HIP 27989,Betelgeuse (imaginary)
+HIP 80763,Antares (imaginary)
+HIP 24436,Rigel (imaginary)
+HIP 102098,Deneb (imaginary)
+HIP 78322,T Coronae Borealis (imaginary)
+VY Canis Majoris,VY Canis Majoris (imaginary),,,,,,,,110.743,-25.7675,3816.0,M5Ia
+RS Ophiuchi,RS Ophiuchi (imaginary),,,,,,,,267.5549,-6.7078,5200,M0III
+Eta Carinae,Eta Carinae (imaginary),,,,,,,,161.2648,-59.6845,7500,B0Ia
