@@ -5,7 +5,7 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 ## Format
 
 - The first line that isn't blank or a `#` comment is the header. Column names are case-insensitive and can come in any order.
-- `star` is the only required column. Every other cell can be left blank, or the column left out, to get the default.
+- `star` is the only required column (a moon row can use `moon_of` instead). Every other cell can be left blank, or the column left out, to get the default.
 - Numbers use a dot for decimals (`0.9`, not `0,9`). Wrap a cell in double quotes if it contains a comma.
 - Lines that start with `#` and blank lines are skipped.
 - A whole line wrapped in one pair of double quotes (as some spreadsheets save it) is read as the line inside the quotes.
@@ -25,6 +25,10 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 | `dec` | Invented star only: declination in degrees (−90 to 90) | |
 | `distance_ly` | Invented star only: distance from the Sun in light-years | |
 | `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, an L, T or Y brown dwarf type such as `T6`, or `pulsar` / `magnetar` / `neutron star` | |
+| `radius` | Size in Earth radii (how bright it looks from its neighbours) | 1 (Earth's size) |
+| `moon_of` | Makes the row a moon of this planet (catalog name such as `eps Eri b`, or an imaginary planet); `star` and the orbit columns are then not needed and ignored | blank: a planet round `star` |
+| `moon_distance` | Moon only: distance from the planet's centre in planet radii | 15, or closer when the star would pull the moon away |
+| `moon_tilt` | Moon only: tilt of its orbit to the planet's, degrees | 0 (an eclipse of the sun every moon orbit) |
 
 ## Invented stars
 
@@ -48,6 +52,16 @@ HIP 8102,Ceti Prime,0.9,,0.05,60,30,12,no
 # Invented stars
 Nova Kessa,Kessa II,,,,,,,,123.4,-45.6,85,K1V
 Red Lantern,Ember,,,,,,,yes,200,10,30,M4V
+```
+
+## Moons
+
+A row with `moon_of` is a moon of that planet: it circles the planet, locked facing it (unless `locked` is `no`), and the planet hangs in its sky and passes in front of the sun. Standing on the planet, or on another moon of it, the moon shows as a phased disc. The planet is looked up when the tour gets to the row, so a misspelt name sends the tour to a random catalog planet instead.
+
+```csv
+star,planet,moon_of,moon_distance,moon_tilt,radius
+,Pandora,eps Eri b,,,
+,Hot Moon,51 Peg b,,,0.5
 ```
 
 ## Problems
@@ -101,3 +115,4 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `weird-exoplanets-tour.csv` | Lava worlds, ultra-hot Jupiters, super-puffs and wild orbits (HD 80606 b, HD 20782 b), each copying the real planet's orbit |
 | `brown-dwarfs-tour.csv` | Brown dwarfs, the failed stars: Luhman 16, WISE 0855−0714 (the coldest known), ε Indi B, Gliese 229 B, Teide 1 in the Pleiades and more |
 | `long-eclipses-tour.csv` | Eclipsing pairs with long eclipses: Epsilon Aurigae, VV Cephei, Zeta Aurigae, 31 Cygni, Gamma Persei; the planet circles both stars in their orbit plane |
+| `gas-giant-moons-tour.csv` | Imaginary moons of real giant planets, with the planet hanging in the sky |

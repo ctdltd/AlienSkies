@@ -62,27 +62,35 @@ public sealed class SiblingPlanet
 
     /// <param name="viewerOffsetAu">The viewer's planet, relative to the host star, AU.</param>
     /// <param name="hostMagnitudeAt1Au">How bright the host star looks from 1 AU away.</param>
-    public SiblingView Observe(double tDays, Vector3d viewerOffsetAu, double hostMagnitudeAt1Au)
+    public SiblingView Observe(double tDays, Vector3d viewerOffsetAu, double hostMagnitudeAt1Au) =>
+        ObserveBody(OffsetAu(tDays), viewerOffsetAu, RadiusEarth * EarthRadiusAu, GeometricAlbedo, hostMagnitudeAt1Au);
+
+    /// <summary>
+    /// How any body lit by the host star looks from the viewer: a sibling planet, a moon, or the planet a moon circles.
+    /// </summary>
+    /// <param name="bodyOffsetAu">The body, relative to the host star, AU.</param>
+    /// <param name="viewerOffsetAu">The viewer, relative to the host star, AU.</param>
+    public static SiblingView ObserveBody(Vector3d bodyOffsetAu, Vector3d viewerOffsetAu, double radiusAu, double geometricAlbedo,
+                                          double hostMagnitudeAt1Au)
     {
-        var p = OffsetAu(tDays);
+        var p = bodyOffsetAu;
         var rel = p - viewerOffsetAu;
-        double delta = System.Math.Max(rel.Length, 1e-7);
+        double delta = System.Math.Max(rel.Length, 1e-9);
         double r = System.Math.Max(p.Length, 1e-7);
         var dir = rel / delta;
 
-        // Phase angle at the sibling between the star (-p) and the viewer (-rel).
+        // Phase angle at the body between the star (-p) and the viewer (-rel).
         double cosAlpha = System.Math.Clamp(Vector3d.Dot(-p / r, -dir), -1, 1);
         double alpha = System.Math.Acos(cosAlpha);
 
-        double radiusAu = RadiusEarth * EarthRadiusAu;
-        double mag = ReflectedMagnitude(hostMagnitudeAt1Au, radiusAu, GeometricAlbedo, r, delta, alpha);
+        double mag = ReflectedMagnitude(hostMagnitudeAt1Au, radiusAu, geometricAlbedo, r, delta, alpha);
 
-        // Toward the star, as seen from the viewer, projected onto the sky at the sibling.
+        // Toward the star, as seen from the viewer, projected onto the sky at the body.
         var toStar = (-viewerOffsetAu).Normalized();
         var towardStar = toStar - dir * Vector3d.Dot(toStar, dir);
         towardStar = towardStar.Length < 1e-9 ? Vector3d.Zero : towardStar.Normalized();
 
-        return new SiblingView(dir, delta, alpha, mag, System.Math.Atan(radiusAu / delta), towardStar);
+        return new SiblingView(dir, delta, alpha, mag, System.Math.Asin(System.Math.Min(radiusAu / delta, 1)), towardStar);
     }
 
     /// <summary>
@@ -113,11 +121,13 @@ public sealed class SiblingPlanet
     {
         var list = new List<SiblingPlanet>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { viewer.Planet.PlanetName };
+        // From a moon, its planet is drawn as the big disc in the sky, not as a sibling.
+        if (viewer.MoonOf is { } moon) seen.Add(moon.ParentName);
         foreach (var c in candidates)
         {
             if (!c.Planet.HostName.Equals(viewer.Planet.HostName, StringComparison.OrdinalIgnoreCase)) continue;
             if (!seen.Add(c.Planet.PlanetName)) continue;
-            if (c.OrbitalPeriodDays <= 0 || c.SemiMajorAxisAu <= 0) continue;
+            if (c.OrbitalPeriodDays <= 0 || c.SemiMajorAxisAu <= 0 || c.MoonOf is not null) continue;
             list.Add(new SiblingPlanet(new PlanetConfig
             {
                 Planet = c.Planet,

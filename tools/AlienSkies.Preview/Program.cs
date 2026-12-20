@@ -13,6 +13,8 @@ using SkiaSharp;
 //        [--starship 3.5 [--seed 1] | --starship-frames 12] renders the passing starship easter egg, seconds into its pass
 //        [--look-at-neutron-star 1] turns the view to a neutron star or pulsar; [--beam-turn 4] seconds per pulsar beam turn, [--beam-clock 1.3] seconds on the beam clock
 //        [--look-at-sun 1] turns the view to the planet's sun (the host star), e.g. to watch an eclipse
+//        [--moon-of "eps Eri b" [--name "Pandora"] [--moon-distance 15] [--moon-tilt 0] [--radius 1]] stands on an imaginary moon of a planet
+//        [--moons 1] [--look-at-parent 1] turns the view to the planet a moon circles (or with --planet, its first moon)
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
@@ -38,6 +40,7 @@ var settings = new SaverSettings
     MilkyWayBrightness = D("milkyway-brightness", 1),
     MilkyWayStyle = Enum.Parse<MilkyWayStyle>(Get("milkyway-style", "Tint"), ignoreCase: true),
     ShowSiblingPlanets = D("siblings", 1) != 0,
+    ShowMoons = D("moons", 1) != 0,
     ShowInfo = D("info", 1) != 0,
     ShowGround = D("ground", 1) != 0,
     ShowConstellations = D("constellations", 1) != 0,
@@ -59,6 +62,17 @@ if (opts.TryGetValue("star", out var star))   // imaginary planet around any cat
     var mine = new AlienSkies.Core.Astronomy.ImaginaryPlanet { HostStar = star, Name = Get("name", "") };
     settings.ImaginaryPlanets.Add(mine);
     settings.PlanetName = mine.DisplayName;
+}
+
+if (opts.TryGetValue("moon-of", out var parentPlanet))   // imaginary moon of any planet
+{
+    var moon = new AlienSkies.Core.Astronomy.ImaginaryPlanet
+    {
+        MoonOf = parentPlanet, Name = Get("name", ""), MoonDistancePlanetRadii = D("moon-distance", 0),
+        MoonInclinationDeg = D("moon-tilt", 0), RadiusEarth = D("radius", 0),
+    };
+    settings.ImaginaryPlanets.Add(moon);
+    settings.PlanetName = moon.DisplayName;
 }
 
 settings.FlightWarp = bool.Parse(Get("warp", "true"));
@@ -105,6 +119,23 @@ if (D("look-at-neutron-star", 0) != 0)
     settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"Neutron star at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {ns.DistanceAu:0.###} AU away");
+}
+if (D("look-at-parent", 0) != 0)
+{
+    double t = scene.TimeDays;
+    var frame = scene.Frame;
+    var target = frame.Config.MoonOf is not null
+        ? frame.ParentOffsetAu(t)
+        : scene.Moons.FirstOrDefault() is { } first ? frame.ParentOffsetAu(t) + first.OffsetAu(t, frame) : (AlienSkies.Core.Math.Vector3d?)null;
+    if (target is not { } at)
+    {
+        Console.Error.WriteLine($"{scene.Sky.Planet.PlanetName} is not a moon and has no moons.");
+        return 1;
+    }
+    var (alt, az) = frame.Horizon(t).ToHorizontal((at - frame.PlanetOffsetAu(t)).Normalized());
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"Looking at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°");
 }
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer

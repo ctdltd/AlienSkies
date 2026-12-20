@@ -12,6 +12,8 @@ namespace AlienSkies.Core.Astronomy;
 /// HIP 8102,Ceti Prime,0.9,,0.05,60,30,12
 /// Nova Kessa,Kessa II,,,,,,,,123.4,-45.6,85,K1V
 /// </code>
+/// A row with <c>moon_of</c> (a planet's name) is a moon of that planet instead, and needs no star; <c>moon_distance</c>
+/// (planet radii), <c>moon_tilt</c> (degrees) and <c>radius</c> (Earth radii) are optional.
 /// The header row is required and columns may come in any order; only <c>star</c> is required, and a blank cell means
 /// the same default an imaginary planet gets in settings. A star the catalog knows (by name or "HIP n") is used as is;
 /// any other star is invented from <c>ra</c>, <c>dec</c> (degrees), <c>distance_ly</c> and <c>spectral_type</c>, which
@@ -25,7 +27,7 @@ public static class TourList
     private static readonly string[] Known =
     [
         "star", "planet", "orbit_au", "period_days", "eccentricity", "inclination", "day_hours", "tilt", "locked",
-        "ra", "dec", "distance_ly", "spectral_type",
+        "ra", "dec", "distance_ly", "spectral_type", "radius", "moon_of", "moon_distance", "moon_tilt",
     ];
 
     public static Result Load(string path, IEnumerable<Star> catalog)
@@ -102,10 +104,11 @@ public static class TourList
         }
 
         var star = Cell("star");
-        if (star.Length == 0)
+        var moonOf = Cell("moon_of");
+        if (star.Length == 0 && moonOf.Length == 0)
         {
             if (cells.All(c => c.Trim().Length == 0)) return null;
-            throw new FormatException("no star given.");
+            throw new FormatException("no star (or moon_of planet) given.");
         }
 
         var planet = new ImaginaryPlanet
@@ -115,6 +118,10 @@ public static class TourList
             OrbitalRadiusAu = Number("orbit_au", 0) ?? 0,
             OrbitalPeriodDays = Number("period_days", 0) ?? 0,
             Eccentricity = Number("eccentricity", 0, 0.99) ?? 0,
+            RadiusEarth = Number("radius", 0, 30) ?? 0,
+            MoonOf = moonOf,
+            MoonDistancePlanetRadii = Number("moon_distance", 0) ?? 0,
+            MoonInclinationDeg = Number("moon_tilt", -90, 90) ?? 0,
         };
         if (Number("inclination", -180, 180) is { } inc) planet.InclinationDeg = inc;
         if (Number("day_hours") is { } day) planet.RotationPeriodHours = day;
@@ -127,7 +134,8 @@ public static class TourList
             var other => throw new FormatException($"locked \"{other}\" should be yes, no or auto."),
         };
 
-        if (Star.Find(catalog, star) is not null) return planet;
+        // A moon takes its star from its planet, which is looked up when the tour gets there.
+        if (moonOf.Length > 0 || Star.Find(catalog, star) is not null) return planet;
 
         // Not a catalog star: invent it from position and spectral type.
         var ra = Number("ra", 0, 360);
