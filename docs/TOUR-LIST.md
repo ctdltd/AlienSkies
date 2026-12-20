@@ -74,7 +74,8 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `yellow-hypergiants-tour.csv` | Rho Cassiopeiae and the other yellow hypergiants |
 | `carbon-stars-tour.csv` | Carbon stars such as La Superba |
 | `wolf-rayet-tour.csv` | Wolf-Rayet stars (drawn from catalog colour; no Wolf-Rayet model) |
-| `variable-stars-tour.csv` | Cepheids, Mira stars, eclipsing binaries (drawn at catalog brightness) |
+| `variable-stars-tour.csv` | Cepheids, Mira stars, eclipsing binaries, each pulsing or eclipsing on the simulated clock |
+| `flare-stars-tour.csv` | Red dwarfs that flare: Proxima Centauri, UV Ceti, Wolf 359, AU Microscopii, TRAPPIST-1 and more |
 | `binary-stars-tour.csv` | Worlds with two suns, including circumbinary Kepler-16, Kepler-47 and TOI-1338 |
 | `trinary-stars-tour.csv` | Worlds with three suns: 40 Eridani, 36 Ophiuchi and GJ 667 (companions from `KnownMultiples`) |
 | `exoplanet-hosts-tour.csv` | Famous exoplanet systems, each copying a real planet's orbit |
@@ -82,7 +83,7 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `pulsars-tour.csv` | The real pulsar planets (PSR B1257+12's three, the diamond planet, Methuselah…) and imaginary planets round the Crab, Vela and Geminga pulsars |
 | `neutron-stars-tour.csv` | Neutron stars with a partner star (Vela X-1, Scorpius X-1, Hercules X-1, Gaia NS1…) and the lone RX J1856.5−3754 |
 | `magnetars-tour.csv` | Twelve magnetars, the most magnetic objects known, with their slow beams turning at real speed |
-| `strange-stars-tour.csv` | Tabby's Star, Przybylski's Star, Eta Carinae, V838 Monocerotis, R Coronae Borealis and other oddities (drawn as normal stars of their type) |
+| `strange-stars-tour.csv` | Tabby's Star, Przybylski's Star, Eta Carinae, V838 Monocerotis, R Coronae Borealis and other oddities (normal stars of their type, but Tabby's Star dips and R Coronae Borealis fades) |
 | `supernova-candidates-tour.csv` | Stars that may explode: Betelgeuse, Antares, Rigel, Spica, Eta Carinae, and white dwarf pairs such as IK Pegasi and T Coronae Borealis |
 | `runaway-stars-tour.csv` | Stars flung out of their birthplaces (Zeta Ophiuchi, AE Aurigae, Mu Columbae…), halo visitors and the hypervelocity star S5-HVS1 |
 | `oldest-stars-tour.csv` | Ancient metal-poor stars: HD 140283 "Methuselah", SMSS J0313−6708, HE 1523−0901, Kepler-444… |

@@ -187,6 +187,10 @@ public sealed class SaverSettings
     [Description("Pulsars (PSR B1257+12, the Crab, Vela X-1 and others) sweep two beams round like a lighthouse. The beams are radio waves and X-rays, invisible to the eye, and most turn many times a second, so they are drawn as faint light turning once every this many seconds (or at their real speed if that is slower). 0 = don't draw them.")]
     public double PulsarBeamSeconds { get; set; } = 4;
 
+    [Category("4. View"), DisplayName("Variable stars change")]
+    [Description("Let variable stars change brightness, as suns and in the night sky: Algol's eclipses, Mira's and the Cepheids' pulses, Betelgeuse's slow swings, Tabby's Star's dips, R Coronae Borealis hiding in its soot, and the flares of red dwarfs such as Proxima Centauri. They follow the simulated clock, so at the time scale's normal speed a strong flare comes and goes in a few seconds. Off = every star shines steadily at its catalog brightness.")]
+    public bool ShowVariableStars { get; set; } = true;
+
     [Category("4. View"), DisplayName("Label stars brighter than")]
     [Description("Magnitude threshold for name labels. Set below -30 to turn labels off.")]
     public double LabelMagnitudeLimit { get; set; } = 1.5;

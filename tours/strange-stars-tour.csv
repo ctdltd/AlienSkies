@@ -15,10 +15,13 @@
 # over. Ordered by distance.
 #
 # The app draws each one as a normal star of its type: no bulges, dust
-# clouds, tails or dimming. Eta Carinae, V838 Monocerotis and R Coronae
-# Borealis use published distances because the star catalog has no good
-# one; the others use the catalog's, which are rough beyond a few hundred
-# light-years (it puts P Cygni about twice as far as it really is).
+# clouds or tails. But Tabby's Star does dip, R Coronae Borealis vanishes
+# behind its soot for months at a time, and Mira, Eta Carinae and P Cygni
+# change brightness, all on the simulated clock. Eta Carinae, V838
+# Monocerotis and R Coronae Borealis use published distances because the
+# star catalog has no good one; the others use the catalog's, which are
+# rough beyond a few hundred light-years (it puts P Cygni about twice as
+# far as it really is).
 #
 # Planets are imaginary and sit where they get Earth's sunlight unless an
 # orbit is given. Rows with ra/dec/distance/type are stars the catalog

@@ -42,9 +42,9 @@ public sealed partial class SkyRenderer : IDisposable
         var horizon = scene.Frame.Horizon(t);
         var planetOffset = scene.Frame.PlanetOffsetAu(t);
         // Host first, then companions: a second star in a wide binary, or the partner in a circumbinary pair.
-        var suns = scene.Sky.SunsFromPlanet(planetOffset, t)
+        var suns = scene.Sky.SunsFromPlanet(planetOffset, t, s.ShowVariableStars)
             .Select(v => new Sun(v.Name, horizon.ToLocal(v.Direction), v.DistanceAu, v.ApparentMagnitude, v.AngularRadius,
-                                 BvToColor(v.ColorBV, s.ColorBoost), v.VisibleFraction))
+                                 BvToColor(v.ColorBV, s.ColorBoost), v.VisibleFraction, v.Variation))
             .ToList();
         var hostColor = suns[0].Color;
         var sunsToDraw = suns.ToList(); // a black hole draws the ones behind it itself, lensed
@@ -106,7 +106,8 @@ public sealed partial class SkyRenderer : IDisposable
         if (s.ShowGround) DrawGround(canvas, cam, size, day);
         if (s.ShowInfo)
         {
-            float infoTop = DrawInfo(canvas, size, scene, horizon, suns, s.MarkSol, s.DriftInfo, density);
+            string? variableLine = s.ShowVariableStars && scene.Sky.HostVariable is { } hv ? hv.Star.Describe(hv.At(t)) : null;
+            float infoTop = DrawInfo(canvas, size, scene, horizon, suns, s.MarkSol, s.DriftInfo, density, variableLine);
             if (s.MarkSol) DrawSolPointer(canvas, size, scene, horizon, cam, infoTop, density);
         }
     }
@@ -115,20 +116,36 @@ public sealed partial class SkyRenderer : IDisposable
                            SaverSettings s, double limit, float density, bool labels = true)
     {
         using var labelFont = new SKFont(_typeface, 12 * density);
+        double t = scene.TimeDays;
         foreach (var star in scene.Sky.Stars)
         {
             bool isSol = star.IsSol && s.MarkSol;
-            if (star.ApparentMagnitude > limit && !isSol) continue;
+            // A variable star's light swings around its catalog level: a Mira can climb out of sight and back, a flare pop up.
+            double mag = star.ApparentMagnitude, bv = star.ColorBV;
+            if (star.Variable is { } variable)
+            {
+                if (!s.ShowVariableStars)
+                {
+                    if (mag > s.LimitingMagnitude) continue; // only kept for its brightest moments
+                }
+                else
+                {
+                    var light = variable.At(t);
+                    mag += light.DeltaMagnitude;
+                    bv += light.DeltaBV;
+                }
+            }
+            if (mag > limit && !isSol) continue;
 
             var local = horizon.ToLocal(star.Direction);
             if (s.ShowGround && local.Z < 0) continue;
             if (cam.Project(local) is not SKPoint p) continue;
 
-            if (star.ApparentMagnitude <= limit)
+            if (mag <= limit)
             {
-                float r = (float)Math.Clamp((0.7 + (limit - star.ApparentMagnitude) * 0.45) * s.StarScale, 0.6, 7) * density;
-                byte alpha = (byte)Math.Clamp((limit - star.ApparentMagnitude + 0.6) / 2.5 * 255, 60, 255);
-                var color = BvToColor(star.ColorBV, s.ColorBoost);
+                float r = (float)Math.Clamp((0.7 + (limit - mag) * 0.45) * s.StarScale, 0.6, 7) * density;
+                byte alpha = (byte)Math.Clamp((limit - mag + 0.6) / 2.5 * 255, 60, 255);
+                var color = BvToColor(bv, s.ColorBoost);
                 if (_daylightStarBoost > 0)
                 {
                     // On a bright sky: whiter, more opaque and a touch larger, with a darker rim so faint ones still read.
@@ -159,6 +176,7 @@ public sealed partial class SkyRenderer : IDisposable
                 ReserveLabel("Sun (Sol)", x, p.Y - 1 * density, labelFont);
                 ReserveLabel(detail, x, p.Y + labelFont.Spacing - 1 * density, labelFont);
             }
+            // Labels go by the catalog level, so a flare doesn't flash a name on and off.
             else if (star.Name is not null && star.ApparentMagnitude < s.LabelMagnitudeLimit)
             {
                 _fill.Color = new SKColor(200, 210, 230, 170);
@@ -202,13 +220,20 @@ public sealed partial class SkyRenderer : IDisposable
         float r = (float)Math.Max(3 * density, sun.AngularRadius * cam.Focal);
         // A fainter sun gets a tighter glow: 6 disc radii for a full-daylight star, 2 for one too faint to light the sky.
         float glowR = r * (float)(2 + 4 * sun.Strength);
+        // A variable sun's glow swells in a flare and shrinks as it fades, beyond what the magnitude alone shows once
+        // a sun is bright enough for full daylight.
+        double v = sun.Variation;
+        glowR *= (float)Math.Clamp(Math.Pow(v, 0.3), 0.6, 2.5);
+        byte glowAlpha = (byte)Math.Clamp(150 * Math.Pow(v, 0.5), 35, 235);
 
-        using (var glow = SKShader.CreateRadialGradient(p, glowR, [sun.Color.WithAlpha(150), sun.Color.WithAlpha(0)], SKShaderTileMode.Clamp))
+        using (var glow = SKShader.CreateRadialGradient(p, glowR, [sun.Color.WithAlpha(glowAlpha), sun.Color.WithAlpha(0)], SKShaderTileMode.Clamp))
         using (var glowPaint = new SKPaint { IsAntialias = true, Shader = glow })
             canvas.DrawCircle(p, glowR, glowPaint);
 
         var disc = Lerp(sun.Color, SKColors.White, 0.4); // the disc itself reads paler than its glow
-        _fill.Color = Lerp(SKColors.Black, disc, Math.Clamp(Math.Pow(relativeSurface, 0.3), 0.3, 1));
+        if (v > 1) disc = Lerp(disc, SKColors.White, Math.Clamp((v - 1) / 3, 0, 0.8)); // a flare's white-hot flash
+        double shade = Math.Pow(relativeSurface, 0.3) * Math.Min(1, Math.Pow(v, 0.35));
+        _fill.Color = Lerp(SKColors.Black, disc, Math.Clamp(shade, 0.25, 1));
         canvas.DrawCircle(p, r, _fill);
     }
 
@@ -234,7 +259,7 @@ public sealed partial class SkyRenderer : IDisposable
 
     /// <returns>The top of the text block, so other overlay pieces can keep clear of it.</returns>
     private float DrawInfo(SKCanvas canvas, SKSizeI size, SkyScene scene, HorizonBasis horizon,
-                          IReadOnlyList<Sun> suns, bool markSol, bool drift, float density)
+                          IReadOnlyList<Sun> suns, bool markSol, bool drift, float density, string? variableLine = null)
     {
         var c = scene.Config;
         var p = scene.Sky.Planet;
@@ -253,6 +278,7 @@ public sealed partial class SkyRenderer : IDisposable
         if (SiblingSummary() is string siblings) lines.Add(siblings);
         if (BlackHoleSummary() is string blackHole) lines.Add(blackHole);
         if (NeutronStarSummary() is string neutronStar) lines.Add(neutronStar);
+        if (variableLine is not null) lines.Add(variableLine);
 
         // Where to look for home, even when it is off-screen or below the horizon.
         if (markSol && scene.StarsById.TryGetValue(AlienSky.SolId, out var sol))
@@ -284,11 +310,11 @@ public sealed partial class SkyRenderer : IDisposable
 
     /// <summary>A star close enough to show a disc and light the sky: the host, or a companion in a multiple system.</summary>
     private readonly record struct Sun(string Name, Vector3d Local, double DistanceAu, double Magnitude, double AngularRadius,
-                                       SKColor Color, double VisibleFraction = 1)
+                                       SKColor Color, double VisibleFraction = 1, double Variation = 1)
     {
-        /// <summary>Light per unit of disc area, eclipse aside (it depends only on the star's temperature).</summary>
+        /// <summary>Light per unit of disc area, eclipse and variability aside (it depends only on the star's temperature).</summary>
         public double SurfaceBrightness =>
-            Math.Pow(10, -0.4 * Magnitude) / Math.Max(VisibleFraction, 1e-4) / (AngularRadius * AngularRadius);
+            Math.Pow(10, -0.4 * Magnitude) / Math.Max(VisibleFraction, 1e-4) / Math.Max(Variation, 1e-4) / (AngularRadius * AngularRadius);
 
         public double Altitude => Math.Asin(Math.Clamp(Local.Z, -1, 1));
 
