@@ -31,6 +31,9 @@ public sealed record ExoplanetSystem(
     /// </summary>
     public bool HostIsNeutronStar { get; init; }
 
+    /// <summary>Set for an imaginary planet whose host is a tour list's invented brown dwarf (<see cref="BrownDwarfs"/>).</summary>
+    public bool HostIsBrownDwarf { get; init; }
+
     /// <summary>
     /// A made-up planet around any catalog star. The host's mass, radius and luminosity are estimated from its
     /// magnitude and colour (<see cref="StellarEstimates"/>), and the planet is placed where it gets Earth's
@@ -41,6 +44,7 @@ public sealed record ExoplanetSystem(
         var (ra, dec, d) = Equatorial.FromCartesian(host.Position);
         string hostName = host.Name ?? $"HIP {host.Id}";
         if (host.Id.StartsWith(NeutronStarIdPrefix, StringComparison.Ordinal)) return ImaginaryAroundNeutronStar(host, hostName, planetName);
+        if (host.Id.StartsWith(BrownDwarfs.IdPrefix, StringComparison.Ordinal)) return ImaginaryAroundBrownDwarf(host, hostName, planetName);
         // Where the catalog blends the host with a close companion, use the host's own light.
         var multiple = KnownMultiples.For(hostName);
         double absV = multiple?.HostAbsoluteV ?? host.AbsoluteMagnitude, bv = multiple?.HostColorBV ?? host.ColorBV;
@@ -93,15 +97,40 @@ public sealed record ExoplanetSystem(
         };
     }
 
+    /// <summary>
+    /// A made-up planet round a tour list's brown dwarf: where it gets Earth's sunlight (counting the infrared, which is
+    /// nearly all of it), a few thousandths of an AU out, or just outside the Roche limit round the coolest ones.
+    /// </summary>
+    private static ExoplanetSystem ImaginaryAroundBrownDwarf(Star host, string hostName, string? planetName)
+    {
+        var (ra, dec, d) = Equatorial.FromCartesian(host.Position);
+        var bd = BrownDwarfs.ForInvented(host);
+        double a = bd.DefaultOrbitAu;
+        return new ExoplanetSystem(
+            string.IsNullOrWhiteSpace(planetName) ? $"{hostName} (imaginary)" : planetName.Trim(),
+            hostName, ra, dec, d,
+            HostApparentV: Units.ApparentMagnitude(bd.AbsoluteV, d),
+            HostRadiusSolar: bd.RadiusSolar,
+            HostMassSolar: bd.MassSolar,
+            SemiMajorAxisAu: a,
+            OrbitalPeriodDays: PlanetConfig.KeplerPeriodDays(a, bd.MassSolar),
+            InclinationDeg: null,
+            Eccentricity: 0,
+            HostColorBV: bd.ColorBV,
+            IsImaginary: true) { HostIsBrownDwarf = true };
+    }
+
     public Vector3d HostPosition => Equatorial.ToCartesian(RaDeg, DecDeg, DistanceParsecs);
 
     /// <summary>
     /// Absolute V of the host: a neutron star's own (<see cref="NeutronStars"/>; the archive's magnitudes for pulsar
-    /// hosts belong to other stars nearby), else from the archive's V magnitude, else solar.
+    /// hosts belong to other stars nearby), else from the archive's V magnitude, else a brown dwarf host's
+    /// (<see cref="BrownDwarfs"/>; most have no V magnitude), else solar.
     /// </summary>
     public double HostAbsoluteV =>
         NeutronStars.HostFor(this)?.AbsoluteV
-        ?? (HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs) : Units.SunAbsoluteV);
+        ?? (HostApparentV is double v ? Units.AbsoluteMagnitude(v, DistanceParsecs)
+            : BrownDwarfs.HostFor(this)?.AbsoluteV ?? Units.SunAbsoluteV);
 
     /// <summary>
     /// Mass the planet orbits: both stars for a circumbinary planet (<see cref="KnownBinaries"/>), star and black hole for one
@@ -116,9 +145,10 @@ public sealed record ExoplanetSystem(
     /// The host's catalog B−V when known (imaginary planets around catalog stars). The exoplanet archive has
     /// no host colour, so otherwise estimate it from absolute magnitude along the main sequence
     /// (Sun: M 4.8 → 0.65; red dwarfs like TRAPPIST-1: M ≈ 18 → very red). Giants will come out too blue.
+    /// A brown dwarf host gets the colour of its temperature (<see cref="BrownDwarf.ColorBV"/>).
     /// </summary>
     public double HostColorBVOrEstimate =>
-        HostColorBV ?? System.Math.Clamp(0.65 + 0.11 * (HostAbsoluteV - Units.SunAbsoluteV), -0.3, 2.0);
+        HostColorBV ?? BrownDwarfs.HostFor(this)?.ColorBV ?? System.Math.Clamp(0.65 + 0.11 * (HostAbsoluteV - Units.SunAbsoluteV), -0.3, 2.0);
 
     public override string ToString() => PlanetName;
 }

@@ -1,0 +1,41 @@
+#
+# Alien Skies tour: brown dwarfs
+# ==============================
+#
+# Failed stars: balls of gas under 75 Jupiter masses, too small to keep
+# hydrogen burning, so they cool and dim forever. Old ones are about
+# Jupiter's size whatever their mass. Nearly all their light is infrared,
+# so a planet warm enough for water must hug one a few thousandths of an AU
+# out, where it fills a big patch of sky as a dim, deep red ball and daytime
+# is a dusky red twilight. L dwarfs (rock and iron clouds) still glow a
+# smoky orange-red, T dwarfs (methane) a deep red, and the coldest Y dwarfs
+# give almost no visible light at all: WISE 0855-0714 is about as warm as a
+# summer's day on Earth.
+#
+# Luhman 16 and Epsilon Indi B are pairs, so their planets see a second
+# brown dwarf nearby; Epsilon Indi A, Gliese 229 A and SCR 1845-6357 A are
+# ordinary stars a few to a few thousand AU away, shining as a brilliant
+# second sun. Teide 1 sits inside the Pleiades, and 2M1207 A is the brown
+# dwarf whose planet was the first ever photographed. Ordered by distance.
+#
+# Planets are imaginary. With orbit_au blank each goes where it gets
+# Earth's sunlight, counting the infrared, or just outside the distance at
+# which it would be torn apart around the coolest ones. Visible brightness
+# past type L4 is an estimate (+-1 mag). See docs/TOUR-LIST.md.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Luhman 16 A,Luhman 16 A (imaginary),,,,,,,,162.3282,-53.3195,6.50,L7.5
+Luhman 16 B,Luhman 16 B (imaginary),,,,,,,,162.3285,-53.3197,6.50,T0.5
+WISE 0855-0714,WISE 0855-0714 (imaginary),,,,,,,,133.7951,-7.2451,7.43,Y4
+Epsilon Indi Ba,Epsilon Indi Ba (imaginary),,,,,,,,331.0263,-56.7765,11.82,T1
+Epsilon Indi Bb,Epsilon Indi Bb (imaginary),,,,,,,,331.0264,-56.7766,11.82,T6
+SCR 1845-6357 B,SCR 1845-6357 B (imaginary),,,,,,,,281.2719,-63.9632,13.05,T6
+UGPS J0722-0540,UGPS J0722-0540 (imaginary),,,,,,,,110.6137,-5.6750,13.43,T9
+2MASS J0415-0935,2MASS J0415-0935 (imaginary),,,,,,,,63.8314,-9.5852,18.62,T8
+Gliese 229 B,Gliese 229 B (imaginary),,,,,,,,92.6453,-21.8650,18.77,T7
+LP 944-20,LP 944-20 (imaginary),,,,,,,,54.8968,-35.4289,20.9,M9
+WISE 1828+2650,WISE 1828+2650 (imaginary),,,,,,,,277.1295,26.8438,32.6,Y2
+CWISEP J1935-1546,W1935 (imaginary),,,,,,,,293.8262,-15.7726,47.1,Y1
+DENIS-P J082303.1-491201,DENIS J0823-4912 (imaginary),,,,,,,,125.7621,-49.2003,67.7,L1.5
+2M1207 A,2M1207 A (imaginary),,,,,,,,181.8891,-39.5484,209.7,M8
+Teide 1,Teide 1 (imaginary),,,,,,,,56.8250,24.3753,444,M8

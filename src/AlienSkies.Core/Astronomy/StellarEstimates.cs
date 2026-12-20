@@ -47,6 +47,20 @@ public static class StellarEstimates
     }
 
     /// <summary>
+    /// The B−V that <see cref="TemperatureFromBV"/> turns into <paramref name="kelvin"/>, without its clamp: how a
+    /// brown dwarf (1 000 K comes out near B−V 9) passes its temperature to the colour table (<see cref="StarColor"/>).
+    /// Solves the Ballesteros formula, a quadratic in 0.92 B−V.
+    /// </summary>
+    public static double BVFromTemperature(double kelvin)
+    {
+        double k = System.Math.Max(kelvin, 100) / 4600;
+        // k (u + 1.7)(u + 0.62) = 2u + 2.32, u = 0.92 B−V
+        double a = k, b = 2.32 * k - 2, c = 1.054 * k - 2.32;
+        double u = (-b + System.Math.Sqrt(b * b - 4 * a * c)) / (2 * a);
+        return u / 0.92;
+    }
+
+    /// <summary>
     /// Bolometric correction BC_V for a temperature (Flower 1996 polynomials as corrected by Torres 2010).
     /// Matters most for red dwarfs, which put most of their light out in the infrared.
     /// </summary>
