@@ -3,8 +3,15 @@
 # =================================
 #
 # Famous stars whose light changes: pulsating Cepheids and Mira stars,
-# eclipsing binaries and eruptive stars. Alien Skies draws each at its
-# catalog brightness, so they don't vary on screen. Grouped by kind.
+# eclipsing binaries and eruptive stars. Grouped by kind.
+#
+# Each varies on screen as it really does, on the simulated clock: Mira
+# swells and fades over 332 days (at the default time scale, about 13
+# hours), the Cepheids pulse every few days, RR Lyrae twice a day. Algol is
+# drawn as its two stars, so a planet circling them sees the dim one cross
+# the bright one every 2.87 days; Epsilon Aurigae's two-year eclipse comes
+# every 27 years. From elsewhere, these stars vary in the night sky too
+# (eclipses only for viewers near the pair's orbit plane, as from Earth).
 #
 # Planets are imaginary and sit where they get Earth's sunlight unless an
 # orbit is given. Rows with ra/dec/distance/type are stars the catalog

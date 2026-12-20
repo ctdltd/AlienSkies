@@ -17,6 +17,8 @@ using SkiaSharp;
 //        [--moons 1] [--look-at-parent 1] turns the view to the planet a moon circles (or with --planet, its first moon)
 //        [--look-at-cluster 1] turns the view to the centre of the globular cluster the planet is inside (Omega Centauri)
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
+//        [--look-at-star "Mira"] turns the view to a star of the night sky; [--variable 0] keeps variable stars steady
+//        [--next-flare 1.5] moves the clock on to the host's next flare at least that many magnitudes strong (flare stars only)
 // --to renders a tour flight from the planet to another one: one frame at --progress (0 = lift-off, 1 = landing), or
 // --frames evenly spaced frames written as <out>-00.png, <out>-01.png, ...
 var opts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -56,6 +58,7 @@ var settings = new SaverSettings
     ShowOrbitPlane = D("orbit-plane", 1) != 0,
     BlackHoleRingDeg = D("ring", 8),
     PulsarBeamSeconds = D("beam-turn", 4),
+    ShowVariableStars = D("variable", 1) != 0,
 };
 if (opts.TryGetValue("planet", out var planet)) settings.PlanetName = planet;
 if (opts.TryGetValue("star", out var star))   // imaginary planet around any catalog star
@@ -86,6 +89,40 @@ if (opts.TryGetValue("tour-list", out var tourList))
 var size = new SKSizeI((int)D("width", 1600), (int)D("height", 900));
 var scene = new SkyScene(settings);
 foreach (var problem in scene.TourListProblems) Console.Error.WriteLine($"Tour list: {problem}");
+if (opts.ContainsKey("next-flare"))
+{
+    if (scene.Sky.HostVariable is not { Star.Kind: AlienSkies.Core.Astronomy.VariableKind.Flare } flares)
+    {
+        Console.Error.WriteLine($"{scene.Sky.HostName} is no flare star.");
+        return 1;
+    }
+    double strength = D("next-flare", 1.5);
+    double? at = Enumerable.Range(0, 90 * 1440).Select(i => settings.StartDays + i / 1440.0)
+        .Cast<double?>().FirstOrDefault(x => flares.At(x!.Value).DeltaMagnitude <= -strength);
+    if (at is null)
+    {
+        Console.Error.WriteLine($"No flare of {strength} mag within 90 days.");
+        return 1;
+    }
+    settings.StartDays = at.Value;
+    scene = new SkyScene(settings);
+    Console.WriteLine($"Flare at day {at:0.#####}: {flares.Star.Describe(flares.At(at.Value))}");
+}
+if (opts.TryGetValue("look-at-star", out var lookAt))
+{
+    double t = scene.TimeDays;
+    if (scene.Sky.Stars.FirstOrDefault(x => string.Equals(x.Name, lookAt, StringComparison.OrdinalIgnoreCase) || x.Id == lookAt) is not { } target)
+    {
+        Console.Error.WriteLine($"No star called {lookAt} in this sky.");
+        return 1;
+    }
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(target.Direction);
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    var light = target.Variable?.At(t);
+    Console.WriteLine($"{target.Name} at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, " +
+        $"mag {target.ApparentMagnitude + (light?.DeltaMagnitude ?? 0):0.00}" + (target.Variable is { } v ? $" ({v.Star.Describe(light!.Value)})" : ""));
+}
 if (D("look-at-black-hole", 0) != 0)
 {
     double t = scene.TimeDays;

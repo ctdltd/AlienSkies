@@ -1,0 +1,32 @@
+#
+# Alien Skies tour: flare stars
+# =============================
+#
+# Red dwarfs that flare: in a minute or two a patch of the star's surface
+# heats to about 10,000 K and the star brightens, sometimes many times
+# over, then fades over minutes to an hour. Seen from a close-in planet the
+# sun suddenly flashes white and the sky brightens. Proxima Centauri's
+# superflare of March 2016 made it briefly bright enough to see without a
+# telescope from Earth; UV Ceti, the type star, can brighten 75-fold.
+# Barnard's Star is old and calm by comparison. Ordered by distance.
+#
+# Flares follow the simulated clock: at the default time scale (600x) a
+# strong one comes and goes in a few seconds, and Proxima has one every few
+# minutes. Turn the time scale down for a slower, more natural pace.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given (here the real planets' orbits, for the stars that have
+# them). Rows with ra/dec/distance/type are stars the catalog doesn't have.
+# See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Proxima Centauri,Proxima Centauri b (imaginary),0.04848,11.18465,0,,,,,,,,
+Barnard's Star,Barnard's Star b (imaginary),0.0229,3.1542,0.03,,,,,,,,
+Wolf 359,Wolf 359 (imaginary),,,,,,,,164.1204,7.0147,7.86,M6V
+UV Ceti,UV Ceti (imaginary),,,,,,,,24.7592,-17.9503,8.73,M6V
+HIP 116132,EQ Pegasi (imaginary)
+HIP 112460,EV Lacertae (imaginary)
+YZ Ceti,YZ Ceti b (imaginary),0.01634,2.02087,0.06,,,,,18.1331,-16.9962,12.1,M4.5V
+HIP 37766,YZ Canis Minoris (imaginary)
+HIP 102409,AU Microscopii b (imaginary),0.0645,8.463446,0,,,,,,,,
+TRAPPIST-1,TRAPPIST-1 e (imaginary),0.02925,6.101013,0.005,,,,,346.6264,-5.0435,40.7,M8V

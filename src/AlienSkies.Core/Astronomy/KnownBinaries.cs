@@ -102,6 +102,14 @@ public static class KnownBinaries
             new BinaryMember("Zeta Aurigae A", 5.8, 148, 0.87, 1.5),
             new BinaryMember("Zeta Aurigae B", 4.8, 3.9, 0.13, -0.15),
             new BinaryOrbit(972.16, 4.219, 0.40, 87, 0, 90, PeriapsisDays: 7250.2)) { Aliases = ["HIP 23453", "Saclateni", "zet Aur"] },
+        // Algol, the "Demon Star": a dim orange subgiant passes in front of the bright B star for about ten hours every
+        // 2.87 days, and the pair's light drops to a third. Baron et al. 2012 (interferometric orbit), Richards 1993 for the
+        // light share; primary eclipse JD 2445641.5135 (GCVS). Its third star, Algol C, circles the pair every 1.86 years at
+        // 2.7 AU and is left out.
+        new("Algol",
+            new BinaryMember("Algol A", 3.17, 2.73, 0.93, -0.07),
+            new BinaryMember("Algol B", 0.70, 3.48, 0.07, 0.90),
+            new BinaryOrbit(2.8673043, 0.0685, 0, 98.7, 0, 270, PeriapsisDays: 2445641.5135 - 2451545)) { Aliases = ["HIP 14576", "Beta Persei", "bet Per"] },
         // γ Persei: a yellow giant and an A star on a very eccentric 14.6-year orbit; the eclipse of November 2019,
         // predicted by Griffin (2007), lasted about ten days.
         new("Gamma Persei",

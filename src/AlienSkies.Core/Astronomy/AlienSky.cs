@@ -7,6 +7,12 @@ namespace AlienSkies.Core.Astronomy;
 public sealed record VisibleStar(string Id, string? Name, Vector3d Direction, double DistanceParsecs, double ApparentMagnitude, double ColorBV)
 {
     public bool IsSol => Id == AlienSky.SolId;
+
+    /// <summary>
+    /// How this star's light changes, seen from here (<see cref="VariableStars"/>); null for a steady star.
+    /// <see cref="ApparentMagnitude"/> is the catalog level, which a variable's light swings around.
+    /// </summary>
+    public VariableView? Variable { get; init; }
 }
 
 /// <summary>
@@ -25,6 +31,9 @@ public sealed class CompanionStar
     public string? Name { get; }
     public double AbsoluteMagnitude { get; }
     public double ColorBV { get; }
+
+    /// <summary>How the companion's light changes (a flaring red dwarf such as 40 Eridani C); null when steady.</summary>
+    public VariableView? Variable { get; init; }
 
     /// <summary>Relative orbit of this star around the host star (secondary minus primary).</summary>
     public BinaryOrbit Orbit { get; }
@@ -78,9 +87,11 @@ public sealed class CompanionStar
 /// <summary>A sun as seen from the planet at one moment: the host star or a companion.</summary>
 /// <param name="VisibleFraction">Share of the disc not hidden behind a nearer sun (1 outside eclipses).
 /// <paramref name="ApparentMagnitude"/> already includes the dimming.</param>
+/// <param name="Variation">The star's own light against its usual level, when it varies (2 = a flare doubling it, 0.5 = a
+/// pulsating star at half its usual light); <paramref name="ApparentMagnitude"/> and <paramref name="ColorBV"/> include it.</param>
 public readonly record struct SunView(
     string Name, Vector3d Direction, double DistanceAu, double ApparentMagnitude, double AngularRadius,
-    double ColorBV, bool IsHost, double VisibleFraction = 1);
+    double ColorBV, bool IsHost, double VisibleFraction = 1, double Variation = 1);
 
 /// <summary>
 /// The heart of the idea: re-project a heliocentric catalog onto the sky of another star system.
@@ -197,6 +208,21 @@ public sealed class AlienSky
     /// <summary>True when this sky is missing many of the stars a real observer there would see.</summary>
     public bool IsSparse => Planet.DistanceParsecs > SparseBeyondParsecs;
 
+    /// <summary>
+    /// How the host's light changes as the planet sees it (a pulsating Mira, a flaring red dwarf); null for a steady host,
+    /// for a neutron star or a circumbinary pair, and for an eclipsing pair (whose eclipses <see cref="KnownBinaries"/> draws).
+    /// </summary>
+    public VariableView? HostVariable => _hostVariableKnown ? _hostVariable : FindHostVariable();
+    private VariableView? _hostVariable;
+    private bool _hostVariableKnown;
+
+    private VariableView? FindHostVariable()
+    {
+        _hostVariable = Circumbinary is null && NeutronStar is null ? VariableStars.ForHost(Planet, HostAbsoluteV, HostColorBV) : null;
+        _hostVariableKnown = true;
+        return _hostVariable;
+    }
+
     /// <summary>B−V of the catalog star taken to be the host (the one nearest the host position), when there is one.</summary>
     public double? CatalogHostColorBV { get; private init; }
 
@@ -231,7 +257,8 @@ public sealed class AlienSky
     /// in front of a farther one, the farther one is dimmed by the share of its disc that is covered.
     /// </summary>
     /// <param name="planetOffsetAu">Planet position relative to the centre of its orbit (<see cref="PlanetFrame.PlanetOffsetAu"/>).</param>
-    public IReadOnlyList<SunView> SunsFromPlanet(Vector3d planetOffsetAu, double tDays)
+    /// <param name="variability">Let variable suns pulse, flare and dim (<see cref="HostVariable"/>); false keeps them steady.</param>
+    public IReadOnlyList<SunView> SunsFromPlanet(Vector3d planetOffsetAu, double tDays, bool variability = true)
     {
         var suns = new SunView[1 + Companions.Count];
         var rel = HostOffsetAu(tDays) - planetOffsetAu;
@@ -244,10 +271,19 @@ public sealed class AlienSky
             var c = Companions[i];
             var (dir, dist) = c.FromPlanet(planetOffsetAu, tDays);
             suns[i + 1] = new SunView(c.Name ?? c.Id, dir, dist, c.ApparentMagnitude(dist), c.AngularRadius(dist), c.ColorBV, IsHost: false);
+            if (variability && c.Variable is { } cv) suns[i + 1] = Vary(suns[i + 1], cv.At(tDays));
         }
+        if (variability && HostVariable is { } hv) suns[0] = Vary(suns[0], hv.At(tDays));
         ApplyEclipses(suns);
         return suns;
     }
+
+    private static SunView Vary(SunView sun, VariableLight light) => sun with
+    {
+        ApparentMagnitude = sun.ApparentMagnitude + light.DeltaMagnitude,
+        ColorBV = sun.ColorBV + light.DeltaBV,
+        Variation = light.FluxRatio,
+    };
 
     private static void ApplyEclipses(SunView[] suns)
     {
@@ -314,8 +350,14 @@ public sealed class AlienSky
                 continue;
             }
             double m = Units.ApparentMagnitude(s.AbsoluteMagnitude, d);
-            if (m > limitingMagnitude) continue;
-            stars.Add(new VisibleStar(s.Id, s.Name, rel / d, d, m, s.ColorBV));
+            // A variable too faint at its catalog level may still brighten past the limit (a Mira near maximum, a flare).
+            if (m - (m > limitingMagnitude ? VariableStars.LargestBrightening : 0) > limitingMagnitude) continue;
+            var variable = VariableStars.ForCatalogStar(s);
+            if (m - (variable?.MaxBrightening ?? 0) > limitingMagnitude) continue;
+            stars.Add(new VisibleStar(s.Id, s.Name, rel / d, d, m, s.ColorBV)
+            {
+                Variable = variable is null ? null : VariableStars.View(variable, s.Position, host),
+            });
         }
 
         if (includeSol)
@@ -385,7 +427,10 @@ public sealed class AlienSky
                 selfMass + StellarEstimates.Estimate(s.AbsoluteMagnitude, s.ColorBV).MassSolar, CatalogEpochDays);
             // Absolute magnitude stays as the catalog derived it: same distance, same luminosity.
             companions.Add(new CompanionStar(s.Id, s.Name, orbit, known is not null, system.RaDeg, system.DecDeg,
-                s.AbsoluteMagnitude, s.ColorBV));
+                s.AbsoluteMagnitude, s.ColorBV)
+            {
+                Variable = VariableStars.ForCatalogStar(s) is { SeenFromAnywhere: true } v ? VariableStars.FromItsSystem(v, system) : null,
+            });
         }
         return companions;
     }
@@ -420,7 +465,10 @@ public sealed class AlienSky
             e += sepAu * System.Math.Sin(m.PositionAngleDeg * Units.Deg);
             double mass = hostMass + (m.MassSolar ?? StellarEstimates.Estimate(absV, m.ColorBV).MassSolar);
             companions.Add(new CompanionStar("multiple:" + m.Name, m.Name, BinaryOrbit.FaceOnCircle(n, e, mass, CatalogEpochDays),
-                false, system.RaDeg, system.DecDeg, absV, m.ColorBV, radiusSolar: m.RadiusSolar));
+                false, system.RaDeg, system.DecDeg, absV, m.ColorBV, radiusSolar: m.RadiusSolar)
+            {
+                Variable = VariableStars.IsRedDwarf(absV, m.ColorBV) ? VariableStars.FromItsSystem(VariableStars.RedDwarf(m.Name), system) : null,
+            });
         }
         return companions;
     }
