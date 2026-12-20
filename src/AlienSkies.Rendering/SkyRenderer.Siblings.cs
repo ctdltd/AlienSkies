@@ -73,35 +73,23 @@ public sealed partial class SkyRenderer
         }
     }
 
-    private void DrawPhasedDisc(SKCanvas canvas, Camera cam, HorizonBasis horizon, SiblingView view, Vector3d local, SKPoint p, float r)
+    private void DrawPhasedDisc(SKCanvas canvas, Camera cam, HorizonBasis horizon, SiblingView view, Vector3d local, SKPoint p, float r,
+                                SKColor? light = null, SKColor? night = null)
     {
         // Which way is the star on screen? Project a point a little toward it along the sky.
-        float angle = 0;
-        if (view.TowardStar != Vector3d.Zero)
-        {
-            var nudged = (local + horizon.ToLocal(view.TowardStar) * 0.002).Normalized();
-            if (cam.Project(nudged) is SKPoint q && (q - p).Length > 1e-4f)
-                angle = (float)(System.Math.Atan2(q.Y - p.Y, q.X - p.X) / Units.Deg);
-        }
+        float angle = ScreenAngle(cam, horizon, local, p, view.TowardStar);
 
         // Night side first (it hides the stars behind it), then the lit part.
-        _fill.Color = PlanetNight;
+        _fill.Color = night ?? PlanetNight;
         canvas.DrawCircle(p, r, _fill);
 
-        double cosA = System.Math.Cos(view.PhaseAngle);
-        float e = (float)(r * System.Math.Abs(cosA));
-        using var builder = new SKPathBuilder();
-        // The lit limb: the half of the disc facing the star (+x after rotation), top to bottom.
-        builder.ArcTo(new SKRect(-r, -r, r, r), -90, 180, true);
-        // The terminator: half an ellipse back to the top, bulging away from the star when gibbous, toward it as a crescent.
-        builder.ArcTo(new SKRect(-e, -r, e, r), 90, cosA >= 0 ? 180 : -180, false);
-        builder.Close();
-        using var path = builder.Detach();
-
+        // The lit limb faces the star (+x after rotation); the terminator is half an ellipse, bulging away from the
+        // star when gibbous and toward it as a crescent.
+        using var path = LitPath(r, view.PhaseAngle);
         canvas.Save();
         canvas.Translate(p.X, p.Y);
         canvas.RotateDegrees(angle);
-        _fill.Color = PlanetLight;
+        _fill.Color = light ?? PlanetLight;
         canvas.DrawPath(path, _fill);
         canvas.Restore();
     }

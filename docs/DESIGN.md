@@ -85,6 +85,14 @@ Reproduce with `--planet "Kepler-16 b" --days 10.775 --az 264 --alt 9 --fov 60` 
 
 **Sibling planets.** Every other planet with the same host name (catalog or imaginary) is a `SiblingPlanet` on its own Keplerian orbit. Unknown inclinations take the viewer's, and all share the viewer's ascending node, because planets in one system are close to coplanar. The archive has no orbital phases, so each sibling starts at a fixed fraction of its orbit derived from its name. Brightness is reflected starlight with a Lambert phase law: m = m★(1 AU) − 2.5 log₁₀(p R² Φ(α) / (r² Δ²)), with geometric albedo p = 0.3 (0.5 for planets over 6 R⊕) and the radius from the archive's `pl_rade` (1 R⊕ when missing). Checked against Jupiter at opposition (−2.7) and Venus near greatest brilliancy (−4.5). A sibling whose disc spans more than a few pixels is drawn with its phase, lit on the side facing the star.
 
+## Moons
+
+`MoonDefinition` (Core) is a moon on a circular orbit round a planet, tilted `InclinationDeg` from the planet's orbit plane about the planet's ascending node, and prograde. `KnownMoons` holds the two candidate exomoons with the papers' fits: Kepler-1625 b I (Teachey & Kipping 2018: about 4 R⊕, 40 planet radii out, a 4 M♃ planet of 11.4 R⊕, tilt taken as 42°) and Kepler-1708 b I (Kipping et al. 2022: 2.61 R⊕, 11.7 planet radii, 9° tilt, planet 9.96 R⊕, mass under 4.6 M♃, one assumed). Periods come from Kepler's third law round the planet.
+
+An imaginary planet with **Moon of** set is a moon instead. Its planet is looked up by name (catalog, or an imaginary planet that isn't itself a moon), and the viewer's `PlanetConfig` keeps the planet's orbit round the star with the moon's orbit in `MoonOf`, so `PlanetFrame.PlanetOffsetAu` = planet + moon offset and everything that works from the viewer's position (suns, siblings, black holes, flights) follows. `ParentOffsetAu` is the planet itself. A locked moon (the default; *Rotation: Free* unlocks it) spins once per moon orbit with longitude 0 facing the planet and no axial tilt, so the planet stays fixed in its sky while the sun crosses once per orbit. The catalog has no planet masses, so the planet's is estimated from its radius (rocky M ∝ R^3.7, Neptunes 2.7 R^1.3, a Jupiter mass from 10 R⊕ up). The default distance is 15 planet radii (Ganymede), pulled in to a third of the Hill radius for close-in giants and never under 3 radii (Roche).
+
+Drawing: brightness and phase use the same reflected-light model as sibling planets (`SiblingPlanet.ObserveBody`). The planet a moon circles is drawn after the suns as a globe: base colour and per-planet cloud bands across its equator (taken to lie in its orbit plane), clipped to the lit part, a limb-darkening gradient, and an unlit side that hides the stars (sky-coloured by day, dull red for a giant within 0.1 AU of its star). Where it overlaps a sun's disc that sun is dimmed by the covered fraction (`AlienSky.CoveredFraction`), so the sky darkens during the eclipse, and a thin ring of sunlight edges the planet. Moons over 10 px wide get the same globe treatment (bands above 2 R⊕, dark patches below); smaller ones are phased discs or points. Cost is a few path fills per frame, unmeasurable against the Milky Way.
+
 ## Black holes
 
 `BlackHoles` (Core) lists stellar black holes with a visible companion and a measured orbit: Gaia BH1, BH2, BH3, Cygnus X-1, V616 Mon, XTE J1118+480, V404 Cyg, GRO J1655-40 and GRS 1915+105. A planet's host is matched by name or alias, or by position within 0.1° (so an invented tour-list star at the right RA/Dec works). The pair then becomes a circumbinary host whose secondary is the hole: it is no sun and adds no light, but it swings round the barycentre opposite the star. Imaginary planets around one orbit both masses and are pushed out to 1.2× the Holman & Wiegert (1999) critical radius (6 AU for Gaia BH1, about 90 AU for Gaia BH3).
@@ -116,7 +124,7 @@ From any stable orbit θE is a few arcseconds (Gaia BH1 from 6 AU: 0.86′), so 
 
 **Sky realism**
 * Sibling planets visible as "wanderers" (done; see "Milky Way and sibling planets" above)
-* Moons, user-defined
+* Moons, user-defined (done; see "Moons" below)
 * Atmospheric extinction and airmass dimming near the horizon, plus sky colour from host temperature (red-dwarf daylight)
 * Milky Way band (done as a hand-built model; a Gaia density map would be more faithful)
 * Proper-motion epoch slider: the sky from here, 100,000 years from now

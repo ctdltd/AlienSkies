@@ -65,6 +65,11 @@ public static class PlanetLabels
     {
         var labels = new List<string>();
         if (!planet.DisplayName.Contains("imaginary", StringComparison.OrdinalIgnoreCase)) labels.Add("imaginary");
+        if (planet.IsMoon)
+        {
+            labels.Add($"moon of {planet.MoonOf.Trim()}");
+            return labels;
+        }
         bool locked = planet.RotationMode switch
         {
             RotationMode.TidallyLocked => true,

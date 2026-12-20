@@ -179,6 +179,10 @@ public sealed class SaverSettings
     [Description("Show the other planets of the same system as bright wandering points, with their phases when they are close enough to show a disc.")]
     public bool ShowSiblingPlanets { get; set; } = true;
 
+    [Category("4. View"), DisplayName("Show moons")]
+    [Description("Show the moons of the planet you stand on, with their phases: the candidate exomoons of Kepler-1625 b and Kepler-1708 b, and any imaginary moons you give a planet. Standing on a moon, its planet always shows, filling a good part of the sky.")]
+    public bool ShowMoons { get; set; } = true;
+
     [Category("4. View"), DisplayName("Black hole ring size (°)")]
     [Description("Planets around a black hole (Gaia BH1, Cygnus X-1 and others) see it bend starlight into an Einstein ring. From a safe orbit the real ring is a few arcseconds across, too small to see, so it is drawn this many degrees wide. 0 = true size.")]
     public double BlackHoleRingDeg { get; set; } = 8;
@@ -300,8 +304,13 @@ internal sealed partial class SaverSettingsJsonContext : JsonSerializerContext;
 /// </summary>
 public sealed class PlanetNameConverter : StringConverter, IDescribesStandardValues
 {
+    // Catalog planets, and the candidate exomoons whose planets are in the catalog (so they can be stood on too).
     private static readonly Lazy<string[]> Names = new(() =>
-        CatalogLoader.LoadExoplanets().Select(p => p.PlanetName).Order(StringComparer.OrdinalIgnoreCase).ToArray());
+    {
+        var planets = CatalogLoader.LoadExoplanets().Select(p => p.PlanetName).ToList();
+        var moons = KnownMoons.All.Where(m => planets.Contains(m.ParentName, StringComparer.OrdinalIgnoreCase)).Select(m => m.Name);
+        return planets.Concat(moons).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+    });
 
     /// <summary>"Kepler-16 b" → "Kepler-16 b (circumbinary, gas giant)" for every catalog planet that has labels.</summary>
     private static readonly Lazy<Dictionary<string, string>> Described = new(() =>
@@ -309,6 +318,8 @@ public sealed class PlanetNameConverter : StringConverter, IDescribesStandardVal
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in CatalogLoader.LoadExoplanets())
             map.TryAdd(p.PlanetName, PlanetLabels.Decorate(p.PlanetName, PlanetLabels.For(p)));
+        foreach (var m in KnownMoons.All)
+            map.TryAdd(m.Name, PlanetLabels.Decorate(m.Name, [$"candidate moon of {m.ParentName}"]));
         return map;
     });
 

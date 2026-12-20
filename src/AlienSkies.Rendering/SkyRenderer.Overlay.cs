@@ -87,7 +87,7 @@ public sealed partial class SkyRenderer
     private static string LocalTimeText(SkyScene scene, HorizonBasis horizon, Sun host)
     {
         var c = scene.Config;
-        if (c.TidallyLocked)
+        if (c.TidallyLocked && c.MoonOf is null)
         {
             double alt = host.Altitude / Units.Deg;
             return alt > 3 ? "permanent day side" : alt < -18 ? "permanent night side" : "permanent twilight on the terminator";
@@ -101,18 +101,20 @@ public sealed partial class SkyRenderer
 
         // Hour angle: how far the spin has carried the meridian past the sun (positive in the afternoon).
         double hourAngle = Math.Atan2(Vector3d.Dot(pole, Vector3d.Cross(sEq, zEq)), Vector3d.Dot(sEq, zEq));
-        if (c.RotationPeriodHours < 0) hourAngle = -hourAngle; // retrograde spin: the sun crosses the other way
+        // A moon locked to its planet turns once per moon orbit, so its sun still rises and sets.
+        double spinHours = c.TidallyLocked && c.MoonOf is { } moon ? moon.PeriodDays * 24 : c.RotationPeriodHours;
+        if (spinHours < 0) hourAngle = -hourAngle; // retrograde spin: the sun crosses the other way
         double hours = 12 + hourAngle / (2 * Math.PI) * 24;
         hours -= 24 * Math.Floor(hours / 24);
         int minutes = (int)(hours * 60) % (24 * 60);
         string text = $"local time {minutes / 60:00}:{minutes % 60:00}";
 
         // A solar day differs from the spin period because the planet also moves along its orbit.
-        double spinDays = c.RotationPeriodHours / 24.0;
+        double spinDays = spinHours / 24.0;
         double rate = 1 / spinDays - 1 / c.OrbitalPeriodDays; // turns of the sun around the sky per day, signed
         if (Math.Abs(rate) < 1e-9) return text;
         double solarHours = 24 / Math.Abs(rate);
-        if (Math.Abs(solarHours - Math.Abs(c.RotationPeriodHours)) > 0.02 * Math.Abs(c.RotationPeriodHours))
+        if (Math.Abs(solarHours - Math.Abs(spinHours)) > 0.02 * Math.Abs(spinHours))
             text += solarHours < 2400 ? $" (solar day {solarHours:0.#} h)" : $" (solar day {solarHours / 24:#,0} d)";
         return text;
     }

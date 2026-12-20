@@ -46,6 +46,8 @@ public sealed partial class SkyRenderer : IDisposable
             .Select(v => new Sun(v.Name, horizon.ToLocal(v.Direction), v.DistanceAu, v.ApparentMagnitude, v.AngularRadius,
                                  BvToColor(v.ColorBV, s.ColorBoost), v.VisibleFraction))
             .ToList();
+        // Standing on a moon, its planet can pass in front of a sun and darken the sky.
+        PlaceNearBodies(scene, horizon, s, planetOffset, suns);
         var hostColor = suns[0].Color;
         var sunsToDraw = suns.ToList(); // a black hole draws the ones behind it itself, lensed
 
@@ -98,6 +100,8 @@ public sealed partial class SkyRenderer : IDisposable
             bool inTransit = suns.Any(o => o.DistanceAu > sun.DistanceAu && o.VisibleFraction < 1);
             DrawSun(canvas, sun, cam, density, inTransit ? sun.SurfaceBrightness / brightestSurface : 1);
         }
+        // Moons and the planet a moon circles are nearer than any sun, so they go on top.
+        DrawNearBodies(canvas, scene, horizon, cam, s, limit, day, hostColor, density);
         if (scene.Starship is { } ship) DrawStarship(canvas, size, ship, cam, density);
         if (s.ShowGround) DrawGround(canvas, cam, size, day);
         if (s.ShowInfo)
@@ -234,11 +238,20 @@ public sealed partial class SkyRenderer : IDisposable
     {
         var c = scene.Config;
         var p = scene.Sky.Planet;
-        string spin = c.TidallyLocked ? "tidally locked" : $"day {Math.Abs(c.RotationPeriodHours):0.#} h";
+        var moon = c.MoonOf;
+        string spin = c.TidallyLocked ? (moon is null ? "tidally locked" : $"locked facing {moon.ParentName}")
+            : $"day {Math.Abs(c.RotationPeriodHours):0.#} h";
+        string imaginary = p.IsImaginary && !p.PlanetName.Contains("imaginary", StringComparison.OrdinalIgnoreCase) ? "imaginary " : "";
+        string orbit = moon is null
+            ? $"orbit {c.SemiMajorAxisAu:0.###} AU / {c.OrbitalPeriodDays:0.##} d"
+            : $"orbit {moon.DistanceAu * MoonDefinition.KmPerAu:#,0} km / {moon.PeriodDays:0.##} d round {moon.ParentName}";
         var lines = new List<string>
         {
-            $"The sky from {(p.IsImaginary && !p.PlanetName.Contains("imaginary", StringComparison.OrdinalIgnoreCase) ? "imaginary " : "")}{p.PlanetName}  ·  orbiting {p.HostName}, {scene.DistanceFromEarthLy:0.#} ly from Earth",
-            $"Lat {c.LatitudeDeg:0.#}°  Lon {c.LongitudeDeg:0.#}°  ·  orbit {c.SemiMajorAxisAu:0.###} AU / {c.OrbitalPeriodDays:0.##} d  ·  {spin}  ·  " +
+            moon is null
+                ? $"The sky from {imaginary}{p.PlanetName}  ·  orbiting {p.HostName}, {scene.DistanceFromEarthLy:0.#} ly from Earth"
+                : $"The sky from {imaginary}{p.PlanetName}{(moon.Candidate ? " (candidate exomoon)" : "")}  ·  a moon of {moon.ParentName}, " +
+                  $"orbiting {p.HostName}, {scene.DistanceFromEarthLy:0.#} ly from Earth",
+            $"Lat {c.LatitudeDeg:0.#}°  Lon {c.LongitudeDeg:0.#}°  ·  {orbit}  ·  {spin}  ·  " +
             $"{LocalTimeText(scene, horizon, suns[0])}  ·  {suns[0].Name} at {suns[0].Altitude / Units.Deg:0}° altitude, mag {suns[0].Magnitude:0.0}",
         };
         if (scene.Sky.IsSparse)
@@ -246,6 +259,7 @@ public sealed partial class SkyRenderer : IDisposable
         string[] ordinals = ["Second", "Third", "Fourth", "Fifth"];
         foreach (var (sun, i) in suns.Skip(1).Select((s, i) => (s, i)))
             lines.Add($"{(i < ordinals.Length ? ordinals[i] : "Another")} sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
+        lines.AddRange(NearBodySummary(scene));
         if (SiblingSummary() is string siblings) lines.Add(siblings);
         if (BlackHoleSummary() is string blackHole) lines.Add(blackHole);
 
@@ -344,6 +358,7 @@ public sealed partial class SkyRenderer : IDisposable
         public static Vector3d Local(double az, double alt) =>
             new(Math.Cos(alt) * Math.Sin(az), Math.Cos(alt) * Math.Cos(az), Math.Sin(alt));
 
+        public Vector3d Forward => _forward;
         public float CenterX => _cx;
         public float CenterY => _cy;
 
