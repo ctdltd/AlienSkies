@@ -24,13 +24,15 @@ A tour list is a CSV file of imaginary planets for tour mode to visit, in file o
 | `ra` | Invented star only: right ascension in degrees (0 to 360) | |
 | `dec` | Invented star only: declination in degrees (−90 to 90) | |
 | `distance_ly` | Invented star only: distance from the Sun in light-years | |
-| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, or `pulsar` / `magnetar` / `neutron star` | |
+| `spectral_type` | Invented star only: MK type such as `G2V`, `K1III`, `M5.5V`, an L, T or Y brown dwarf type such as `T6`, or `pulsar` / `magnetar` / `neutron star` | |
 
 ## Invented stars
 
-A star that isn't in the catalog needs all four of `ra`, `dec`, `distance_ly` and `spectral_type`; without them the row is skipped. Its brightness and colour come from typical values for the spectral type (main sequence by default; classes IV, III, II and I are accepted too). White dwarfs and brown dwarfs aren't supported. These columns are ignored for stars the catalog already knows.
+A star that isn't in the catalog needs all four of `ra`, `dec`, `distance_ly` and `spectral_type`; without them the row is skipped. Its brightness and colour come from typical values for the spectral type (main sequence by default; classes IV, III, II and I are accepted too). White dwarfs aren't supported. These columns are ignored for stars the catalog already knows.
 
 A `spectral_type` of `pulsar`, `magnetar` or `neutron star` makes the host a neutron star. One that Alien Skies lists (PSR B1257+12, the Crab, Vela, Geminga, a dozen magnetars and others; matched by name or position) brings its own brightness, mass and spin; any other is a typical 1.4 M☉ neutron star with no known pulses. With no `orbit_au` the planet circles it at 1 AU, since its light is far too faint to set a comfortable distance by. For an X-ray binary such as Vela X-1 or Scorpius X-1, name the ordinary star and give its spectral type: the neutron star partner is added by itself.
+
+An L, T or Y `spectral_type` (`L0` to `Y4`) makes the host a brown dwarf: a typical field one of that type, about Jupiter's size, glowing a dim deep red (Y dwarfs barely at all). One that Alien Skies lists (Luhman 16 A and B, WISE 0855−0714, ε Indi Ba and Bb, Gliese 229 B, Teide 1 and others; matched by name or position) brings its own temperature, size and mass, and its partners: Luhman 16's other half, or the ordinary star ε Indi A or Gliese 229 A shining as a second sun. With no `orbit_au` the planet goes where it gets Earth's sunlight counting the infrared, a few thousandths of an AU out, or just outside the Roche limit for the coolest ones.
 
 An invented star is the sun of its own planets and is shown during flights to it, but it doesn't appear in the sky seen from other planets.
 
@@ -88,6 +90,5 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `oldest-stars-tour.csv` | Ancient metal-poor stars: HD 140283 "Methuselah", SMSS J0313−6708, HE 1523−0901, Kepler-444… |
 | `star-clusters-tour.csv` | From inside the Ursa Major group, the Hyades, the Pleiades, the Beehive, the Alpha Persei cluster and IC 2602 (only the cluster stars the catalog has) |
 | `weird-exoplanets-tour.csv` | Lava worlds, ultra-hot Jupiters, super-puffs and wild orbits (HD 80606 b, HD 20782 b), each copying the real planet's orbit |
+| `brown-dwarfs-tour.csv` | Brown dwarfs, the failed stars: Luhman 16, WISE 0855−0714 (the coldest known), ε Indi B, Gliese 229 B, Teide 1 in the Pleiades and more |
 | `long-eclipses-tour.csv` | Eclipsing pairs with long eclipses: Epsilon Aurigae, VV Cephei, Zeta Aurigae, 31 Cygni, Gamma Persei; the planet circles both stars in their orbit plane |
-
-Brown dwarfs have no tour: invented stars must have an O–M spectral type (or be a neutron star), and the catalog has none of them.

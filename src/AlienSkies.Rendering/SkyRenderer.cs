@@ -203,12 +203,14 @@ public sealed partial class SkyRenderer : IDisposable
         // A fainter sun gets a tighter glow: 6 disc radii for a full-daylight star, 2 for one too faint to light the sky.
         float glowR = r * (float)(2 + 4 * sun.Strength);
 
-        using (var glow = SKShader.CreateRadialGradient(p, glowR, [sun.Color.WithAlpha(150), sun.Color.WithAlpha(0)], SKShaderTileMode.Clamp))
+        // A brown dwarf's dim face glows faintly and reads as deep colour rather than paled towards white.
+        double face = sun.DiscBrightness;
+        using (var glow = SKShader.CreateRadialGradient(p, glowR, [sun.Color.WithAlpha((byte)(150 * Math.Sqrt(face))), sun.Color.WithAlpha(0)], SKShaderTileMode.Clamp))
         using (var glowPaint = new SKPaint { IsAntialias = true, Shader = glow })
             canvas.DrawCircle(p, glowR, glowPaint);
 
-        var disc = Lerp(sun.Color, SKColors.White, 0.4); // the disc itself reads paler than its glow
-        _fill.Color = Lerp(SKColors.Black, disc, Math.Clamp(Math.Pow(relativeSurface, 0.3), 0.3, 1));
+        var disc = Lerp(sun.Color, SKColors.White, 0.4 * face); // the disc itself reads paler than its glow
+        _fill.Color = Lerp(SKColors.Black, disc, face * Math.Clamp(Math.Pow(relativeSurface, 0.3), 0.3, 1));
         canvas.DrawCircle(p, r, _fill);
     }
 
@@ -253,6 +255,7 @@ public sealed partial class SkyRenderer : IDisposable
         if (SiblingSummary() is string siblings) lines.Add(siblings);
         if (BlackHoleSummary() is string blackHole) lines.Add(blackHole);
         if (NeutronStarSummary() is string neutronStar) lines.Add(neutronStar);
+        if (scene.Sky.BrownDwarf is { } bd) lines.Add(BrownDwarfSummary(bd));
 
         // Where to look for home, even when it is off-screen or below the horizon.
         if (markSol && scene.StarsById.TryGetValue(AlienSky.SolId, out var sol))
@@ -292,8 +295,43 @@ public sealed partial class SkyRenderer : IDisposable
 
         public double Altitude => Math.Asin(Math.Clamp(Local.Z, -1, 1));
 
+        /// <summary>
+        /// How bright the disc itself is drawn, 0 to 1: 1 for any star (even a red dwarf's surface outshines the full
+        /// Moon's many times over), less for a disc whose light per area is below about three full Moons' worth.
+        /// Only brown dwarfs get there: a T dwarf's face is a dull glowing red, a Y dwarf's all but black.
+        /// </summary>
+        public double DiscBrightness
+        {
+            get
+            {
+                // Full Moon: magnitude −12.7 over a disc 0.26° in radius. Reference: three times its surface brightness.
+                const double MoonRadius = 0.26 * Math.PI / 180, Reference = -12.7 - 1.2;
+                double perArea = Magnitude + 2.5 * Math.Log10(AngularRadius * AngularRadius / (MoonRadius * MoonRadius));
+                return Math.Clamp(Math.Pow(10, -0.1 * (perArea - Reference)), 0.03, 1); // fourth root: eyes adapt
+            }
+        }
+
         /// <summary>0 for a star too faint to light the sky (mag -12), 1 for full daylight (mag -26).</summary>
         public double Strength => Math.Clamp((-Magnitude - 12) / 14.0, 0, 1);
+    }
+
+    /// <summary>One overlay line for a brown dwarf host: what it is, and that nearly all its light is out of sight.</summary>
+    private static string BrownDwarfSummary(BrownDwarf bd)
+    {
+        double share = VisibleShare(bd);
+        string visible = (share * 100).ToString("G2", System.Globalization.CultureInfo.InvariantCulture) + "%";
+        return $"Brown dwarf {bd.Name} ({bd.SpectralType}): {bd.MassJupiter:0} Jupiter masses, {bd.RadiusSolar / 0.10045:0.0}× Jupiter's size, " +
+               $"{bd.TemperatureK:#,0} K  ·  {visible} of its light is visible; the rest is infrared";
+    }
+
+    /// <summary>
+    /// Share of a brown dwarf's light the eye could see: its V-band light against its total, the way the Sun's
+    /// (M_V 4.83, M_bol 4.74, about 45% visible by this measure) compares.
+    /// </summary>
+    private static double VisibleShare(BrownDwarf bd)
+    {
+        double vRelative = Math.Pow(10, -0.4 * (bd.AbsoluteV - Units.SunAbsoluteV));
+        return Math.Clamp(0.45 * vRelative / bd.LuminositySolar, 0, 1);
     }
 
     /// <summary>Black-body star colour (<see cref="StarColor"/>), saturated by the "Star colour boost" setting.</summary>

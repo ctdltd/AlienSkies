@@ -7,8 +7,10 @@ namespace AlienSkies.Core.Astronomy;
 /// </summary>
 /// <param name="AbsoluteV">Absolute V magnitude; for a catalog member, null keeps the catalog's.</param>
 /// <param name="RadiusSolar">Radius when it isn't a main-sequence star (white dwarfs are Earth-sized).</param>
+/// <param name="MassSolar">Mass when the estimate from its light would be wrong (brown dwarfs).</param>
 public sealed record MultipleMember(string Name, double? AbsoluteV, double ColorBV, double SeparationArcsec = 0,
-                                   double PositionAngleDeg = 0, double? RadiusSolar = null, string? CatalogId = null);
+                                   double PositionAngleDeg = 0, double? RadiusSolar = null, string? CatalogId = null,
+                                   double? MassSolar = null);
 
 /// <summary>
 /// A star with companions the star catalog can't link up on its own: they're missing from it (too faint, or lost in
@@ -52,8 +54,31 @@ public static class KnownMultiples
         new("GJ 667 C", 11.05, 1.57, 32.4, 63),
     ];
 
+    // Brown dwarf partners (BrownDwarfs), with their own light, size and mass.
+    private static MultipleMember Dwarf(string name, double separationArcsec, double positionAngleDeg)
+    {
+        var bd = BrownDwarfs.For(name, double.NaN, double.NaN) ?? throw new InvalidOperationException($"{name} isn't in BrownDwarfs.");
+        return new(bd.Name, bd.AbsoluteV, bd.ColorBV, separationArcsec, positionAngleDeg, bd.RadiusSolar, MassSolar: bd.MassSolar);
+    }
+
     private static readonly MultipleHost[] Hosts =
     [
+        // ---- brown dwarfs ----
+        // Luhman 16 AB, 6.5 ly: 3.5 AU apart on a 27-year orbit, about 1.5″ apart seen from here in the 2010s.
+        new(["Luhman 16 A", "Luhman 16A"], [Dwarf("Luhman 16 B", 1.5, 135)], []),
+        new(["Luhman 16 B", "Luhman 16B"], [Dwarf("Luhman 16 A", 1.5, 315)], []),
+        // ε Indi Ba and Bb, 2.4 AU (0.7″) apart, and their orange sun ε Indi A (HIP 108870) 1 460 AU away. The tour
+        // places Ba at its offset from A in the catalog's epoch (402″ at PA 88°), so A's catalog position is used as is.
+        new(["Epsilon Indi Ba", "eps Indi Ba", "ε Indi Ba"],
+            [Dwarf("Epsilon Indi Bb", 0.7, 140), new("Epsilon Indi A", null, 1.06, CatalogId: "108870")], ["108870"]),
+        new(["Epsilon Indi Bb", "eps Indi Bb", "ε Indi Bb"],
+            [Dwarf("Epsilon Indi Ba", 0.7, 320), new("Epsilon Indi A", null, 1.06, CatalogId: "108870")], ["108870"]),
+        // Gliese 229 B, 7.8″ (45 AU) from its red dwarf Gliese 229 A (HIP 29295).
+        new(["Gliese 229 B", "GJ 229 B", "Gl 229 B"], [new("Gliese 229 A", null, 1.49, CatalogId: "29295")], ["29295"]),
+        // SCR 1845−6357: an M8.5 red dwarf (V 17.4, not in Hipparcos) with its T6 brown dwarf 1.17″ (4.5 AU) away.
+        new(["SCR 1845-6357 B", "SCR J1845-6357 B"], [new("SCR 1845-6357 A", 19.15, 2.10, 1.17, 350, RadiusSolar: 0.11)], []),
+
+        // ---- stars ----
         new(["HIP 19849", "40 Eridani A", "40 Eri A", "omicron2 Eridani", "Keid"], Eri40, ["19849"]),
         new(["HIP 84405", "36 Ophiuchi A", "36 Oph A"], Oph36FromA, ["84478"], HostAbsoluteV: 6.21, HostColorBV: 0.85),
         new(["HIP 84478", "36 Ophiuchi C", "36 Oph C"],

@@ -6,7 +6,10 @@ namespace AlienSkies.Core.Astronomy;
 /// </summary>
 public static class StarColor
 {
-    public const double MinBV = -0.4, MaxBV = 2.0, Step = 0.05;
+    public const double MinBV = -0.4, MaxBV = 9.5, Step = 0.05;
+
+    /// <summary>Where the fine table ends and the coarse one (every 0.5, for brown dwarfs and carbon stars) takes over.</summary>
+    private const double FineMaxBV = 2.0, CoarseStep = 0.5;
 
     /// <summary>
     /// sRGB (0–1, brightest channel 1) every 0.05 in B−V from −0.4 to 2.0. Temperature from B−V via
@@ -68,16 +71,44 @@ public static class StarColor
     ];
 
     /// <summary>
+    /// The same, every 0.5 in B−V from 2.0 to 9.5, for colours redder than any ordinary star's: carbon stars (B−V up to
+    /// about 5) and brown dwarfs, whose B−V here is just a stand-in for temperature
+    /// (<see cref="StellarEstimates.BVFromTemperature"/>). Below about 950 K a black body is redder than sRGB can show,
+    /// so it stays pure red.
+    /// </summary>
+    private static ReadOnlySpan<double> CoarseTable =>
+    [
+        1.0000, 0.7462, 0.4715, // +2.00   3169 K
+        1.0000, 0.6805, 0.3549, // +2.50   2725 K
+        1.0000, 0.6248, 0.2533, // +3.00   2392 K
+        1.0000, 0.5735, 0.1557, // +3.50   2133 K
+        1.0000, 0.5257, 0.0244, // +4.00   1925 K
+        1.0000, 0.4808, 0.0000, // +4.50   1754 K
+        1.0000, 0.4381, 0.0000, // +5.00   1611 K
+        1.0000, 0.3969, 0.0000, // +5.50   1490 K
+        1.0000, 0.3566, 0.0000, // +6.00   1386 K
+        1.0000, 0.3165, 0.0000, // +6.50   1296 K
+        1.0000, 0.2758, 0.0000, // +7.00   1217 K
+        1.0000, 0.2332, 0.0000, // +7.50   1147 K
+        1.0000, 0.1866, 0.0000, // +8.00   1084 K
+        1.0000, 0.1310, 0.0000, // +8.50   1028 K
+        1.0000, 0.0447, 0.0000, // +9.00    978 K
+        1.0000, 0.0000, 0.0000, // +9.50    932 K
+    ];
+
+    /// <summary>
     /// Colour for a B−V index, each channel 0–1. <paramref name="boost"/> scales saturation around the colour's own
     /// luma: 1 is the true black-body colour (star colours are subtle: the Sun is nearly white), 0 is grey-white,
     /// and values above 1 exaggerate the tint the way long-exposure photographs do.
     /// </summary>
     public static (double R, double G, double B) FromBV(double bv, double boost = 1)
     {
-        double x = (System.Math.Clamp(double.IsFinite(bv) ? bv : 0.65, MinBV, MaxBV) - MinBV) / Step;
-        int i = System.Math.Min((int)x, Table.Length / 3 - 2);
+        bv = System.Math.Clamp(double.IsFinite(bv) ? bv : 0.65, MinBV, MaxBV);
+        bool fine = bv <= FineMaxBV;
+        var t = fine ? Table : CoarseTable;
+        double x = fine ? (bv - MinBV) / Step : (bv - FineMaxBV) / CoarseStep;
+        int i = System.Math.Min((int)x, t.Length / 3 - 2);
         double f = x - i;
-        var t = Table;
         double r = t[3 * i] + (t[3 * i + 3] - t[3 * i]) * f;
         double g = t[3 * i + 1] + (t[3 * i + 4] - t[3 * i + 1]) * f;
         double b = t[3 * i + 2] + (t[3 * i + 5] - t[3 * i + 2]) * f;

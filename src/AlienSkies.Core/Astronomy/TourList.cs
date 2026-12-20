@@ -15,7 +15,7 @@ namespace AlienSkies.Core.Astronomy;
 /// The header row is required and columns may come in any order; only <c>star</c> is required, and a blank cell means
 /// the same default an imaginary planet gets in settings. A star the catalog knows (by name or "HIP n") is used as is;
 /// any other star is invented from <c>ra</c>, <c>dec</c> (degrees), <c>distance_ly</c> and <c>spectral_type</c>, which
-/// are ignored for catalog stars. A <c>spectral_type</c> of "pulsar", "magnetar" or "neutron star" makes the host a neutron star. Blank lines and lines starting with # are skipped. Rows that can't be used are left
+/// are ignored for catalog stars. A <c>spectral_type</c> of "pulsar", "magnetar" or "neutron star" makes the host a neutron star, and an L, T or Y type a brown dwarf. Blank lines and lines starting with # are skipped. Rows that can't be used are left
 /// out and reported in <see cref="Result.Problems"/>; the rest of the file still loads.
 /// </summary>
 public static class TourList
@@ -147,8 +147,16 @@ public static class TourList
             var ns = NeutronStars.For(probe with { HostIsNeutronStar = true })!;
             return planet.WithInventedStar(new Star(ExoplanetSystem.NeutronStarIdPrefix + star, star, position, ns.AbsoluteV, ns.ColorBV));
         }
+        if (BrownDwarfs.IsBrownDwarfType(type) || BrownDwarfs.For(star, ra.Value, dec.Value) is not null)
+        {
+            // A brown dwarf: a listed one (BrownDwarfs, by name or position) brings its own temperature, size and mass,
+            // whatever type the row gives; others are typical for their L, T or Y type.
+            var bd = BrownDwarfs.For(star, ra.Value, dec.Value) ?? BrownDwarfs.Typical(star, ra.Value, dec.Value, type)
+                ?? throw new FormatException($"spectral_type \"{type}\" is past the end of the brown dwarf sequence (Y4 is the coolest).");
+            return planet.WithInventedStar(new Star(BrownDwarfs.IdPrefix + star, star, position, bd.AbsoluteV, bd.ColorBV));
+        }
         if (!SpectralType.TryEstimate(type, out double absV, out double bv))
-            throw new FormatException($"spectral_type \"{type}\" isn't one I know (use a type like G2V, K1III or M5.5V, or pulsar).");
+            throw new FormatException($"spectral_type \"{type}\" isn't one I know (use a type like G2V, K1III, M5.5V or T6, or pulsar).");
 
         return planet.WithInventedStar(new Star("invented:" + star, star, position, absV, bv));
     }

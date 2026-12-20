@@ -111,6 +111,16 @@ From any stable orbit θE is a few arcseconds (Gaia BH1 from 6 AU: 0.86′), so 
 
 **Disks** reuse the black hole's disk mesh, in the binary's orbit plane, added as light (so they brighten a day sky), at least 5° in radius (the real ones are a few tenths of a degree from a stable orbit; the overlay states the factor) and opened at least 25° from edge-on.
 
+## Brown dwarfs
+
+`BrownDwarfs` (Core) holds the field sequence from M6 to Y4: temperatures and radii from Pecaut & Mamajek (2013, 2022 table), M_V from the same table down to L4 (22.3) and beyond it extended with a V-band bolometric correction growing from 7.5 to about 11 as sodium and potassium absorption deepens (L5 22.9, T0 25.0, T5 26.3, T8 28.8, Y0 31.5; ±1 mag), and typical masses for a field dwarf a few billion years old. It also lists named ones: nearby ones for the tour (Luhman 16 A and B, WISE 0855−0714, ε Indi Ba and Bb, Gliese 229 B drawn as one with both halves' light, SCR 1845−6357 B, UGPS J0722−0540, 2MASS J0415−0935, WISE 1828+2650, LP 944−20, Teide 1, W1935) and the planet catalog's brown dwarf hosts (2M1207 A, 2MASS J0441+2301, Oph 11, FU Tau, USco CTIO 108, 2MASS J0249−0557 A, CFBDSIR 1458, WISE 1217+16 A, DENIS J0823−49), each with a measured temperature and, for young swollen ones, radius; M_V is the sequence's at that temperature, brightened by the larger surface. They match by name or alias first, then by position within 0.001° (Gliese 229 B is 7.8″ from Gliese 229 A). Any other catalog host under 0.075 M☉ with no V magnitude (most microlensing finds) is a typical old one of its mass (after Burrows et al. 1997: 40 Jupiter masses ≈ 750 K); before this they fell back to the Sun's brightness.
+
+**Colour.** B−V means little for a brown dwarf, so it carries the B−V a black body of its temperature would have (inverse of the Ballesteros formula) and `StarColor` continues past B−V 2.0 in steps of 0.5 to 9.5 (930 K), where a black body is redder than sRGB can show and stays pure red. Catalog stars redder than B−V 2.0 (about 300 carbon stars and Miras) now come out redder too, instead of stopping at 3 170 K orange.
+
+**Disc.** A sun's disc is drawn at full colour as long as its light per unit area is at least about three full Moons'; below that (only brown dwarfs get there), the disc and its glow dim with the fourth root of the surface brightness and are paled less towards white. A T dwarf's face is a dull red, WISE 0855−0714's a near-black disc with a faint red rim of glow.
+
+**Orbits.** Imaginary planets go where they get Earth's total sunlight (L = R²T⁴), a few thousandths of an AU out, but at least 1.1× the fluid Roche limit for an Earth-density planet (2.44 R (ρ/ρ⊕)^⅓, about six brown dwarf radii); the coolest Y dwarfs can't warm a planet that survives. Partners come from `KnownMultiples`: Luhman 16's other half, ε Indi Bb and ε Indi A (catalog), Gliese 229 A (catalog), SCR 1845−6357 A. The overlay adds a line with the type, mass, size, temperature and how little of the light is visible.
+
 ## Known simplifications (TODO)
 
 * Proper motion and radial velocity are not yet propagated. That matters for nearby systems and for a "simultaneous" sky.

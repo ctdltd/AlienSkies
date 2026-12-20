@@ -166,14 +166,20 @@ public sealed class AlienSky
     public double HostAbsoluteV { get; }
 
     public double HostRadiusSolar => Circumbinary?.Primary.RadiusSolar
-        ?? (HostIsNeutronStar ? NeutronStar!.RadiusSolar : (double?)null) ?? Planet.HostRadiusSolar ?? 1.0;
+        ?? (HostIsNeutronStar ? NeutronStar!.RadiusSolar : (double?)null) ?? Planet.HostRadiusSolar ?? BrownDwarf?.RadiusSolar ?? 1.0;
+
+    /// <summary>
+    /// The host when it is a brown dwarf (<see cref="BrownDwarfs"/>): a catalog planet's brown dwarf host, or a tour
+    /// list's invented one. Null for a star.
+    /// </summary>
+    public BrownDwarf? BrownDwarf { get; }
 
     /// <summary>
     /// Host B−V: the circumbinary primary's, the planet definition's, else the measured colour of the catalog star at the
     /// host position, else an estimate from the host's brightness (<see cref="ExoplanetSystem.HostColorBVOrEstimate"/>).
     /// </summary>
     public double HostColorBV => Circumbinary?.Primary.ColorBV
-        ?? (HostIsNeutronStar ? NeutronStar!.ColorBV : (double?)null) ?? Planet.HostColorBV ?? CatalogHostColorBV ?? Planet.HostColorBVOrEstimate;
+        ?? (HostIsNeutronStar ? NeutronStar!.ColorBV : (double?)null) ?? Planet.HostColorBV ?? BrownDwarf?.ColorBV ?? CatalogHostColorBV ?? Planet.HostColorBVOrEstimate;
 
     /// <summary>
     /// Beyond this distance from Earth the sky is noticeably incomplete: the star catalog only holds stars that look
@@ -198,6 +204,8 @@ public sealed class AlienSky
         Companions = companions;
         Circumbinary = circumbinary;
         NeutronStar = circumbinary is null ? NeutronStars.HostFor(system) : circumbinary.NeutronStar;
+        BrownDwarf = circumbinary is not null || NeutronStar is not null ? null
+            : system.IsImaginary ? InventedBrownDwarf(system) : BrownDwarfs.HostFor(system);
         HostAbsoluteV = circumbinary is null
             ? system.HostAbsoluteV
             : system.HostAbsoluteV - 2.5 * System.Math.Log10(circumbinary.Primary.LightFractionV);
@@ -380,7 +388,10 @@ public sealed class AlienSky
     {
         var companions = new List<CompanionStar>();
         var (_, north, east) = Equatorial.SkyPlaneBasis(system.RaDeg, system.DecDeg);
-        double hostMass = StellarEstimates.Estimate(system.HostAbsoluteV, system.HostColorBVOrEstimate).MassSolar;
+        // A brown dwarf host carries its own mass (the estimate stops at red dwarfs, 0.08 M☉).
+        double hostMass = (BrownDwarfs.HostFor(system) is { } bdHost ? bdHost.MassSolar : (double?)null)
+            ?? (system.HostIsBrownDwarf ? system.HostMassSolar : null)
+            ?? StellarEstimates.Estimate(system.HostAbsoluteV, system.HostColorBVOrEstimate).MassSolar;
         foreach (var m in multiple.Companions)
         {
             double n = 0, e = 0, absV;
@@ -396,7 +407,7 @@ public sealed class AlienSky
             double sepAu = m.SeparationArcsec * system.DistanceParsecs; // 1″ at 1 pc is 1 AU
             n += sepAu * System.Math.Cos(m.PositionAngleDeg * Units.Deg);
             e += sepAu * System.Math.Sin(m.PositionAngleDeg * Units.Deg);
-            double mass = hostMass + StellarEstimates.Estimate(absV, m.ColorBV).MassSolar;
+            double mass = hostMass + (m.MassSolar ?? StellarEstimates.Estimate(absV, m.ColorBV).MassSolar);
             companions.Add(new CompanionStar("multiple:" + m.Name, m.Name, BinaryOrbit.FaceOnCircle(n, e, mass, CatalogEpochDays),
                 false, system.RaDeg, system.DecDeg, absV, m.ColorBV, radiusSolar: m.RadiusSolar));
         }
@@ -404,6 +415,11 @@ public sealed class AlienSky
     }
 
     private static readonly HashSet<string> EmptyIds = [];
+
+    /// <summary>The brown dwarf a tour list's invented host stands for (listed by name, else typical for its brightness).</summary>
+    private static BrownDwarf? InventedBrownDwarf(ExoplanetSystem system) => system.HostIsBrownDwarf
+        ? BrownDwarfs.ForInvented(new Star(BrownDwarfs.IdPrefix + system.HostName, system.HostName, system.HostPosition, system.HostAbsoluteV, system.HostColorBVOrEstimate))
+        : null;
 
     /// <summary>
     /// Catalog stars this close to the host position are taken to be the host itself or its companions (catalog
