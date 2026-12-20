@@ -38,7 +38,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 
 - **Latest release: 26353.2022** (PRs #37 to #44, merged together through PR #45: tours downloadable from GitHub in the settings, which adds the Android internet permission; neutron stars, pulsars and magnetars; eight oddities tours; "where's the Sun?" constellation and rank; brown dwarf suns; moons and the view from a moon; the sky inside Omega Centauri; variable stars and flares).
   - GitHub release [v26353.2022](https://github.com/ctdltd/AlienSkies/releases/tag/v26353.2022) is published with all eight assets. Tag `v26353.2022` and branch `release/26353.2022` pushed at 46a4819.
-  - Google Play: signed `.aab` (versionCode 263532022) built on Legion9i, **not uploaded yet**. Before upload, the updated privacy policy (it now mentions the tour download) must be live on Michael's page and the Play data-safety form must reflect the internet permission; then Michael types the go-ahead.
+  - Google Play: uploaded to production (versionCode 263532022, edit committed) on 20 Dec, in Google's review. It goes live automatically on approval. The updated privacy policy covers the tour download; the Data safety form needed no change (it asks about data shared, not permissions).
 - Previous release: 26351.0831 (black holes, triple suns, 18 sample tours, tour interval 0), on GitHub with all eight assets and on Play.
 - Older: 26347.2006 (tour list files, PR #28).
 - Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
