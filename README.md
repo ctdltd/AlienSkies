@@ -420,6 +420,13 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26353.2022 ref: 46a4819d424dd818fe4ca4cb000b39e8d908d638 -->
+### 26353.2022 (19 Dec 2026)
+
+- Merge pull request #45: release integration (PRs 37 to 44)
+- Handoff: v26351.0831 has all eight assets ([#36](https://github.com/ctdltd/AlienSkies/pull/36))
+- Handoff: release 26351.0831 ([#35](https://github.com/ctdltd/AlienSkies/pull/35))
+
 <!-- release: 26351.0831 ref: 9edaebff7d116253d66b99141e3ffdffc0ad8371 -->
 ### 26351.0831 (17 Dec 2026)
 
