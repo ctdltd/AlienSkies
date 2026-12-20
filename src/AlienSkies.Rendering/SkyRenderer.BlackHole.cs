@@ -242,27 +242,32 @@ public sealed partial class SkyRenderer
                                       double ring, double shadow)
     {
         if (bh.DiskGlow <= 0) return null;
-        var normal = horizon.ToLocal(scene.Sky.BlackHoleOrbitNormal);
+        // Its real size where that is larger than the enlarged drawing (a planet close in); otherwise scaled to the ring.
+        double outer = Math.Max(bh.DiskRadiusAu / dist, ring * 2.0);
+        double inner = Math.Max(shadow * 1.25, Math.Min(outer * 0.3, 6 * BlackHoleBinary.GravitationalRadiusAuPerSolarMass * bh.MassSolar / dist));
+        return DiskAt(horizon.ToLocal(scene.Sky.PairOrbitNormal), local, inner, outer, bh.DiskGlow);
+    }
+
+    /// <summary>A disk in the plane with (local) normal <paramref name="normal"/>, centred on <paramref name="local"/>; radii in radians.</summary>
+    /// <param name="minOpenDeg">Least angle the disk is opened from edge-on.</param>
+    private static Disk DiskAt(Vector3d normal, Vector3d local, double inner, double outer, double glow, double minOpenDeg = 8)
+    {
         // Real disks flare and have thickness, so even edge-on one sees a little of their face; keep at least 8°
         // (an infinitely thin disk exactly edge-on would collapse into a line).
         double open = Vector3d.Dot(normal, local);
-        double minOpen = Math.Sin(8 * Units.Deg);
+        double minOpen = Math.Sin(minOpenDeg * Units.Deg);
         if (Math.Abs(open) < minOpen)
         {
             var across = (normal - local * open).Normalized();
-            normal = (across * Math.Cos(8 * Units.Deg) + local * (open < 0 ? -minOpen : minOpen)).Normalized();
+            normal = (across * Math.Cos(minOpenDeg * Units.Deg) + local * (open < 0 ? -minOpen : minOpen)).Normalized();
         }
         // U lies in the disk and across the line of sight (the long axis of the ellipse); V is in the disk, at right angles.
         var u = Vector3d.Cross(normal, local).Normalized();
         if (u.Length < 0.5) u = Vector3d.Cross(local, Math.Abs(local.Z) < 0.9 ? Vector3d.UnitZ : new Vector3d(1, 0, 0)).Normalized();
         var v = Vector3d.Cross(normal, u).Normalized();
-        // Its real size where that is larger than the enlarged drawing (a planet close in); otherwise scaled to the ring.
-        double outerTrue = bh.DiskRadiusAu / dist;
-        double outer = Math.Max(outerTrue, ring * 2.0);
-        double inner = Math.Max(shadow * 1.25, Math.Min(outer * 0.3, 6 * BlackHoleBinary.GravitationalRadiusAuPerSolarMass * bh.MassSolar / dist));
         // A point at +V is farther from the planet when V leans away along the line of sight.
         double farSign = Vector3d.Dot(v, local) >= 0 ? 1 : -1;
-        return new Disk(local, u, v, inner, outer, normal, (float)bh.DiskGlow, farSign);
+        return new Disk(local, u, v, inner, outer, normal, (float)glow, farSign);
     }
 
     /// <summary>
@@ -275,7 +280,8 @@ public sealed partial class SkyRenderer
     /// inner one on the opposite side of the hole.
     /// </para>
     /// </summary>
-    private void DrawDiskHalf(SKCanvas canvas, Camera cam, Disk d, SKPoint hole, float ringPx, bool far, int image)
+    /// <param name="paint">How the disk is laid over the sky: normally drawn over it (null), or added as light.</param>
+    private void DrawDiskHalf(SKCanvas canvas, Camera cam, Disk d, SKPoint hole, float ringPx, bool far, int image, SKPaint? paint = null)
     {
         const int Rings = 8, Segments = 24;
         double start = far == (d.FarSign > 0) ? 0 : Math.PI;
@@ -317,7 +323,7 @@ public sealed partial class SkyRenderer
         if (indices.Count == 0) return;
         using var vertices = SKVertices.CreateCopy(SKVertexMode.Triangles, points, null, colors, indices.ToArray());
         _fill.Color = SKColors.White;
-        canvas.DrawVertices(vertices, SKBlendMode.Modulate, _fill);
+        canvas.DrawVertices(vertices, SKBlendMode.Modulate, paint ?? _fill);
 
         bool Corner(double radius, double angle, out SKPoint point)
         {

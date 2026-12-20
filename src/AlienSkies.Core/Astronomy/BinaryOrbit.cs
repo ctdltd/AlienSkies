@@ -32,6 +32,25 @@ public sealed record BinaryOrbit(
     public double ApastronAu => SemiMajorAxisAu * (1 + Eccentricity);
 
     /// <summary>
+    /// The closest a planet can circle the pair and stay put: Holman &amp; Wiegert (1999)'s critical radius for
+    /// circumbinary orbits, with 20% to spare.
+    /// </summary>
+    public double StableCircumbinaryRadiusAu(double primaryMassSolar, double secondaryMassSolar)
+    {
+        double e = Eccentricity;
+        double mu = System.Math.Min(primaryMassSolar, secondaryMassSolar) / (primaryMassSolar + secondaryMassSolar);
+        double ratio = 1.60 + 5.10 * e - 2.22 * e * e + 4.12 * mu - 4.27 * e * mu - 5.09 * mu * mu + 4.61 * e * e * mu * mu;
+        return 1.2 * ratio * SemiMajorAxisAu;
+    }
+
+    /// <summary>The Roche lobe radius (Eggleton 1983) of the star of mass <paramref name="massSolar"/>, in AU.</summary>
+    public double RocheLobeAu(double massSolar, double otherMassSolar)
+    {
+        double q = System.Math.Cbrt(massSolar / otherMassSolar);
+        return SemiMajorAxisAu * 0.49 * q * q / (0.6 * q * q + System.Math.Log(1 + q));
+    }
+
+    /// <summary>
     /// The secondary's position relative to the primary in AU, as (north, east, away from Earth): the
     /// Thiele–Innes projection used for visual binaries.
     /// </summary>

@@ -14,6 +14,9 @@ public sealed record CircumbinaryHost(string HostName, BinaryMember Primary, Bin
 
     /// <summary>Set when the secondary is a black hole (<see cref="BlackHoles"/>): it gives no light and is never a sun.</summary>
     public BlackHoleBinary? BlackHole { get; init; }
+
+    /// <summary>Set when the secondary is a neutron star (<see cref="NeutronStars"/>): a tiny, faint point rather than a sun.</summary>
+    public NeutronStar? NeutronStar { get; init; }
 }
 
 /// <summary>

@@ -87,6 +87,9 @@ public sealed partial class SkyRenderer : IDisposable
         // A black hole bends everything drawn so far (stars, Milky Way, figures) around itself.
         if (scene.Sky.BlackHole is not null) DrawBlackHole(canvas, size, scene, horizon, cam, s, planetOffset, limit, starDay, day, density, sunsToDraw);
         else _blackHoleSighting = null;
+        // A neutron star's beams and disk go under the suns, so the star itself (drawn as a sun) sits on top.
+        if (scene.Sky.NeutronStar is not null) DrawNeutronStar(canvas, scene, horizon, cam, s, planetOffset, day, density);
+        else _neutronSighting = null;
         // Names go on after the stars and planets, so they can step around those labels.
         if (s.ShowConstellations && s.ShowConstellationNames)
             DrawConstellationNames(canvas, size, Lerp(new SKColor(140, 175, 235), new SKColor(235, 240, 255), _daylightStarBoost)
@@ -95,7 +98,8 @@ public sealed partial class SkyRenderer : IDisposable
         double brightestSurface = suns.Max(x => x.SurfaceBrightness);
         foreach (var sun in sunsToDraw.OrderByDescending(x => x.DistanceAu))
         {
-            bool inTransit = suns.Any(o => o.DistanceAu > sun.DistanceAu && o.VisibleFraction < 1);
+            // Only against a larger disc: a star covering a far smaller one (a neutron star) is no dark silhouette.
+            bool inTransit = suns.Any(o => o.DistanceAu > sun.DistanceAu && o.VisibleFraction < 1 && o.AngularRadius > sun.AngularRadius);
             DrawSun(canvas, sun, cam, density, inTransit ? sun.SurfaceBrightness / brightestSurface : 1);
         }
         if (scene.Starship is { } ship) DrawStarship(canvas, size, ship, cam, density);
@@ -248,6 +252,7 @@ public sealed partial class SkyRenderer : IDisposable
             lines.Add($"{(i < ordinals.Length ? ordinals[i] : "Another")} sun {sun.Name}: {sun.Altitude / Units.Deg:0}° altitude, mag {sun.Magnitude:0.0}, {sun.DistanceAu:0.#} AU away");
         if (SiblingSummary() is string siblings) lines.Add(siblings);
         if (BlackHoleSummary() is string blackHole) lines.Add(blackHole);
+        if (NeutronStarSummary() is string neutronStar) lines.Add(neutronStar);
 
         // Where to look for home, even when it is off-screen or below the horizon.
         if (markSol && scene.StarsById.TryGetValue(AlienSky.SolId, out var sol))
@@ -315,6 +320,7 @@ public sealed partial class SkyRenderer : IDisposable
         _milkyWayPaint.Dispose();
         _milkyWaySurface?.Dispose();
         DisposeBlackHole();
+        DisposeNeutronStar();
         _typeface.Dispose();
     }
 
