@@ -1,0 +1,48 @@
+#
+# Alien Skies tour: Larry Niven's universe
+# ========================================
+#
+# Worlds from Larry Niven's stories whose stars are real, nearest first.
+# All but one are in his Known Space series; Avalon is from The Legacy of
+# Heorot, written with Jerry Pournelle and Steven Barnes. The worlds are
+# fiction, the stars and the skies are real.
+#
+# The Ringworld, Fafnir and the Puppeteers' Fleet of Worlds are left out:
+# their suns are made up, never named, or (the Fleet) not there at all.
+#
+# Orbits aren't given in the stories as far as we know, so each world sits
+# where it gets Earth's sunlight unless a comment says otherwise. Day
+# lengths and tilts are Earth's except where noted. See docs/TOUR-LIST.md
+# for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type,radius,moon_of,moon_distance
+# Wunderland: the first colony outside the solar system, occupied by the Kzinti. Alpha Centauri A
+Rigil Kentaurus,Wunderland
+# Jinx: an egg-shaped, high-gravity moon of a gas giant called Primary, round Sirius. Two stops: Primary, then
+# Jinx, where Primary hangs in the sky of the East End. Primary's size (Jupiter's) and the distance (6 radii) are ours
+Sirius,Primary,,,,,,,,,,,,11.2
+,Jinx,,,,,,,,,,,,,Primary,6
+# We Made It: lies on its side like Uranus, so half the year brings terrible winds. Procyon
+Procyon,We Made It,,,,,,90
+# Home: so like Earth that its day is nearly 24 hours. Epsilon Indi (Protector)
+HIP 108870,Home
+# Plateau: a Venus with one habitable mountain top, Mount Lookitthat. Tau Ceti (A Gift from Earth)
+Tau Ceti,Plateau
+# Avalon: same star, different universe, much worse wildlife. Tau Ceti (The Legacy of Heorot)
+Tau Ceti,Avalon
+# Down: home of the Grogs, under a dim red sun. L5-1668, better known as Luyten's Star (The Handicapped)
+HIP 36208,Down
+# Silvereyes: Beta Hydri (The Color of Sunfire)
+HIP 2021,Silvereyes
+# Canyon: the Kzin base Warhead, until the Wunderland Treatymaker cut a canyon into it. p Eridani A
+HIP 7751,Canyon
+# Kzin: home of the Kzinti. 61 Ursae Majoris
+HIP 56997,Kzin
+# Margrave: frontier world with giant birds called rocs. Lambda Serpentis
+HIP 77257,Margrave
+# A Relic of the Empire is set in the Mira Ceti system; its planet has no name we know of. Mira
+Mira,Mira Ceti (A Relic of the Empire)
+# Cue Ball: an ice world, so it's placed far out (our choice of 200 AU). Beta Lyrae (The Soft Weapon)
+Sheliak,Cue Ball,200
+# Gummidgy: jungle world of big-game hunters. CY Aquarii (Grendel)
+HIP 111719,Gummidgy
