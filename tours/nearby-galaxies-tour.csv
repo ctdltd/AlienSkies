@@ -1,0 +1,33 @@
+#
+# Alien Skies tour: nearby galaxies
+# =================================
+#
+# Leave the Milky Way and look back at it. The first stop hangs 100,000
+# light-years above its disc, where the whole spiral fills the sky and almost
+# no star is bright enough to see. Then the Large and Small Magellanic Clouds,
+# the Milky Way's two biggest companions, whose skies are full of their own
+# stars with the Milky Way hanging among them, about 30 degrees across: 60 full
+# Moons side by side; the Andromeda Galaxy, 2.5 million light-years out, from its inner and
+# outer disc; and the Triangulum Galaxy, with Andromeda as a face-on spiral.
+#
+# "Mark the Sun" rings our Sun's place in the Milky Way.
+#
+# No star in another galaxy is in the star catalog, so Alien Skies makes up
+# the stars near each planet from a model: their places are invented, but how
+# many there are, how bright and what colour follow the galaxy. Each galaxy
+# has its real distance, size, brightness and tilt; the exact course of its
+# spiral arms is drawn to look right.
+#
+# Planets are imaginary and sit where they get Earth's sunlight. Their
+# inclination and tilt are chosen so the galaxy worth looking at is up at
+# night, toward the south from northern latitudes. See docs/TOUR-LIST.md for
+# the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+Halo star above the Milky Way,Milky Way overlook,,,,120,,30,,192.859,27.128,100000,K3V
+Star near the Tarantula Nebula,Large Magellanic Cloud (Tarantula Nebula),,,,150,,15,,84.676,-69.101,159225,G5V
+Star at the edge of the LMC,Large Magellanic Cloud (outskirts),,,,150,,15,,88,-66.5,154351,K0V
+Star near NGC 346,Small Magellanic Cloud,,,,150,,0,,14.77,-72.177,204252,G0V
+Star in Andromeda's inner disc,Andromeda Galaxy (inner disc),,,,180,,60,,11.0,41.55,2533465,G2V
+Star in Andromeda's outer disc,Andromeda Galaxy (outer disc),,,,180,,60,,11.63,42.2,2526983,G2V
+Star near NGC 604,Triangulum Galaxy,,,,180,,-45,,23.6383,30.7836,2745935,G2V

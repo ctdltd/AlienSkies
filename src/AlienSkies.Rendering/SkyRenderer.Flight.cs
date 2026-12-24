@@ -32,6 +32,7 @@ public sealed partial class SkyRenderer
         canvas.Clear(NightSky);
         limit -= DrawFlightClusterGlow(canvas, size, flight, view, s);
         _placedNames.Clear();
+        DrawFlightGalaxies(canvas, size, flight, view, cam, s, density);
         bool names = s.ShowConstellations && s.ShowConstellationNames;
         if (s.ShowConstellations)
         {

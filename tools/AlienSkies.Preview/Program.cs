@@ -16,6 +16,7 @@ using SkiaSharp;
 //        [--moon-of "eps Eri b" [--name "Pandora"] [--moon-distance 15] [--moon-tilt 0] [--radius 1]] stands on an imaginary moon of a planet
 //        [--moons 1] [--look-at-parent 1] turns the view to the planet a moon circles (or with --planet, its first moon)
 //        [--look-at-cluster 1] turns the view to the centre of the globular cluster the planet is inside (Omega Centauri)
+//        [--look-at-galaxy "Milky Way"] turns the view to a galaxy, from a planet beyond the Milky Way's disc
 //        [--look-at-black-hole 1] turns the view to the black hole of a planet that has one; [--ring 8] its ring size in degrees (0 = true size)
 //        [--look-at-star "Mira"] turns the view to a star of the night sky; [--variable 0] keeps variable stars steady
 //        [--next-flare 1.5] moves the clock on to the host's next flare at least that many magnitudes strong (flare stars only)
@@ -187,6 +188,20 @@ if (D("look-at-cluster", 0) != 0)
     settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
     settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
     Console.WriteLine($"{cluster.Cluster.Name}'s centre at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {cluster.Offset.Length:0.#} pc away");
+}
+if (opts.TryGetValue("look-at-galaxy", out var galaxyName))
+{
+    double t = scene.TimeDays;
+    if (scene.Sky.Galaxies?.Others.FirstOrDefault(g => g.Name.Contains(galaxyName, StringComparison.OrdinalIgnoreCase)) is not { } galaxy)
+    {
+        Console.Error.WriteLine($"No galaxy called {galaxyName} in the sky of {scene.Sky.Planet.PlanetName}.");
+        return 1;
+    }
+    var away = galaxy.Centre - scene.HostPositionParsecs;
+    var (alt, az) = scene.Frame.Horizon(t).ToHorizontal(away.Normalized());
+    settings.ViewAzimuthDeg = az / AlienSkies.Core.Astronomy.Units.Deg;
+    settings.ViewAltitudeDeg = alt / AlienSkies.Core.Astronomy.Units.Deg;
+    Console.WriteLine($"{galaxy.Name} at azimuth {settings.ViewAzimuthDeg:0.#}°, altitude {settings.ViewAltitudeDeg:0.#}°, {away.Length / 1000:0.#} kpc away");
 }
 using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height));
 using var renderer = new SkyRenderer

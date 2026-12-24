@@ -42,6 +42,8 @@ An invented star is the sun of its own planets and is shown during flights to it
 
 An invented star placed inside Omega Centauri (within about 76 parsecs, 250 light-years, of its centre at RA 201.697°, Dec −47.480°, 17,711 light-years) sees the cluster around it: Alien Skies fills the sky with stars made up from a model of the cluster, and its glow. One arcminute on the sky there is about 5 light-years; at that declination a degree of RA is only 0.68° on the sky, so the tour's stop at RA 201.845° is 6′ (30 light-years) east of the centre.
 
+An invented star more than about 10,000 light-years above or below the Milky Way's disc, or past its edge, leaves our galaxy's sky behind: Alien Skies draws the Milky Way and the other nearby galaxies from outside. Inside the Large or Small Magellanic Cloud, the Andromeda Galaxy or the Triangulum Galaxy (within 3,000 parsecs of the disc's mid-plane) the planet also gets made-up stars and the glow of that galaxy. The stars thin out away from the mid-plane, so take the position close to it, as the nearby galaxies tour does; `tests/AlienSkies.Core.Tests/GalaxyTests.cs` checks that for the tour's stops.
+
 ## Example
 
 ```csv
@@ -115,6 +117,7 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | `runaway-stars-tour.csv` | Stars flung out of their birthplaces (Zeta Ophiuchi, AE Aurigae, Mu Columbae…), halo visitors and the hypervelocity star S5-HVS1 |
 | `oldest-stars-tour.csv` | Ancient metal-poor stars: HD 140283 "Methuselah", SMSS J0313−6708, HE 1523−0901, Kepler-444… |
 | `star-clusters-tour.csv` | From inside the Ursa Major group, the Hyades, the Pleiades, the Beehive, the Alpha Persei cluster and IC 2602 (only the cluster stars the catalog has), then three stops inside the globular cluster Omega Centauri, whose stars are made up from a model of the cluster |
+| `nearby-galaxies-tour.csv` | Beyond the Milky Way: a view of the whole spiral from 100,000 light-years above it, then the Large and Small Magellanic Clouds, Andromeda and Triangulum, with made-up stars from a model of each galaxy |
 | `weird-exoplanets-tour.csv` | Lava worlds, ultra-hot Jupiters, super-puffs and wild orbits (HD 80606 b, HD 20782 b), each copying the real planet's orbit |
 | `brown-dwarfs-tour.csv` | Brown dwarfs, the failed stars: Luhman 16, WISE 0855−0714 (the coldest known), ε Indi B, Gliese 229 B, Teide 1 in the Pleiades and more |
 | `long-eclipses-tour.csv` | Eclipsing pairs with long eclipses: Epsilon Aurigae, VV Cephei, Zeta Aurigae, 31 Cygni, Gamma Persei; the planet circles both stars in their orbit plane |

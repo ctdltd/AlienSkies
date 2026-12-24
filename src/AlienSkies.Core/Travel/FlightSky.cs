@@ -65,6 +65,9 @@ public sealed class FlightSky
         // A globular cluster's made-up stars, as each end's sky has them, so arriving in one matches the planet view.
         AddClusterStars(stars, from);
         if (to.Cluster is not null && !ReferenceEquals(to.Cluster, from.Cluster)) AddClusterStars(stars, to);
+        // Likewise the made-up stars round a planet in another galaxy.
+        if (from.Galaxies is { } fromGalaxies) AddMadeUpStars(stars, from, fromGalaxies.Stars);
+        if (to.Galaxies is { } toGalaxies && (a - b).Length >= 1e-9) AddMadeUpStars(stars, to, toGalaxies.Stars);
 
         FromHostIndex = stars.Count;
         AddSystem(stars, from);
@@ -89,9 +92,13 @@ public sealed class FlightSky
 
     private static void AddClusterStars(List<FlightStar> stars, AlienSky sky)
     {
-        if (sky.Cluster is not { } cluster) return;
+        if (sky.Cluster is { } cluster) AddMadeUpStars(stars, sky, cluster.Stars);
+    }
+
+    private static void AddMadeUpStars(List<FlightStar> stars, AlienSky sky, IReadOnlyList<VisibleStar> madeUp)
+    {
         var at = sky.Planet.HostPosition;
-        foreach (var c in cluster.Stars)
+        foreach (var c in madeUp)
             stars.Add(new FlightStar($"{c.Id}@{sky.Planet.HostName}", null, at + c.Direction * c.DistanceParsecs,
                 Units.AbsoluteMagnitude(c.ApparentMagnitude, c.DistanceParsecs), c.ColorBV));
     }

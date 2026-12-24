@@ -240,7 +240,7 @@ public sealed class ClusterSky
         }
     }
 
-    private static int Poisson(Random rng, double mean)
+    internal static int Poisson(Random rng, double mean)
     {
         if (mean <= 0) return 0;
         if (mean > 40)

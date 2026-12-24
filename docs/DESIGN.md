@@ -141,6 +141,18 @@ From any stable orbit θE is a few arcseconds (Gaia BH1 from 6 AU: 0.86′), so 
 **Flights** carry each end's cluster stars as flight stars, and draw the glow from wherever the ship is within three tidal radii, so arriving at the cluster shows it grow from a fuzzy ball into the whole sky.
 
 About +4 ms (glow and upscale) plus the stars themselves per 1080p frame on a desktop CPU: 12 ms a frame from the core against 4 ms for an ordinary sky. Not yet timed on a phone.
+## Other galaxies
+
+`Galaxies` (Core) models five Local Group galaxies: the Milky Way, both Magellanic Clouds, Andromeda and Triangulum. Each is an exponential disc plus a Plummer bulge and a 100 pc dust layer, with its measured distance, luminosity, scale length, tilt and direction of spin. `GalaxySky.For` applies to a host over 3 kpc above or below the Milky Way's mid-plane, or past 5.5 scale lengths; every catalog planet and ω Cen stay on the ordinary path. A host far out in the halo (S5-HVS1 in the runaway stars tour) crosses that line and sees the disc from outside.
+
+**Structure.** `Galaxy.Disc` gives light, warmth and dust at a point of the disc: trailing logarithmic arms, a bar, Andromeda's 10 kpc ring, and noise. Which side the arms wind follows from the receding end and the near side (`PoleFrom`). Triangulum's near side is taken to be the one that makes its arms trail. The course of the arms is not a map.
+
+**Seen from outside**, a galaxy is one 768-pixel face-on picture lying in its disc plane. A flat picture seen by a flat-screen camera is a perspective matrix, so a single `DrawImage` is right from any distance and angle, in flight too; the round bulge is a radial gradient on top. Pictures wider than a fifth of the screen go through a 640-pixel offscreen surface: at full resolution Skia took about 75 ms a 1080p frame, this way the whole frame takes about 13 ms (19 ms inside the Large Magellanic Cloud, with 12,000 stars and its own glow).
+
+**Brightness.** Surface brightness is drawn as its 0.6 power, so arms the eye would barely catch show up, as in the Milky Way band. *Milky Way brightness* and *Show the Milky Way* apply to all of it.
+
+**Nearby stars** follow the Sun's neighbourhood: Bahcall and Soneira's (1980) luminosity function, giant share and scale heights, scaled by the disc's light at the planet and a judged factor for young stars. At the Sun's own place the recipe gives 521, 5,341 and 9,386 stars to magnitudes 4, 6 and 6.5; the full catalog has 518, 5,037 and 8,866. At most the brightest 12,000 are kept. The galaxy's own band (`GalaxyGlow`) adds up disc, bulge and dust along each sight line into a 480 × 240 map, once per planet.
+
 ## Variable stars
 
 `VariableStars` (Core) lists about thirty well-known variables and gives each a model light curve by kind (`VariableKind`): eclipsing (Algol, β Lyrae, ε Aurigae), pulsating (Mira, χ Cygni, R Leonis, R Hydrae, R Doradus, δ Cephei, η Aquilae, ζ Geminorum, Polaris, RR Lyrae), semi-regular (Betelgeuse, Antares), irregular (γ Cassiopeiae, P Cygni, η Carinae), dipping (Tabby's Star), soot fades (R Coronae Borealis) and flares (Proxima Centauri, UV Ceti, Wolf 359, TRAPPIST-1, AU Mic, YZ Ceti, EV Lac, YZ CMi, EQ Peg, Barnard's Star). Any other red dwarf (B−V ≥ 1.4, M_V ≥ 8.5) flares at a modest rate. Periods, ranges and epochs come from the GCVS and AAVSO, so maxima and eclipses fall on their real dates as seen from Earth (R Hya, R Dor and Antares have approximate phases).
