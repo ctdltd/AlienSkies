@@ -88,6 +88,8 @@ The [tours](../tours) folder has ready-made lists. Every row in them loads again
 | File | Tour |
 |---|---|
 | `TrekPlanets.csv` | Star Trek planets whose host star is real |
+| `local-neighbors-tour.csv` | Every known star and brown dwarf system within 12 light-years, nearest first |
+| `niven-tour.csv` | Worlds from Larry Niven's stories whose stars are real: Wunderland, Jinx, Plateau, Home, Down, Kzin and more |
 | `yellow-dwarfs-tour.csv` | Sun-like G dwarfs |
 | `orange-dwarfs-tour.csv` | K dwarfs |
 | `red-dwarfs-tour.csv` | M dwarfs, from Proxima Centauri to TRAPPIST-1 |

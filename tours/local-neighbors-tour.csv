@@ -1,0 +1,65 @@
+#
+# Alien Skies tour: local neighbors
+# =================================
+#
+# Every known star and brown dwarf system within 12 light-years of the Sun,
+# nearest first. Most of them are red dwarfs too faint to see from Earth
+# without a telescope; only Alpha Centauri, Sirius, Epsilon Eridani, 61
+# Cygni, Procyon, Epsilon Indi and Tau Ceti are naked-eye stars. The sky
+# hardly changes this close to home: the constellations keep their shapes,
+# but the Sun turns up as an extra star in one of them.
+#
+# One stop per system, at its main star, except that Alpha Centauri gets
+# all three of its stars. The white dwarfs beside Sirius and Procyon and
+# some faint red companions (BL Ceti, EZ Aquarii B and C, Groombridge 34 B)
+# aren't in the star catalog, so they don't show in the sky. Epsilon Indi's
+# two brown dwarfs are in the brown dwarfs tour.
+#
+# Planets are imaginary and sit where they get Earth's sunlight unless an
+# orbit is given. Rows with ra/dec/distance/type are stars the catalog
+# doesn't have. See docs/TOUR-LIST.md for the format.
+#
+star,planet,orbit_au,period_days,eccentricity,inclination,day_hours,tilt,locked,ra,dec,distance_ly,spectral_type
+# 4.2 to 4.4 light-years: the three stars of Alpha Centauri
+Proxima Centauri,Proxima Centauri (imaginary)
+Rigil Kentaurus,Alpha Centauri A (imaginary)
+Toliman,Alpha Centauri B (imaginary)
+# 6.0
+Barnard's Star,Barnard's Star (imaginary)
+# 6.5 and 7.4: two brown dwarfs circling each other, and the coldest one known
+Luhman 16 A,Luhman 16 A (imaginary),,,,,,,,162.3282,-53.3195,6.51,L7.5
+WISE 0855-0714,WISE 0855-0714 (imaginary),,,,,,,,133.7951,-7.2451,7.43,Y4
+# 7.9
+Wolf 359,Wolf 359 (imaginary),,,,,,,,164.1204,7.0147,7.86,M6V
+# 8.3
+HIP 54035,Lalande 21185 (imaginary)
+# 8.7: the brightest star in Earth's night sky
+Sirius,Sirius (imaginary)
+# 8.8
+UV Ceti,UV Ceti (imaginary),,,,,,,,24.7592,-17.9503,8.77,M6V
+# 9.7
+HIP 92403,Ross 154 (imaginary)
+# 10.3
+Ross 248,Ross 248 (imaginary),,,,,,,,355.4779,44.1750,10.31,M5.5V
+# 10.5
+Epsilon Eridani,Epsilon Eridani (imaginary)
+# 10.7
+HIP 114046,Lacaille 9352 (imaginary)
+# 11.0
+HIP 57548,Ross 128 (imaginary)
+# 11.1
+EZ Aquarii,EZ Aquarii (imaginary),,,,,,,,339.6392,-15.2992,11.11,M5V
+# 11.4: the first star whose distance was measured (Bessel, 1838)
+HIP 104214,61 Cygni A (imaginary)
+# 11.5
+Procyon,Procyon (imaginary)
+HIP 91768,Struve 2398 A (imaginary)
+# 11.6
+HIP 1475,Groombridge 34 A (imaginary)
+# 11.7
+DX Cancri,DX Cancri (imaginary),,,,,,,,127.4563,26.7769,11.68,M6.5V
+# 11.9
+HIP 108870,Epsilon Indi A (imaginary)
+Tau Ceti,Tau Ceti (imaginary)
+# 12.0
+GJ 1061,GJ 1061 (imaginary),,,,,,,,53.9988,-44.5125,11.98,M5.5V
