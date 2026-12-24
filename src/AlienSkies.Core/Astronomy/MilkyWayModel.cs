@@ -120,7 +120,7 @@ public static class MilkyWayModel
     // 3-D value noise sampled on the unit sphere, so there is no seam at l = 0 and no pinching at the poles.
 
     /// <summary>Fractal value noise in about [0, 1].</summary>
-    private static double Fbm(Vector3d p, int octaves)
+    internal static double Fbm(Vector3d p, int octaves)
     {
         double sum = 0, amp = 0.5, norm = 0;
         for (int i = 0; i < octaves; i++)

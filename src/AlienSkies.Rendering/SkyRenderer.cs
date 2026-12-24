@@ -80,7 +80,11 @@ public sealed partial class SkyRenderer : IDisposable
         var cam = new Camera(size, s.ViewAzimuthDeg + azimuthOffsetDeg, s.ViewAltitudeDeg, s.FieldOfViewDeg);
         _placedNames.Clear();
 
-        if (s.ShowMilkyWay) DrawMilkyWay(canvas, size, scene, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
+        if (scene.Sky.Galaxies is { } galaxies)
+        {
+            if (s.ShowMilkyWay) DrawGalaxySky(canvas, size, galaxies, horizon, cam, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day, density);
+        }
+        else if (s.ShowMilkyWay) DrawMilkyWay(canvas, size, scene, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
         if (scene.Sky.Cluster is { } cluster) DrawClusterGlow(canvas, size, cluster, horizon, s, s.ViewAzimuthDeg + azimuthOffsetDeg, day);
         // Stars kept through daylight need to stand out against a blue sky, not blend into it.
         _daylightStarBoost = (float)Math.Max(0, day - starDay);
@@ -297,15 +301,17 @@ public sealed partial class SkyRenderer : IDisposable
         var lines = new List<string>
         {
             moon is null
-                ? $"The sky from {imaginary}{p.PlanetName}  ·  orbiting {p.HostName}, {scene.DistanceFromEarthLy:0.#} ly from Earth"
+                ? $"The sky from {imaginary}{p.PlanetName}  ·  orbiting {p.HostName}, {scene.DistanceFromEarthLy:#,0.#} ly from Earth"
                 : $"The sky from {imaginary}{p.PlanetName}{(moon.Candidate ? " (candidate exomoon)" : "")}  ·  a moon of {moon.ParentName}, " +
-                  $"orbiting {p.HostName}, {scene.DistanceFromEarthLy:0.#} ly from Earth",
+                  $"orbiting {p.HostName}, {scene.DistanceFromEarthLy:#,0.#} ly from Earth",
             $"Lat {c.LatitudeDeg:0.#}°  Lon {c.LongitudeDeg:0.#}°  ·  {orbit}  ·  {spin}  ·  " +
             $"{LocalTimeText(scene, horizon, suns[0])}  ·  {suns[0].Name} at {suns[0].Altitude / Units.Deg:0}° altitude, mag {suns[0].Magnitude:0.0}",
         };
         if (scene.Sky.Cluster is { } inCluster)
             lines.Add($"Inside {inCluster.Cluster.Name}: {inCluster.Stars.Count:#,0} of its brightest stars are drawn where a model of the cluster " +
                       "puts them (made-up places, real numbers); the glow is the millions more");
+        else if (scene.Sky.Galaxies is { } galaxies)
+            lines.Add(GalaxySummary(galaxies));
         else if (scene.Sky.IsSparse)
             lines.Add("Far from Earth: our star catalogs miss many of the stars near here, so this sky looks emptier than it is");
         string[] ordinals = ["Second", "Third", "Fourth", "Fifth"];
@@ -421,6 +427,7 @@ public sealed partial class SkyRenderer : IDisposable
         DisposeBlackHole();
         DisposeNeutronStar();
         DisposeClusterGlow();
+        DisposeGalaxyGlow();
         _typeface.Dispose();
     }
 
@@ -461,6 +468,22 @@ public sealed partial class SkyRenderer : IDisposable
         /// <summary>The local direction seen at a pixel: the inverse of <see cref="Project"/>.</summary>
         public Vector3d Unproject(float px, float py) =>
             (_forward * Focal + _right * (px - _cx) + _up * (_cy - py)).Normalized();
+
+        /// <summary>
+        /// The transform that draws a square picture of <paramref name="pixels"/> a side lying in a plane in space: its middle
+        /// at <paramref name="centre"/>, its right edge at centre + <paramref name="u"/>, its top at centre + <paramref name="v"/>.
+        /// </summary>
+        public SKMatrix PlaneMatrix(Vector3d centre, Vector3d u, Vector3d v, int pixels)
+        {
+            double k = 2.0 / pixels;
+            var (dx, dy, origin) = (u * k, v * -k, centre - u + v);
+            var (forward, right, up) = (_forward, _right, _up);
+            var (focal, cx, cy) = (Focal, _cx, _cy);
+            float X(Vector3d p) => (float)(focal * Vector3d.Dot(p, right) + cx * Vector3d.Dot(p, forward));
+            float Y(Vector3d p) => (float)(-focal * Vector3d.Dot(p, up) + cy * Vector3d.Dot(p, forward));
+            float Z(Vector3d p) => (float)Vector3d.Dot(p, forward);
+            return new SKMatrix(X(dx), X(dy), X(origin), Y(dx), Y(dy), Y(origin), Z(dx), Z(dy), Z(origin));
+        }
 
         public SKPoint? Project(Vector3d local)
         {
