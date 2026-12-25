@@ -1,6 +1,6 @@
 # Handoff notes
 
-Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 20 December 2026, after release **26353.2022**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 25 December 2026, after release **26359.1706**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
 
 For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
 
@@ -34,18 +34,23 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 5. **APK.** `gh release upload v<number> AlienSkies-<number>.apk` from the PC. **Every GitHub release must carry the APK, the three installers and the bare `.scr`** (Michael's rule); eight assets in all.
 6. **Changelog.** Push a `release/<number>` branch at the same commit. The Changelog workflow (also triggered by the tag) adds the release's entry to the bottom of README.md from the PRs merged since the previous release and commits it to `main`. Don't hand-edit the `<!-- release: … -->` markers.
 
-## Current status (20 December 2026)
+## Current status (25 December 2026)
 
-- **Latest release: 26353.2022** (PRs #37 to #44, merged together through PR #45: tours downloadable from GitHub in the settings, which adds the Android internet permission; neutron stars, pulsars and magnetars; eight oddities tours; "where's the Sun?" constellation and rank; brown dwarf suns; moons and the view from a moon; the sky inside Omega Centauri; variable stars and flares).
+- **Latest release: 26359.1706** (PR #50, Turn off live wallpaper button on Android, which adds the `SET_WALLPAPER` permission; PR #48, local neighbors and Larry Niven sample tours).
+  - GitHub release [v26359.1706](https://github.com/ctdltd/AlienSkies/releases/tag/v26359.1706) is published with all eight assets. Tag `v26359.1706` and branch `release/26359.1706` are at e6d7c98.
+  - Google Play: uploaded to production as a full rollout (versionCode 263591706, edit committed) on 25 Dec. It goes live automatically once Google approves it.
+  - PR #49 (skies in other galaxies, nearby galaxies tour) was left out on Michael's word and is still open.
+- Previous release: **26353.2022** (PRs #37 to #44, merged together through PR #45: tours downloadable from GitHub in the settings, which adds the Android internet permission; neutron stars, pulsars and magnetars; eight oddities tours; "where's the Sun?" constellation and rank; brown dwarf suns; moons and the view from a moon; the sky inside Omega Centauri; variable stars and flares).
   - GitHub release [v26353.2022](https://github.com/ctdltd/AlienSkies/releases/tag/v26353.2022) is published with all eight assets. Tag `v26353.2022` and branch `release/26353.2022` pushed at 46a4819.
-  - Google Play: uploaded to production (versionCode 263532022, edit committed) on 20 Dec, in Google's review. It goes live automatically on approval. The updated privacy policy covers the tour download; the Data safety form needed no change (it asks about data shared, not permissions).
-- Previous release: 26351.0831 (black holes, triple suns, 18 sample tours, tour interval 0), on GitHub with all eight assets and on Play.
+  - Google Play: uploaded to production (versionCode 263532022, edit committed) on 20 Dec. The updated privacy policy covers the tour download; the Data safety form needed no change (it asks about data shared, not permissions).
+- Older: 26351.0831 (black holes, triple suns, 18 sample tours, tour interval 0), on GitHub with all eight assets and on Play.
 - Older: 26347.2006 (tour list files, PR #28).
 - Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
 - `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
 
 ## Open items
 
+- **PR #49, skies in other galaxies.** Finished but on hold; merge it only when Michael says so.
 - **Tour list pickers untested on devices.** The Android **Choose file** and **Get from GitHub** buttons and the Windows tour list drop-down (PRs #28 and #37) have only been built, not tried by hand. Format: [TOUR-LIST.md](TOUR-LIST.md).
 - **PR #27** (these handoff notes) landed in `main` through PR #28 and can be closed.
 - **PR #18, product-page embed** (`docs/site/`). Michael decided on 27 Nov to build the company-site page natively in Google Sites instead, using the image kit, so this PR is probably not needed. Close it or merge it on Michael's word.
@@ -55,7 +60,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 - **Oddities tours (8 more sample tours, magnetars, long-eclipse pairs).** Strange stars, supernova candidates, runaway stars, oldest stars, star clusters, weird exoplanets, long eclipses and magnetars in `tours/`. The strange stars are drawn as normal stars of their type (no dimming, bulges or tails). Long-eclipse elements other than ε Aurigae's and γ Persei's dates are approximate.
 - **Omega Centauri (globular cluster sky).** A planet inside ω Cen gets made-up cluster stars (`GlobularClusters.cs`, up to 12,000 brightest from a Plummer model and an old-population luminosity function) and the glow of the rest, which also lowers the naked-eye limit; flights carry the stars and glow. Three stops end `star-clusters-tour.csv`. About 12 ms per 1080p frame from the core on a desktop CPU (4 ms for an ordinary sky); not timed on a phone. Preview: `--look-at-cluster 1`.
 - **Pulsar beams on phones.** The beams (PR #38) cost about 3 ms per 1080p frame on a desktop CPU when one crosses much of the screen; untested on a real phone. They are drawn as light, slowed to 4 s a turn (`PulsarBeamSeconds`), and disks of X-ray binaries are drawn at least 5° wide; Michael hasn't weighed in on either default.
-- **macOS CI runners.** GitHub's hosted macOS arm64 runners were short on 17 Dec; `macos-saver` and installer jobs were cancelled before starting. Re-run the failed jobs once; it isn't a code failure.
+- **macOS CI runners.** GitHub's hosted macOS arm64 runners were short on 17 Dec; `macos-saver` and installer jobs were cancelled before starting. GitHub cancels a job that gets no runner after about 15 minutes, and the Installers workflow then skips publishing, so the release page doesn't appear. Re-run the failed jobs (it took one re-run on 25 Dec); it isn't a code failure.
 - **Moons (PR #42).** Imaginary moons (*Moon of* on an imaginary planet, `moon_of` in tour lists), the two candidate exomoons, and the giant-planet moons tour are checked only with Preview frames, not on a device. Kepler-1625 b I's orbit tilt (42°) is a guess from "less coplanar" in the papers. Moons of moons aren't supported.
 - **Variable stars and flares (PR #44).** Untimed on a phone, though the per-frame cost is one light-curve sum per variable star in view. Flares run on the simulated clock, so at the default 600× a strong one lasts a few seconds and Proxima gets one every few minutes; Michael hasn't weighed in on that pace.
 - **Turn off live wallpaper (PR #50).** Tested on an Android 16 emulator only, not on a real phone or on Android 13, which hides the current wallpaper from apps. A previous picture can't be restored; Android doesn't let apps read it.
