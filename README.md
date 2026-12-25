@@ -420,6 +420,13 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26359.1706 ref: e6d7c986bf5187794652f80eadfd28cf0a71ef05 -->
+### 26359.1706 (25 Dec 2026)
+
+- Add a Turn off live wallpaper button on Android ([#50](https://github.com/ctdltd/AlienSkies/pull/50))
+- Add local neighbors and Larry Niven tours ([#48](https://github.com/ctdltd/AlienSkies/pull/48))
+- Handoff: release 26353.2022 ([#47](https://github.com/ctdltd/AlienSkies/pull/47))
+
 <!-- release: 26353.2022 ref: 46a4819d424dd818fe4ca4cb000b39e8d908d638 -->
 ### 26353.2022 (19 Dec 2026)
 
