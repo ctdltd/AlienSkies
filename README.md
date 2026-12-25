@@ -160,10 +160,10 @@ This writes two packages to `src/AlienSkies.Android/bin/Release/net10.0-android/
 
 To remove it: `adb uninstall com.certificationtoolanddie.alienskies`, or uninstall it from the device's app settings.
 
-**Use it.** The app opens to its settings screen, which has **Preview**, **Screen saver settings** and **Set as live wallpaper** buttons.
+**Use it.** The app opens to its settings screen, which has **Preview**, **Screen saver settings**, **Set as live wallpaper** and **Turn off live wallpaper** buttons.
 
 - **Screen saver:** Settings → Display → Screen saver → Alien Skies. It runs while the device is charging or docked; a touch dismisses it.
-- **Live wallpaper:** use the button in the app, or pick Alien Skies in the system wallpaper picker. Swiping between home-screen pages pans the view; the info text is hidden so it doesn't clutter the home screen.
+- **Live wallpaper:** use the button in the app, or pick Alien Skies in the system wallpaper picker. Swiping between home-screen pages pans the view; the info text is hidden so it doesn't clutter the home screen. **Turn off live wallpaper** offers the live wallpaper you had before, or the wallpaper picker and the phone's default. Android doesn't let apps save a picture wallpaper, so a picture has to be chosen again. Android 13 also hides the previous live wallpaper from apps.
 - **Android TV:** works as a normal screen saver. Google TV devices hide third-party screen savers from their settings, but you can still select it with adb:
 
   ```bash

@@ -22,6 +22,7 @@ Every host does the same three things: build a `SaverSettings`, wrap it in a `Sk
 
 * `AlienSkiesDream` is a `DreamService` (the system screen saver). It shows a `SkyView`, an `SKCanvasView` that redraws on the display's vsync through `Choreographer`, throttled to about 30 fps.
 * `AlienSkiesWallpaper` is the live wallpaper. It draws on the wallpaper `SurfaceHolder` at about 15 fps, only while visible, and spreads 90° of azimuth across the launcher's home-screen pages. Its `WallpaperService.Engine` is a Java shim; see the Android note under known simplifications.
+* `WallpaperSwitch` is behind the *Turn off live wallpaper* button. It remembers the live wallpaper Alien Skies replaced and can reset to the phone's default. Android gives apps no access to a previous picture, and none to the previous live wallpaper on Android 13, where a running engine is also the only sign that Alien Skies is on.
 * `SettingsActivity` is the launcher icon, with `PreviewActivity` for a full-screen preview.
 
 **Settings.** `SaverSettings` is a plain class whose properties carry `Category`, `DisplayName` and `Description` attributes. Windows shows it in a `PropertyGrid`; Android builds its settings screen from the same attributes by reflection, hiding the Windows-only multi-monitor panning option. Both save it as JSON, so a new setting appears on both platforms without UI code. The Android project roots `AlienSkies.Core` and `AlienSkies.Rendering` for the trimmer, because that reflection and `System.Text.Json` would otherwise lose properties in a Release build.

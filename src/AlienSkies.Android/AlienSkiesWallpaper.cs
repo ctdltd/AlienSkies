@@ -47,6 +47,11 @@ internal sealed class SkyEngine : Java.Lang.Object, SkyWallpaperService.IEngineL
     private double _panDeg;
     private bool _visible;
     private long _lastFrame;
+    private bool _isWallpaper;
+    private static int _running;
+
+    /// <summary>Whether the real wallpaper, not just the picker's preview, is running. It shares the settings screen's process.</summary>
+    public static bool IsWallpaperRunning => _running > 0;
 
     public SkyEngine(Context context)
     {
@@ -66,7 +71,12 @@ internal sealed class SkyEngine : Java.Lang.Object, SkyWallpaperService.IEngineL
         _scene = new SkyScene(_settings);
     }
 
-    public void OnCreate(ISurfaceHolder? holder, bool isPreview) => _holder = holder;
+    public void OnCreate(ISurfaceHolder? holder, bool isPreview)
+    {
+        _holder = holder;
+        _isWallpaper = !isPreview;
+        if (_isWallpaper) _running++; // engine callbacks and the settings screen are all on the main thread
+    }
 
     public void OnVisibilityChanged(bool visible)
     {
@@ -105,6 +115,8 @@ internal sealed class SkyEngine : Java.Lang.Object, SkyWallpaperService.IEngineL
 
     public void OnDestroy()
     {
+        if (_isWallpaper) _running--;
+        _isWallpaper = false;
         Choreographer.Instance!.RemoveFrameCallback(this);
         _renderer.Dispose();
         _bitmap?.Dispose();
