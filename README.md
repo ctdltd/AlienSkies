@@ -421,6 +421,14 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26362.1004 ref: 65b7b3a0148014edf608eac0fb7904f707c0337b -->
+### 26362.1004 (28 Dec 2026)
+
+- Play listing art from Preview; fix renderer crash on tiny canvases ([#52](https://github.com/ctdltd/AlienSkies/pull/52))
+- Add skies in other galaxies and a nearby galaxies tour ([#49](https://github.com/ctdltd/AlienSkies/pull/49))
+- Add the product web page embed and its images ([#18](https://github.com/ctdltd/AlienSkies/pull/18))
+- Handoff: release 26359.1706 ([#51](https://github.com/ctdltd/AlienSkies/pull/51))
+
 <!-- release: 26359.1706 ref: e6d7c986bf5187794652f80eadfd28cf0a71ef05 -->
 ### 26359.1706 (25 Dec 2026)
 
