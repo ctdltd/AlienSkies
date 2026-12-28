@@ -60,6 +60,7 @@ public sealed partial class SkyRenderer
         float margin = 30 * density;
         float left = margin, right = size.Width - margin, top = margin;
         float bottom = System.Math.Max(top + 20 * density, System.Math.Min(size.Height - margin, infoTop - 14 * density));
+        if (right <= left) return; // a canvas this narrow has no room for the frame (and the clamps below would throw)
         if (cam.Project(local) is SKPoint onScreen &&
             onScreen.X > left && onScreen.X < right && onScreen.Y > top && onScreen.Y < bottom)
         {
@@ -97,7 +98,7 @@ public sealed partial class SkyRenderer
         float w = font.MeasureText(label);
         // Put the label on the screen side of the arrow, clamped inside the edges.
         var at = new SKPoint(back.X - d.X * 8 * density, back.Y - d.Y * 8 * density);
-        float x = System.Math.Clamp(d.X > 0.3f ? at.X - w : d.X < -0.3f ? at.X : at.X - w / 2, 4 * density, size.Width - w - 4 * density);
+        float x = System.Math.Clamp(d.X > 0.3f ? at.X - w : d.X < -0.3f ? at.X : at.X - w / 2, 4 * density, System.Math.Max(4 * density, size.Width - w - 4 * density));
         float y = System.Math.Clamp(d.Y > 0.3f ? at.Y - 4 * density : d.Y < -0.3f ? at.Y + font.Size : at.Y + font.Size / 3,
                                     font.Size, bottom);
         canvas.DrawText(label, x, y, SKTextAlign.Left, font, _fill);

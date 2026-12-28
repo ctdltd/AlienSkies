@@ -43,6 +43,22 @@ public class ConstellationNameTests
         Assert.True(changed > 200, $"names changed only {changed} pixels");
     }
 
+    // Names (and the Sun pointer) used to clamp with a minimum above the maximum on canvases too small to hold them,
+    // which threw ArgumentException. A tiny canvas, like a small widget preview, must just draw.
+    [Theory]
+    [InlineData(100, 100)]
+    [InlineData(40, 40)]
+    [InlineData(8, 8)]
+    public void TinyCanvas_DrawsWithoutThrowing(int width, int height)
+    {
+        var s = Settings(true, true);
+        s.ShowInfo = true;
+        var size = new SKSizeI(width, height);
+        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using var renderer = new SkyRenderer();
+        renderer.Draw(surface.Canvas, size, new SkyScene(s), s, 0);
+    }
+
     [Fact]
     public void Names_NeedTheFigures() =>
         Assert.Equal(0, Differing(Pixels(Settings(false, false)), Pixels(Settings(false, true))));

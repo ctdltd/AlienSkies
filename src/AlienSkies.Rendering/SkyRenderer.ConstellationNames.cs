@@ -51,6 +51,9 @@ public sealed partial class SkyRenderer
         {
             string text = name.ToUpperInvariant();
             float w = font.MeasureText(text);
+            // A name wider or taller than the canvas can't be kept whole on screen (and would make the
+            // clamps below throw, since their minimum would exceed their maximum), so leave it out.
+            if (w + 2 * pad > size.Width || h + 2 * pad > size.Height) continue;
             // The centroid first; if a star or planet label (or another name) is there, just above or below it.
             foreach (float dy in (ReadOnlySpan<float>)[0, -1.6f, 1.6f])
             {

@@ -1,6 +1,6 @@
 # Handoff notes
 
-Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 25 December 2026, after release **26359.1706**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 28 December 2026 (Play listing refresh), after release **26359.1706**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
 
 For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
 
@@ -46,6 +46,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 - Older: 26351.0831 (black holes, triple suns, 18 sample tours, tour interval 0), on GitHub with all eight assets and on Play.
 - Older: 26347.2006 (tour list files, PR #28).
 - Earlier releases: 26339.0816 (constellation names, Reset to defaults, daylight dimming), 26331.0718 (first public, 27 Nov), 26331.0830, 26333.1100, 26333.2027, 26334.0730, 26334.0810. The changelog in README.md lists what each contained.
+- **Play listing refreshed (28 Dec).** New default description (black holes, moons, pulsars, Omega Centauri, tour flights), 8 phone screenshots and a feature graphic rendered with Preview (`shots/v3/`, regenerate with `tools/store-shots/render.sh`), four custom listings by search keyword (live wallpaper, exoplanets, screen saver, black holes/space) and machine-translated listings in es-419, es-ES, pt-BR, de-DE, fr-FR and ja-JP (titles and short descriptions hand-fixed to keep the "Alien Skies" name and fit 80 characters). Sent for review on 28 Dec. Before the change the listing had 105 visitors in 28 days at 14.3% conversion; compare after a few weeks.
 - `main` builds green in CI. No work is sitting on branches outside `main` except the items below.
 
 ## Open items
