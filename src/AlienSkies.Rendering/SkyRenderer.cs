@@ -238,14 +238,20 @@ public sealed partial class SkyRenderer : IDisposable
         }
     }
 
+    /// <summary>Smallest disc radius a sun is drawn with, and the smallest radius its glow is sized from, in density-independent pixels.</summary>
+    private const float MinSunRadius = 1, MinSunGlowBase = 3;
+
     /// <param name="relativeSurface">Surface brightness against the brightest sun's, for a sun crossing another's face,
     /// so a cool red dwarf in front of a hotter star shows dark. 1 otherwise.</param>
     private void DrawSun(SKCanvas canvas, Sun sun, Camera cam, float density, double relativeSurface = 1)
     {
         if (cam.Project(sun.Local) is not SKPoint p) return;
-        float r = (float)Math.Max(3 * density, sun.AngularRadius * cam.Focal);
+        // True angular size, so a sun's width shows its star's radius and how close the planet is. The floor only keeps
+        // the smallest from vanishing: on a phone at 100° a 3 dp one drew every sun under about 0.9° (ours is 0.53°) alike.
+        float r = (float)Math.Max(MinSunRadius * density, sun.AngularRadius * cam.Focal);
         // A fainter sun gets a tighter glow: 6 disc radii for a full-daylight star, 2 for one too faint to light the sky.
-        float glowR = r * (float)(2 + 4 * sun.Strength);
+        // Small discs keep the glow of a larger one, so a tiny sun still stands out from the stars.
+        float glowR = Math.Max(r, MinSunGlowBase * density) * (float)(2 + 4 * sun.Strength);
         // A variable sun's glow swells in a flare and shrinks as it fades, beyond what the magnitude alone shows once
         // a sun is bright enough for full daylight.
         double v = sun.Variation;

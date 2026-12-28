@@ -69,6 +69,7 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 - **Real-device performance.** The Milky Way band (Tint style by default, about 3 ms per 1080p frame on a desktop CPU) and the full catalogs have not been measured on a low-end phone.
 - **β Phe and 6 other figure stars** have no usable Hipparcos parallax and are skipped in the constellation figures; a manual distance override would restore them.
 - **Gaia licensing.** Gaia DR3 is CC BY-NC 3.0 IGO. The shipped catalog uses Gaia parallaxes for about 3,200 stars but adds no Gaia-only stars. Don't add Gaia-only stars (`--gaia-limit`) to shipped catalogs without Michael's OK; a code/data licence split was discussed but not decided.
+- **Sun size.** A sun's disc is now drawn at its true width down to a 1 dp radius (was 3 dp, which made every sun under about 0.9° look alike on a phone); the glow is unchanged. Checked only with Preview frames, not on a real phone.
 - **Roadmap ideas** are in [DESIGN.md](DESIGN.md#roadmap-ideas) and the README. Star Trek faction borders were proposed and dropped (1 Dec); don't revive them.
 
 ## Where things live
