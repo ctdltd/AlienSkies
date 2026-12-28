@@ -113,6 +113,12 @@ public sealed class SettingsActivity : Activity
         }
     }
 
+    protected override void OnResume()
+    {
+        base.OnResume();
+        WallpaperSwitch.RememberCurrent(this);
+    }
+
     protected override void OnPause()
     {
         Persist();
@@ -137,7 +143,8 @@ public sealed class SettingsActivity : Activity
             Text = "The night sky as seen from a planet orbiting another star.\n\n" +
                    "To use as a screen saver: Settings → Display → Screen saver → Alien Skies. " +
                    "It shows while the device is charging or docked.\n\n" +
-                   "It also works as a live wallpaper: swiping between home-screen pages pans across the horizon.",
+                   "It also works as a live wallpaper: swiping between home-screen pages pans across the horizon. " +
+                   "\"Turn off live wallpaper\" takes it off again.",
         };
         intro.SetPadding(0, 0, 0, Px(8));
         form.AddView(intro);
@@ -166,12 +173,14 @@ public sealed class SettingsActivity : Activity
         wallpaper.Click += (_, _) =>
         {
             Persist();
-            var intent = new Intent(WallpaperManager.ActionChangeLiveWallpaper);
-            intent.PutExtra(WallpaperManager.ExtraLiveWallpaperComponent,
-                new ComponentName(this, Java.Lang.Class.FromType(typeof(AlienSkiesWallpaper))));
-            TryStart(intent, "This device does not support live wallpapers.");
+            WallpaperSwitch.RememberCurrent(this);
+            OpenLiveWallpaper(new ComponentName(this, Java.Lang.Class.FromType(typeof(AlienSkiesWallpaper))));
         };
         form.AddView(wallpaper);
+
+        var wallpaperOff = new Button(this) { Text = "Turn off live wallpaper" };
+        wallpaperOff.Click += (_, _) => TurnOffWallpaper();
+        form.AddView(wallpaperOff);
 
         var reset = new Button(this) { Text = "Reset to defaults" };
         reset.Click += (_, _) => new AlertDialog.Builder(this)
@@ -182,6 +191,53 @@ public sealed class SettingsActivity : Activity
             .Show();
         form.AddView(reset);
     }
+
+    /// <summary>Opens the system's page for a live wallpaper, where the user confirms it.</summary>
+    private void OpenLiveWallpaper(ComponentName component)
+    {
+        var intent = new Intent(WallpaperManager.ActionChangeLiveWallpaper);
+        intent.PutExtra(WallpaperManager.ExtraLiveWallpaperComponent, component);
+        TryStart(intent, "This device does not support live wallpapers.");
+    }
+
+    /// <summary>
+    /// Offers the way back from the live wallpaper: the live wallpaper used before, if there was one, or else choosing
+    /// a picture again (apps can't read the old one, see <see cref="WallpaperSwitch"/>), or the phone's default.
+    /// </summary>
+    private void TurnOffWallpaper()
+    {
+        var dialog = new AlertDialog.Builder(this).SetTitle("Turn off live wallpaper")!
+            .SetNegativeButton("Cancel", (_, _) => { })!;
+
+        if (!WallpaperSwitch.IsOn(this))
+        {
+            dialog.SetMessage("Alien Skies isn't your wallpaper at the moment.\n\n" +
+                              "To turn off the screen saver, use \"Screen saver settings\".")!
+                .SetPositiveButton("Choose wallpaper", (_, _) => ChooseWallpaper())!
+                .Show();
+            return;
+        }
+
+        if (WallpaperSwitch.Previous(this) is { } previous)
+        {
+            dialog.SetMessage($"Your wallpaper before Alien Skies was \"{previous.Label}\". To bring it back, confirm it on the next screen.")!
+                .SetPositiveButton("Bring it back", (_, _) => OpenLiveWallpaper(previous.Component));
+        }
+        else
+        {
+            dialog.SetMessage("Android doesn't let apps save the picture you had before, so Alien Skies can't put it back for you. " +
+                              "Choose it again, or use the phone's default wallpaper.")!
+                .SetPositiveButton("Choose wallpaper", (_, _) => ChooseWallpaper());
+        }
+        dialog.SetNeutralButton("Phone's default", (_, _) =>
+            Toast.MakeText(this, WallpaperSwitch.ResetToDefault(this)
+                ? "Alien Skies wallpaper is off."
+                : "This phone didn't allow the change. Choose another wallpaper in the phone's settings.", ToastLength.Long)!.Show())!
+            .Show();
+    }
+
+    private void ChooseWallpaper() => TryStart(new Intent(Intent.ActionSetWallpaper),
+        "This device has no wallpaper picker.");
 
     private void ResetToDefaults()
     {

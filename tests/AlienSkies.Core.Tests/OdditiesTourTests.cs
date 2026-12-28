@@ -130,6 +130,8 @@ public class OdditiesTourTests
     [InlineData("star-clusters-tour.csv")]
     [InlineData("long-eclipses-tour.csv")]
     [InlineData("flare-stars-tour.csv")]
+    [InlineData("local-neighbors-tour.csv")]
+    [InlineData("niven-tour.csv")]
     public void CatalogTours_ParseWithoutFormatErrors(string file)
     {
         // These name catalog stars, which the small test catalog doesn't have, so only the format is checked here;

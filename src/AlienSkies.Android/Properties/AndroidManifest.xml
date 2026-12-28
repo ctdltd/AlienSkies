@@ -5,5 +5,13 @@
   <!-- Only the settings screen's "Get from GitHub" button uses the network, to list and download the ready-made tour
        lists from the repository's tours folder. The screen saver and wallpaper never go online, and nothing is sent. -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- "Turn off live wallpaper" can put the phone's default wallpaper back. Granted at install, no prompt. -->
+  <uses-permission android:name="android.permission.SET_WALLPAPER" />
+  <!-- Lets the app see which other live wallpaper was in use, so that button can offer it again. -->
+  <queries>
+    <intent>
+      <action android:name="android.service.wallpaper.WallpaperService" />
+    </intent>
+  </queries>
   <application android:label="Alien Skies" android:icon="@drawable/ic_launcher" android:allowBackup="true" />
 </manifest>
