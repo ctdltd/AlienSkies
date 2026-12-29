@@ -61,11 +61,13 @@ public sealed partial class SkyScene
             ReportTourListProblems(list.Problems);
         }
 
-        // A tour list starts at its first planet; otherwise start on the chosen one.
+        // A tour list starts at its first planet; otherwise start on the chosen one. The first stop of a tour gets a
+        // random spot like every later one, or each start of the screen saver would open on the same sky.
+        var (lat, lon) = settings.TourMode ? TourSpot() : (settings.LatitudeDeg, settings.LongitudeDeg);
         var first = settings.TourMode && _tourList.Count > 0
-            ? _tourList[_tourNext++].ToConfig(Catalog.Value, settings.LatitudeDeg, settings.LongitudeDeg, FindPlanet)
+            ? _tourList[_tourNext++].ToConfig(Catalog.Value, lat, lon, FindPlanet)
             : null;
-        Load(first ?? ConfigFor(settings.PlanetName) ?? CatalogConfig(Planets.Value[0], settings.LatitudeDeg, settings.LongitudeDeg));
+        Load(first ?? ConfigFor(settings.PlanetName, lat, lon) ?? CatalogConfig(Planets.Value[0], lat, lon));
     }
 
     /// <summary>
@@ -97,12 +99,19 @@ public sealed partial class SkyScene
     }
 
     /// <summary>
-    /// An imaginary planet by display name, else a catalog planet by name, with the observer at the settings' latitude
-    /// and longitude; null if nothing has that name.
+    /// Where the observer stands at a tour stop: a random spot, uniform on the sphere (not uniform in latitude, which
+    /// would crowd the poles), or the settings' latitude and longitude when random spots are turned off.
     /// </summary>
-    private PlanetConfig? ConfigFor(string? planetName)
+    private (double LatitudeDeg, double LongitudeDeg) TourSpot() => _settings.TourRandomSpot
+        ? (Math.Asin(2 * _random.NextDouble() - 1) / Units.Deg, _random.NextDouble() * 360)
+        : (_settings.LatitudeDeg, _settings.LongitudeDeg);
+
+    /// <summary>
+    /// An imaginary planet by display name, else a catalog planet by name, with the observer at the given latitude and
+    /// longitude; null if nothing has that name.
+    /// </summary>
+    private PlanetConfig? ConfigFor(string? planetName, double lat, double lon)
     {
-        double lat = _settings.LatitudeDeg, lon = _settings.LongitudeDeg;
         var name = planetName?.Trim();
         var mine = _settings.ImaginaryPlanets.Concat(_tourList)
             .FirstOrDefault(p => p.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase));
@@ -151,9 +160,7 @@ public sealed partial class SkyScene
         if (_clock.Elapsed - _lastHop < TourStay) return;
 
         _lastHop = _clock.Elapsed;
-        // Uniform on the sphere, not uniform in latitude.
-        double lat = Math.Asin(2 * _random.NextDouble() - 1) / Units.Deg;
-        double lon = _random.NextDouble() * 360;
+        var (lat, lon) = TourSpot();
 
         PlanetConfig config;
         if (_tourList.Count > 0)
@@ -210,7 +217,7 @@ public sealed partial class SkyScene
     /// </summary>
     public bool FlyTo(string planetName, double? durationSeconds = null)
     {
-        if (ConfigFor(planetName) is not { } config) return false;
+        if (ConfigFor(planetName, _settings.LatitudeDeg, _settings.LongitudeDeg) is not { } config) return false;
         BeginFlight(config, durationSeconds ?? (_settings.FlightSeconds > 0 ? _settings.FlightSeconds : 30));
         return true;
     }

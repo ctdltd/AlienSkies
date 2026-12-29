@@ -304,10 +304,10 @@ Settings live in `%APPDATA%\AlienSkies\settings.json` on Windows, `~/.config/Ali
 | | Black hole ring size | Around a black hole, how wide its Einstein ring is drawn: 8° by default; 0 = true size (seconds of arc, invisible) |
 | | Pulsar beam turn | Seconds per turn of a pulsar's (invisible) beams, drawn as faint light: 4 by default, or the real spin if slower; 0 = don't draw them |
 | | Variable stars change | Eclipses, pulses, dips and flares, on the simulated clock (on by default); off = every star steady at its catalog brightness |
-| | Earth's constellations, constellation names, star labels, mark our Sun, info overlay | The overlay includes the local solar time where you stand |
+| | Earth's constellations, constellation names, star labels, mark our Sun, info overlay | The overlay includes the latitude and longitude you are viewing from and the local solar time there |
 | | Drift info overlay | Slowly moves the overlay along the bottom of the screen to prevent burn-in (on by default) |
 | **Time** | Time scale, start time | 600× = one Earth day every 2.4 minutes |
-| **Tour** | Tour mode, interval | Random planet and random spot on its surface; interval 0 stays until the sky has turned once |
+| **Tour** | Tour mode, interval | Random planet (or the next in your tour list), at a new random latitude and longitude on every visit (*Random spot on each planet*, on by default; off = your Observer latitude and longitude); interval 0 stays until the sky has turned once |
 | | Include imaginary planets | Lets the tour visit your imaginary planets too |
 | | Tour list file | A CSV list of imaginary planets to visit in order instead, looping; see [Tour lists](#tour-lists) |
 | | Fly between stars, flight length | Fly to each new planet (30 s by default) instead of cutting to it |

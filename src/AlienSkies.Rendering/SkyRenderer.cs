@@ -310,7 +310,8 @@ public sealed partial class SkyRenderer : IDisposable
                 ? $"The sky from {imaginary}{p.PlanetName}  ·  orbiting {p.HostName}, {scene.DistanceFromEarthLy:#,0.#} ly from Earth"
                 : $"The sky from {imaginary}{p.PlanetName}{(moon.Candidate ? " (candidate exomoon)" : "")}  ·  a moon of {moon.ParentName}, " +
                   $"orbiting {p.HostName}, {scene.DistanceFromEarthLy:#,0.#} ly from Earth",
-            $"Lat {c.LatitudeDeg:0.#}°  Lon {c.LongitudeDeg:0.#}°  ·  {orbit}  ·  {spin}  ·  " +
+            $"Viewed from {c.LocationText}",
+            $"{char.ToUpperInvariant(orbit[0])}{orbit[1..]}  ·  {spin}  ·  " +
             $"{LocalTimeText(scene, horizon, suns[0])}  ·  {suns[0].Name} at {suns[0].Altitude / Units.Deg:0}° altitude, mag {suns[0].Magnitude:0.0}",
         };
         if (scene.Sky.Cluster is { } inCluster)

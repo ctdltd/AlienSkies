@@ -54,6 +54,19 @@ public sealed class PlanetConfig
     /// <summary>Longitude east of the prime meridian. On a locked planet 0° is the substellar point, 180° the far side.</summary>
     public double LongitudeDeg { get; init; } = 0.0;
 
+    /// <summary>Where the observer stands, in words: "latitude 33.9° S, longitude 151.2° E" (west past 180°).</summary>
+    public string LocationText
+    {
+        get
+        {
+            double lat = System.Math.Round(LatitudeDeg, 1);
+            double lon = System.Math.Round(System.Math.IEEERemainder(LongitudeDeg, 360), 1); // -180..180
+            string ns = lat > 0 ? " N" : lat < 0 ? " S" : "";
+            string ew = lon == 0 || System.Math.Abs(lon) == 180 ? "" : lon > 0 ? " E" : " W";
+            return $"latitude {System.Math.Abs(lat):0.#}°{ns}, longitude {System.Math.Abs(lon):0.#}°{ew}";
+        }
+    }
+
     /// <summary>Orbital period implied by Kepler's third law for this semi-major axis and the host mass.</summary>
     public static double KeplerPeriodDays(double semiMajorAxisAu, double hostMassSolar) =>
         365.256_363 * System.Math.Sqrt(semiMajorAxisAu * semiMajorAxisAu * semiMajorAxisAu / hostMassSolar);
