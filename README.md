@@ -421,6 +421,13 @@ Reverse chronological: the newest release is at the top, and within each release
 
 <!-- changelog:entries -->
 
+<!-- release: 26362.2205 ref: ff6232019e51210d7577d6f4a34279b070ff887f -->
+### 26362.2205 (28 Dec 2026)
+
+- Random spot at every tour stop, and show where the view is from ([#55](https://github.com/ctdltd/AlienSkies/pull/55))
+- Handoff: release 26362.1004 ([#53](https://github.com/ctdltd/AlienSkies/pull/53))
+- Draw small suns at their true size ([#54](https://github.com/ctdltd/AlienSkies/pull/54))
+
 <!-- release: 26362.1004 ref: 65b7b3a0148014edf608eac0fb7904f707c0337b -->
 ### 26362.1004 (28 Dec 2026)
 
