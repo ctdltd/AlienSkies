@@ -1,6 +1,6 @@
 # Handoff notes
 
-Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 28 December 2026, after release **26362.1004**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
+Where Alien Skies stands and how to pick it up. Written 5 December 2026; last updated 28 December 2026, after release **26362.2205**. Update the *Current status* and *Open items* sections when you ship a release or finish a piece of work.
 
 For what the app does and how to build it, read [README.md](../README.md); for the math and conventions, [DESIGN.md](DESIGN.md). This file covers what those two don't: the release routine, which machine does what, and what is unfinished.
 
@@ -36,11 +36,15 @@ A screen saver (Windows `.scr`, macOS `.saver`, Linux XScreenSaver hack) and And
 
 ## Current status (28 December 2026)
 
-- **Latest release: 26362.1004** (PR #49, skies in other galaxies and the nearby galaxies tour; PR #52, a fix for a crash on tiny canvases and the Play listing art).
+- **Latest release: 26362.2205** (PR #55, a random latitude and longitude at every tour stop, the first included, with a setting to turn it off, and a "Viewed from latitude…, longitude…" line in the info overlay; PR #54, small suns drawn at their true size).
+  - GitHub release [v26362.2205](https://github.com/ctdltd/AlienSkies/releases/tag/v26362.2205) is published with all eight assets. Tag `v26362.2205` and branch `release/26362.2205` are at ff62320.
+  - Google Play: uploaded to production as a full rollout (versionCode 263622205, edit committed) on 28 Dec, local time. It goes live automatically once Google approves it.
+  - The release APK ran a tour on an Android 16 emulator before upload: each of the first two stops was at its own random spot, and the new line showed it. Not tried on a real phone.
+- Previous release: **26362.1004** (PR #49, skies in other galaxies and the nearby galaxies tour; PR #52, a fix for a crash on tiny canvases and the Play listing art).
   - GitHub release [v26362.1004](https://github.com/ctdltd/AlienSkies/releases/tag/v26362.1004) is published with all eight assets. Tag `v26362.1004` and branch `release/26362.1004` are at 65b7b3a.
   - Google Play: uploaded to production as a full rollout (versionCode 263621004, edit committed) on 28 Dec. It goes live automatically once Google approves it.
   - The release APK ran the tour on an Android 16 emulator before upload: it loaded through **Get from GitHub**, and the first stop, a flight and the Large Magellanic Cloud drew correctly.
-- Previous release: **26359.1706** (PR #50, Turn off live wallpaper button on Android, which adds the `SET_WALLPAPER` permission; PR #48, local neighbors and Larry Niven sample tours).
+- Older: **26359.1706** (PR #50, Turn off live wallpaper button on Android, which adds the `SET_WALLPAPER` permission; PR #48, local neighbors and Larry Niven sample tours).
   - GitHub release [v26359.1706](https://github.com/ctdltd/AlienSkies/releases/tag/v26359.1706) is published with all eight assets. Tag `v26359.1706` and branch `release/26359.1706` are at e6d7c98.
   - Google Play: uploaded to production as a full rollout (versionCode 263591706, edit committed) on 25 Dec. It goes live automatically once Google approves it.
 - Older: **26353.2022** (PRs #37 to #44, merged together through PR #45: tours downloadable from GitHub in the settings, which adds the Android internet permission; neutron stars, pulsars and magnetars; eight oddities tours; "where's the Sun?" constellation and rank; brown dwarf suns; moons and the view from a moon; the sky inside Omega Centauri; variable stars and flares).
