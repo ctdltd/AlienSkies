@@ -204,7 +204,7 @@ public sealed class SaverSettings
     public bool MarkSol { get; set; } = true;
 
     [Category("4. View"), DisplayName("Show info overlay")]
-    [Description("Planet name, distance from Earth, the suns, the sibling planets, and where our Sun is: its direction, the constellation it sits in and how it ranks among the night-sky stars.")]
+    [Description("Planet name, distance from Earth, the latitude and longitude you are viewing from, the suns, the sibling planets, and where our Sun is: its direction, the constellation it sits in and how it ranks among the night-sky stars.")]
     public bool ShowInfo { get; set; } = true;
 
     [Category("4. View"), DisplayName("Drift info overlay")]
@@ -222,8 +222,12 @@ public sealed class SaverSettings
 
     // ---- Tour --------------------------------------------------------------
     [Category("6. Tour"), DisplayName("Tour mode")]
-    [Description("Visit a random planet (and random latitude) at a fixed interval.")]
+    [Description("Visit a random planet, or the next one in your tour list, at a fixed interval.")]
     public bool TourMode { get; set; }
+
+    [Category("6. Tour"), DisplayName("Random spot on each planet")]
+    [Description("Stand at a new random latitude and longitude on every visit, so a planet's sky differs each time the tour comes round to it. Off = always use the Observer latitude and longitude.")]
+    public bool TourRandomSpot { get; set; } = true;
 
     [Category("6. Tour"), DisplayName("Include imaginary planets")]
     [Description("Let the tour visit your imaginary planets as well as catalog ones. Not used while a tour list file is set.")]

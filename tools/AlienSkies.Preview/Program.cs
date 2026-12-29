@@ -85,6 +85,7 @@ if (opts.TryGetValue("tour-list", out var tourList))
 {
     settings.TourListFile = tourList;
     settings.TourMode = !opts.ContainsKey("planet");
+    settings.TourRandomSpot = false; // stand at --lat and --lon, so the frame is reproducible
 }
 
 var size = new SKSizeI((int)D("width", 1600), (int)D("height", 900));
